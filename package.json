@@ -26,7 +26,7 @@
         "@prisma/adapter-better-sqlite3": "^7.10.1",
         "@prisma/client": "^7.10.1",
         "@reduxjs/toolkit": "^2.16.0",
-        "better-sqlite3": "^13.2.0",
+        "better-sqlite3": "^12.6.0",
         "dotenv": "^18.0.10",
         "next": "16.5.1",
         "react": "19.3.1",
@@ -55,7 +55,6 @@
     },
     "allowScripts": {
         "better-sqlite3@12.11.1": true,
-        "better-sqlite3@13.2.0": true,
         "prisma@7.10.1": true,
         "@prisma/engines@7.10.1": true,
         "fsevents@2.3.3": true

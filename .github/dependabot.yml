@@ -5,6 +5,13 @@ updates:
       schedule:
           interval: weekly
       open-pull-requests-limit: 5
+      ignore:
+          # @prisma/adapter-better-sqlite3 поддерживает только better-sqlite3 ^12.
+          # Мажорное обновление ставит вторую нативную сборку SQLite: обновлять
+          # драйвер вместе с адаптером (см. docs/architecture.md, раздел 5).
+          - dependency-name: better-sqlite3
+            update-types:
+                - version-update:semver-major
       groups:
           minor-and-patch:
               patterns:
