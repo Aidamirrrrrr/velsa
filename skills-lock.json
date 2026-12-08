@@ -1,0 +1,145 @@
+{
+  "skills": {
+    "feature-sliced-design": {
+      "commit": "3e53f88971700d9189bbcfa50ef15a13e21099f9",
+      "computedHash": "8720c16ef1b7642b198803d2b885e2f132e4ce02c593f669c1781d6d0d15bd54",
+      "skillPath": "SKILL.md",
+      "source": "zeroGrip/fsd",
+      "sourceType": "github"
+    },
+    "openspec": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "d1be5ab7537324cee594569d57df4a7c28db806b6c03065c64beed0db3625b21",
+      "skillPath": "skills/openspec/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-apply-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "0dc7b2a88fb68e5e436f1ddfd5daff32e400e03da53b15c706a784543d2b6109",
+      "skillPath": "skills/openspec-apply-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-archive-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "3b5480a7cedd046a0be30b628523981c15a4bcf24480f9f09336e0af925a2dfb",
+      "skillPath": "skills/openspec-archive-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-bulk-archive-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "21a5ae2849da48b6ac294def351d5948bb93b318650183b7158c0bbf61d46f69",
+      "skillPath": "skills/openspec-bulk-archive-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-continue-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "1ea8f9645d6776f2dbc305d7817b4e51afaa1d63c53ac7aa55700ba1722ab042",
+      "skillPath": "skills/openspec-continue-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-explore": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "de8a8404b8fcb46156c664be703145dd865e529ddcc8c7262236188e3fe99952",
+      "skillPath": "skills/openspec-explore/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-ff-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "c40a9a07d524dc22e4e3ec9eebd8a48b1cdabd8b8061028c872bf3d14f9d9a21",
+      "skillPath": "skills/openspec-ff-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-new-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "2b7a7478924fa651618e74e26b4078cc231de8b439a61a9cd25246fbc1033226",
+      "skillPath": "skills/openspec-new-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-onboard": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "e58f1a0ebdb2ca91d2185a6d8e2b51e2321d5982dfa89b5b6c920f7ac701cd06",
+      "skillPath": "skills/openspec-onboard/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-propose": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "3fc05cf6257ab97b267894f538aed24e258d83eedcfda1828339b4b7440296ab",
+      "skillPath": "skills/openspec-propose/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-sync-specs": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "dcfebdd215a032c3d6fe65a6a424cedc03913bc352c4fefea3a4c66cc66aa9e3",
+      "skillPath": "skills/openspec-sync-specs/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-update-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "b893063942630e55218b95a2844f8739411438ad177a15297d2893e741135526",
+      "skillPath": "skills/openspec-update-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "openspec-verify-change": {
+      "commit": "7413e4142d8e1639f03dd718f654b771cc2b874d",
+      "computedHash": "4765643be4b0cc283a38a23bb4eef673baa01782a01f8e693cd635119ceb952d",
+      "skillPath": "skills/openspec-verify-change/SKILL.md",
+      "source": "Fission-AI/OpenSpec",
+      "sourceType": "github"
+    },
+    "playwright-best-practices": {
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
+    },
+    "prisma-cli": {
+      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "computedHash": "4a318f2d0d8b5d2ab63919a7a3a4fd862a323be979fad8dbf27c6ecfb560654f",
+      "skillPath": "prisma-cli/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "prisma-client-api": {
+      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "computedHash": "a4810158b4b436a69e782e6fab95a0ed5e5e0b2786c2ed00322051d29c4c2b64",
+      "skillPath": "prisma-client-api/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "prisma-orm-setup": {
+      "commit": "8bc720f16102b3acce16e789c027f19b26492e87",
+      "computedHash": "16011e6e8047083625107549646be8d16598f5eb34823153ccafc6fcae163afb",
+      "skillPath": "prisma-orm-setup/SKILL.md",
+      "source": "prisma/skills",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "verification-before-completion": {
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
