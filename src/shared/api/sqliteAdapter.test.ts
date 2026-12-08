@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { spawn } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { Worker } from "node:worker_threads";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -13,42 +13,65 @@ import { createSqliteAdapter, DEFAULT_SQLITE_BUSY_TIMEOUT_MS } from "./sqliteAda
 import { isSqliteBusyError, withSqliteBusyRetry } from "./sqliteRetry";
 
 const MIGRATIONS_DIR = path.resolve(process.cwd(), "prisma/migrations");
-const DRIVER_PATH = createRequire(import.meta.url).resolve("better-sqlite3");
+
+/** Та же копия драйвера, что загружает адаптер Prisma. */
+const DRIVER_PATH = createRequire(
+    createRequire(import.meta.url).resolve("@prisma/adapter-better-sqlite3"),
+).resolve("better-sqlite3");
+
+const LOCKED_SIGNAL = "locked";
 
 /**
- * Поток, который открывает отдельное соединение, берёт блокировку записи
- * и держит её заданное время. Основной поток в это время свободен.
+ * Отдельный процесс открывает своё соединение, берёт блокировку записи
+ * и держит её заданное время. Нужен именно процесс: так конкурируют
+ * экземпляры приложения, а блокировки POSIX в Linux не конфликтуют
+ * внутри одного процесса, если в нём загружены разные копии SQLite.
  */
 const LOCK_HOLDER_SOURCE = `
-const { parentPort, workerData } = require("node:worker_threads");
-const Database = require(workerData.driverPath);
-const db = new Database(workerData.dbPath);
+const { writeSync } = require("node:fs");
+const [driverPath, dbPath, holdMs] = process.argv.slice(1);
+const Database = require(driverPath);
+const db = new Database(dbPath);
 db.exec("BEGIN IMMEDIATE");
-parentPort.postMessage("locked");
-Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, workerData.holdMs);
+writeSync(1, "${LOCKED_SIGNAL}\\n");
+Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(holdMs));
 db.exec("COMMIT");
 db.close();
 `;
 
 type WriteLock = {
-    /** Завершается, когда поток отпустил блокировку и закрыл соединение. */
+    /** Завершается, когда процесс отпустил блокировку и закрыл соединение. */
     released: Promise<void>;
 };
 
 function holdWriteLock(dbPath: string, holdMs: number): Promise<WriteLock> {
-    const worker = new Worker(LOCK_HOLDER_SOURCE, {
-        eval: true,
-        workerData: { driverPath: DRIVER_PATH, dbPath, holdMs },
+    const child = spawn(
+        process.execPath,
+        ["-e", LOCK_HOLDER_SOURCE, DRIVER_PATH, dbPath, String(holdMs)],
+        { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+        stderr += chunk;
     });
+
     const released = new Promise<void>((resolve, reject) => {
-        worker.once("error", reject);
-        worker.once("exit", (code) =>
-            code === 0 ? resolve() : reject(new Error(`lock holder exited with ${code}`)),
+        child.once("error", reject);
+        child.once("exit", (code) =>
+            code === 0
+                ? resolve()
+                : reject(new Error(`lock holder exited with ${code}: ${stderr}`)),
         );
     });
 
     return new Promise((resolve, reject) => {
-        worker.once("message", () => resolve({ released }));
+        child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+            stdout += chunk;
+            if (stdout.includes(LOCKED_SIGNAL)) {
+                resolve({ released });
+            }
+        });
         released.catch(reject);
     });
 }
