@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+
+import { Footer } from "@/widgets/footer";
+import { Header } from "@/widgets/header";
+
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -43,7 +47,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html lang="ru" className={`${inter.variable} ${onest.variable}`}>
             <body>
-                <Providers>{children}</Providers>
+                <Providers>
+                    <a className="app-skip-link" href="#main">
+                        К содержимому
+                    </a>
+                    <Header />
+                    <main id="main" tabIndex={-1}>
+                        {children}
+                    </main>
+                    <Footer />
+                </Providers>
             </body>
         </html>
     );
