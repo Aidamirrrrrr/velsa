@@ -20,8 +20,8 @@ const product: ProductCardProps["product"] = {
         { icon: "other-kg-2", label: "Нагрузка", value: "140 кг" },
     ],
     sizes: [
-        { value: "80x200", label: "80×200 см", price: "32 538 ₽" },
-        { value: "90x200", label: "90×200 см", price: "34 900 ₽" },
+        { value: "80x200", label: "80×200 см", price: 32538 },
+        { value: "90x200", label: "90×200 см", price: 34900 },
     ],
 };
 
@@ -29,14 +29,28 @@ describe("Карточка товара", () => {
     it("показывает сведения, бейджи и начальную цену выбранного размера", () => {
         render(<ProductCard product={product} />);
 
-        expect(screen.getByText(product.name).closest("a")).toHaveAttribute("href", product.href);
+        expect(
+            screen.getByRole("heading", { level: 3, name: product.name }).querySelector("a"),
+        ).toHaveAttribute("href", product.href);
+        expect(screen.getAllByRole("link")).toHaveLength(1);
         expect(screen.getByAltText(product.image.alt)).toBeInTheDocument();
         expect(screen.getByText("Матрас ортопедический, коллекция «Премиум»")).toBeInTheDocument();
         expect(screen.getByText("Хит")).toBeInTheDocument();
         expect(screen.getByText("Новинка")).toBeInTheDocument();
-        expect(screen.getByText("Средняя")).toBeInTheDocument();
+        expect(screen.getByText("Жёсткость:").nextElementSibling).toHaveAttribute(
+            "aria-hidden",
+            "true",
+        );
+        expect(screen.getByText("Жёсткость:").parentElement).toHaveTextContent("Жёсткость:Средняя");
         expect(screen.getByRole("combobox", { name: "Размер" })).toHaveValue("80x200");
-        expect(screen.getByText("32 538 ₽")).toBeInTheDocument();
+        expect(screen.getByText(/32\s538\s₽/u)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Убрать из избранного" })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+        expect(
+            screen.getByRole("button", { name: "В корзину" }).querySelector("span[style]"),
+        ).toHaveStyle({ "--icon-src": "url(/icons/other-shopping-cart-2.svg)" });
     });
 
     it("обновляет цену и сообщает родителю о новом размере", async () => {
@@ -46,7 +60,7 @@ describe("Карточка товара", () => {
 
         await user.selectOptions(screen.getByRole("combobox", { name: "Размер" }), "90x200");
 
-        expect(screen.getByText("34 900 ₽")).toBeInTheDocument();
+        expect(screen.getByText(/34\s900\s₽/u)).toBeInTheDocument();
         expect(onSizeChange).toHaveBeenCalledWith("90x200");
     });
 
@@ -58,6 +72,7 @@ describe("Карточка товара", () => {
             <ProductCard
                 product={product}
                 defaultSize="90x200"
+                isFavorite={false}
                 onFavoriteToggle={onFavoriteToggle}
                 onAddToCart={onAddToCart}
             />,
@@ -80,5 +95,14 @@ describe("Карточка товара", () => {
         ).not.toBeInTheDocument();
         expect(screen.queryByText("Хит")).not.toBeInTheDocument();
         expect(screen.getByText("Вирджиния Премиум")).toBeInTheDocument();
+        expect(screen.getByText("Средняя").previousElementSibling).toHaveStyle({
+            "--icon-size": "12px",
+        });
+    });
+
+    it("позволяет выбрать уровень заголовка для контекста страницы", () => {
+        render(<ProductCard product={product} headingLevel={2} />);
+
+        expect(screen.getByRole("heading", { level: 2, name: product.name })).toBeInTheDocument();
     });
 });

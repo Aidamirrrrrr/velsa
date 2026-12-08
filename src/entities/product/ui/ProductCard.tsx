@@ -7,6 +7,12 @@ import { Button, Icon, Link } from "@/shared/ui";
 
 import styles from "./ProductCard.module.css";
 
+const rubles = new Intl.NumberFormat("ru-RU", {
+    style: "currency",
+    currency: "RUB",
+    maximumFractionDigits: 0,
+});
+
 export type ProductCardSize = "normal" | "small";
 
 export type ProductCardBadge = {
@@ -29,12 +35,13 @@ export type ProductCardProduct = {
     image: { src: string; alt: string };
     badges?: ProductCardBadge[];
     characteristics: ProductCardCharacteristic[];
-    sizes: { value: string; label: string; price: string }[];
+    sizes: { value: string; label: string; price: number }[];
 };
 
 export type ProductCardProps = {
     product: ProductCardProduct;
     size?: ProductCardSize;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
     selectedSize?: string;
     defaultSize?: string;
     isFavorite?: boolean;
@@ -46,9 +53,10 @@ export type ProductCardProps = {
 export function ProductCard({
     product,
     size = "normal",
+    headingLevel = 3,
     selectedSize,
     defaultSize,
-    isFavorite = false,
+    isFavorite = true,
     onSizeChange,
     onFavoriteToggle,
     onAddToCart,
@@ -58,6 +66,10 @@ export function ProductCard({
         product.sizes.find((option) => option.value === (selectedSize ?? internalSize)) ??
         product.sizes[0];
     const isCompact = size === "small";
+    const Heading = `h${headingLevel}` as "h2" | "h3" | "h4" | "h5" | "h6";
+    const cardClassName = [styles["product-card"], isCompact && styles["product-card--small"]]
+        .filter(Boolean)
+        .join(" ");
 
     function handleSizeChange(value: string) {
         if (selectedSize === undefined) {
@@ -67,26 +79,20 @@ export function ProductCard({
     }
 
     return (
-        <article className={styles.card} data-size={size}>
-            <div className={styles.media}>
-                <Link
-                    href={product.href}
-                    className={styles.imageLink}
-                    aria-label={`Открыть товар ${product.name}`}
-                >
-                    <Image
-                        src={product.image.src}
-                        alt={product.image.alt}
-                        fill
-                        sizes={isCompact ? "164px" : "(max-width: 420px) 100vw, 420px"}
-                        className={styles.image}
-                    />
-                </Link>
+        <article className={cardClassName} data-size={size}>
+            <div className={styles["product-card__media"]}>
+                <Image
+                    src={product.image.src}
+                    alt={product.image.alt}
+                    fill
+                    sizes={isCompact ? "144px" : "(max-width: 420px) 100vw, 372px"}
+                    className={styles["product-card__image"]}
+                />
                 {product.badges && product.badges.length > 0 && (
-                    <ul className={styles.badges} aria-label="Метки товара">
+                    <ul className={styles["product-card__badges"]} aria-label="Метки товара">
                         {product.badges.map((badge) => (
                             <li
-                                className={styles.badge}
+                                className={styles["product-card__badge"]}
                                 data-type={badge.type}
                                 key={`${badge.type}-${badge.label}`}
                             >
@@ -97,39 +103,58 @@ export function ProductCard({
                 )}
             </div>
 
-            <div className={styles.content}>
-                <div className={styles.details}>
-                    <div className={styles.titleGroup}>
-                        <Link href={product.href} className={styles.titleLink}>
-                            {isCompact ? (product.compactName ?? product.name) : product.name}
-                        </Link>
+            <div className={styles["product-card__content"]}>
+                <div className={styles["product-card__details"]}>
+                    <div className={styles["product-card__title-group"]}>
+                        <Heading className={styles["product-card__title"]}>
+                            <Link
+                                href={product.href}
+                                className={styles["product-card__title-link"]}
+                            >
+                                {isCompact ? (product.compactName ?? product.name) : product.name}
+                            </Link>
+                        </Heading>
                         {product.description && (
-                            <p className={styles.description}>{product.description}</p>
+                            <p className={styles["product-card__description"]}>
+                                {product.description}
+                            </p>
                         )}
                     </div>
 
                     {product.characteristics.length > 0 && (
-                        <ul className={styles.characteristics} aria-label="Характеристики товара">
+                        <ul
+                            className={styles["product-card__characteristics"]}
+                            aria-label="Характеристики товара"
+                        >
                             {product.characteristics.map((characteristic) => (
-                                <li className={styles.characteristic} key={characteristic.label}>
-                                    <Icon name={characteristic.icon} size={16} />
-                                    <span>{characteristic.value}</span>
-                                    <span className={styles.visuallyHidden}>
-                                        {characteristic.label}
+                                <li
+                                    className={styles["product-card__characteristic"]}
+                                    key={characteristic.label}
+                                >
+                                    <span className="u-visually-hidden">
+                                        {characteristic.label}:
                                     </span>
+                                    <Icon
+                                        name={characteristic.icon}
+                                        size={isCompact ? 12 : 16}
+                                        className={styles["product-card__characteristic-icon"]}
+                                    />
+                                    <span>{characteristic.value}</span>
                                 </li>
                             ))}
                         </ul>
                     )}
 
-                    <div className={styles.sizeRow}>
-                        <span className={styles.sizeLabel}>Размер:</span>
-                        <span className={styles.sizeValue}>{selectedVariant?.label ?? ""}</span>
-                        <label className={styles.selectControl}>
-                            <span className={styles.visuallyHidden}>Размер</span>
+                    <div className={styles["product-card__size-row"]}>
+                        <span className={styles["product-card__size-label"]}>Размер:</span>
+                        <span className={styles["product-card__size-value"]}>
+                            {selectedVariant?.label ?? ""}
+                        </span>
+                        <label className={styles["product-card__select-control"]}>
+                            <span className="u-visually-hidden">Размер</span>
                             <select
                                 aria-label="Размер"
-                                className={styles.select}
+                                className={styles["product-card__select"]}
                                 value={selectedVariant?.value ?? ""}
                                 onChange={(event) => handleSizeChange(event.currentTarget.value)}
                                 disabled={product.sizes.length === 0}
@@ -145,9 +170,11 @@ export function ProductCard({
                     </div>
                 </div>
 
-                <div className={styles.purchase}>
-                    <p className={styles.price}>{selectedVariant?.price ?? ""}</p>
-                    <div className={styles.actions}>
+                <div className={styles["product-card__purchase"]}>
+                    <p className={styles["product-card__price"]}>
+                        {selectedVariant ? rubles.format(selectedVariant.price) : ""}
+                    </p>
+                    <div className={styles["product-card__actions"]}>
                         <Button
                             variant="secondary"
                             size="small"
@@ -156,7 +183,7 @@ export function ProductCard({
                                 isFavorite ? "Убрать из избранного" : "Добавить в избранное"
                             }
                             aria-pressed={isFavorite}
-                            className={styles.actionButton}
+                            className={styles["product-card__action-button"]}
                             onClick={() => onFavoriteToggle?.(product.id)}
                         >
                             <Icon
@@ -170,21 +197,21 @@ export function ProductCard({
                                 size="small"
                                 iconOnly
                                 aria-label="В корзину"
-                                className={styles.actionButton}
+                                className={styles["product-card__action-button"]}
                                 onClick={() =>
                                     selectedVariant &&
                                     onAddToCart?.(product.id, selectedVariant.value)
                                 }
                                 disabled={!selectedVariant}
                             >
-                                <Icon name="other-shopping-cart" size={16} />
+                                <Icon name="other-shopping-cart-2" size={16} />
                             </Button>
                         ) : (
                             <Button
                                 variant="secondary"
                                 size="small"
-                                iconRight={<Icon name="other-shopping-cart" size={16} />}
-                                className={styles.cartButton}
+                                iconRight={<Icon name="other-shopping-cart-2" size={16} />}
+                                className={styles["product-card__cart-button"]}
                                 onClick={() =>
                                     selectedVariant &&
                                     onAddToCart?.(product.id, selectedVariant.value)
