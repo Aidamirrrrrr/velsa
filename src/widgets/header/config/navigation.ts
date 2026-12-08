@@ -1,0 +1,29 @@
+/** Ссылка навигации оболочки. */
+export type ShellLink = {
+    href: string;
+    label: string;
+};
+
+/** Ссылки верхней информационной полосы. */
+export const topLinks: ShellLink[] = [
+    { href: "/about", label: "О компании" },
+    { href: "/delivery", label: "Доставка и оплата" },
+    { href: "/partners", label: "Партнерам" },
+    { href: "/contacts", label: "Контакты" },
+];
+
+/** Категории меню каталога. */
+export const catalogCategories: ShellLink[] = [
+    { href: "/catalog/mattresses", label: "Матрасы" },
+    { href: "/catalog/toppers", label: "Топперы и матрасы" },
+    { href: "/catalog/pillows", label: "Подушки" },
+];
+
+/** Второстепенные ссылки мобильного меню. */
+export const mobileSecondaryLinks: ShellLink[] = [
+    { href: "/about", label: "О компании" },
+    { href: "/delivery", label: "Доставка и оплата" },
+    { href: "/partners", label: "Партнерам" },
+    { href: "/contacts", label: "Контакты" },
+    { href: "/warranty", label: "Гарантия" },
+];
