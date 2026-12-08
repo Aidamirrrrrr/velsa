@@ -125,6 +125,7 @@ docs(agents): describe branch and commit rules
 5. Оставляет в PR результаты проверок и найденные ограничения.
 6. После открытия PR повторно просматривает diff в GitHub и исправляет замечания.
 7. Merge — только после зелёного CI и завершённого self-review.
+8. CI блокирует merge, если не проходят lint, typecheck, тесты, сборка или Lighthouse.
 
 ## 8. Тесты — обязательны
 
@@ -177,6 +178,28 @@ src/
 - `sitemap.xml`, `robots.txt`, JSON-LD (`Organization`, `BreadcrumbList`, `Product`).
 - SSR/ISR для индексируемого контента, контроль Core Web Vitals.
 - `lang="ru"` и русские метаданные.
+- Индексируемый контент рендерится на сервере и доступен без выполнения клиентского JavaScript.
+
+### Оптимизация для LLM и поисковых ассистентов
+
+- Контент должен быть фактическим, структурированным и понятным без визуального контекста.
+- Используем семантические заголовки, списки, таблицы характеристик и короткие однозначные ответы.
+- Добавляем `llms.txt` и структурированные данные, чтобы ассистенты корректно понимали каталог и услуги.
+- Указываем сущности явно: бренд, категория, модель, размеры, цена, наличие, доставка.
+- Не скрываем основной текст за клиентским рендерингом, бесконечной прокруткой или модалками.
+- Для товаров и категорий используем стабильные URL и canonical.
+- В `robots.txt` отдельно проверяем политику для AI-краулеров (GPTBot, ClaudeBot, PerplexityBot и другие).
+- Пишем FAQ и описания так, чтобы их можно было процитировать как готовый ответ.
+
+### PageSpeed и производительность
+
+- Цель: Lighthouse Performance, Accessibility и Best Practices не ниже 95, SEO — 100.
+- Core Web Vitals: LCP < 2.5 с, CLS < 0.1, INP < 200 мс.
+- Server Components по умолчанию, клиентский JavaScript — минимальный.
+- Изображения через `next/image`, правильные размеры, `priority` только для LCP.
+- Шрифты локальные или через `next/font`, без layout shift.
+- Код splitting, ленивая загрузка тяжёлых блоков, кэширование и ISR.
+- Регрессии проверяются Lighthouse CI в GitHub Actions.
 
 ### Безопасность
 
@@ -244,6 +267,8 @@ docs/
 | `npm test` | unit/component-тесты (Vitest) |
 | `npm run test:watch` | Vitest в watch-режиме |
 | `npm run test:e2e` | Playwright |
+| `npm run lighthouse` | Lighthouse CI |
+| `npm run verify` | lint, specs, types, тесты и сборка одной командой |
 | `npm run prisma:generate` | генерация Prisma Client |
 | `npm run prisma:migrate` | миграции |
 | `npm run prisma:studio` | Prisma Studio |
@@ -257,7 +282,8 @@ docs/
 - [ ] Код соответствует FSD и не нарушает границы слоёв.
 - [ ] Нет `any`, хардкода цветов и отступов вне токенов.
 - [ ] Есть тесты на новое поведение; lint, typecheck, unit, e2e и build зелёные.
-- [ ] Проверены SEO, безопасность, гонки и транзакции.
+- [ ] Проверены SEO, LLM-оптимизация, безопасность, гонки и транзакции.
+- [ ] Lighthouse: Performance, Accessibility и Best Practices не ниже 95, SEO — 100.
 - [ ] UI проверен на 1920 / 768 / 375.
 - [ ] Обновлены `docs/` и спецификация; change заархивирован.
 - [ ] Нет ошибок в консоли и hydration mismatch.

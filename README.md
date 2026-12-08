@@ -68,6 +68,8 @@ tests/e2e/    # Playwright
 | `npm run typecheck` | типы Next.js + TypeScript |
 | `npm test` | unit/component-тесты |
 | `npm run test:e2e` | e2e-тесты Playwright |
+| `npm run lighthouse` | Lighthouse CI |
+| `npm run verify` | lint, спецификации, типы, тесты и сборка |
 | `npm run prisma:generate` | генерация Prisma Client |
 | `npm run prisma:migrate` | миграции базы |
 | `npm run prisma:studio` | Prisma Studio |
@@ -100,6 +102,11 @@ npm run prisma:generate
 6. Откройте PR в `main` и дождитесь зелёного CI.
 
 Правила веток, коммитов, ревью и тестов описаны в `AGENTS.md`.
+Краткая памятка для Claude Code — в `CLAUDE.md`.
+
+## SEO и производительность
+
+Проект ориентирован на серверный рендеринг, высокие показатели Lighthouse и поисковую оптимизацию, включая оптимизацию для LLM-ассистентов: структурированный контент, JSON-LD, `llms.txt`, стабильные URL и доступность без клиентского JavaScript.
 
 ## Документация
 
