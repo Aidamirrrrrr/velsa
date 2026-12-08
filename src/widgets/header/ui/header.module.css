@@ -38,10 +38,13 @@
 }
 
 .header__top-link {
+    align-items: center;
     color: inherit;
+    display: inline-flex;
     font-family: var(--text-paragraph-p3-medium--font-family);
     font-size: var(--text-paragraph-p3-medium);
     font-weight: var(--text-paragraph-p3-medium--font-weight);
+    gap: 4px;
     letter-spacing: var(--text-paragraph-p3-medium--letter-spacing);
     line-height: var(--text-paragraph-p3-medium--line-height);
     text-decoration: none;

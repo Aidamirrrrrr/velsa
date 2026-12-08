@@ -2,13 +2,15 @@
 export type ShellLink = {
     href: string;
     label: string;
+    /** Показывает шеврон вложенного меню. */
+    expandable?: boolean;
 };
 
 /** Ссылки верхней информационной полосы. */
 export const topLinks: ShellLink[] = [
     { href: "/about", label: "О компании" },
     { href: "/delivery", label: "Доставка и оплата" },
-    { href: "/partners", label: "Партнерам" },
+    { href: "/partners", label: "Партнерам", expandable: true },
     { href: "/contacts", label: "Контакты" },
 ];
 

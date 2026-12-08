@@ -1,7 +1,7 @@
 import NextLink from "next/link";
 
 import { contacts } from "@/shared/config/site";
-import { Logo } from "@/shared/ui";
+import { Icon, Logo } from "@/shared/ui";
 
 import { topLinks } from "../config/navigation";
 import { ActionLink } from "./ActionLink";
@@ -28,6 +28,13 @@ export function Header() {
                                         className={styles["header__top-link"]}
                                     >
                                         {link.label}
+                                        {link.expandable && (
+                                            <Icon
+                                                name="arrow-chevron-down"
+                                                size={16}
+                                                loading="eager"
+                                            />
+                                        )}
                                     </NextLink>
                                 </li>
                             ))}
