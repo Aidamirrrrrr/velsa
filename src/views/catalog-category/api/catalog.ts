@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ProductCardCharacteristic, ProductCardProduct } from "@/entities/product";
+import { mapProductToCard, type ProductCardProduct } from "@/entities/product";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/api/prisma";
 
@@ -42,74 +42,18 @@ const SORT_ORDERS: Record<CatalogSort, Prisma.ProductOrderByWithRelationInput[]>
     new: [{ isNew: "desc" }, { createdAt: "desc" }],
 };
 
-const FALLBACK_IMAGE = "/images/catalog/mattress.jpg";
-
-/** Собирает характеристики карточки из атрибутов товара. */
-function buildCharacteristics(product: {
-    firmness: string | null;
-    heightCm: number | null;
-    maxLoadKg: number | null;
-}): ProductCardCharacteristic[] {
-    const characteristics: ProductCardCharacteristic[] = [];
-    if (product.firmness) {
-        characteristics.push({
-            icon: "other-rigidity-2",
-            label: "Жёсткость",
-            value: product.firmness,
-        });
-    }
-    if (product.heightCm) {
-        characteristics.push({
-            icon: "arrow-up-down-3",
-            label: "Высота",
-            value: `${product.heightCm} см`,
-        });
-    }
-    if (product.maxLoadKg) {
-        characteristics.push({
-            icon: "other-kg-2",
-            label: "Максимальная нагрузка",
-            value: `${product.maxLoadKg} кг`,
-        });
-    }
-    return characteristics;
-}
-
 type ProductForCatalog = Prisma.ProductGetPayload<{ include: { variants: true } }>;
 
-/** Преобразует товар из базы в данные карточки и корзины. */
+/** Добавляет к данным карточки цену по каждому размеру для корзины. */
 function mapProduct(product: ProductForCatalog): CatalogProduct {
-    const variants = [...product.variants].sort((a, b) => a.sortOrder - b.sortOrder);
     const priceBySize: Record<string, number> = {};
-    for (const variant of variants) {
+    for (const variant of product.variants) {
         priceBySize[variant.size] = variant.price;
     }
 
-    const badges: ProductCardProduct["badges"] = [];
-    if (product.isHit) {
-        badges.push({ label: "Хит", type: "hit" });
-    }
-    if (product.isNew) {
-        badges.push({ label: "Новинка", type: "new" });
-    }
-
     return {
-        id: product.id,
+        ...mapProductToCard(product),
         slug: product.slug,
-        href: `/product/${product.slug}`,
-        name: product.name,
-        description: product.description ?? undefined,
-        image: {
-            src: product.imageUrl ?? FALLBACK_IMAGE,
-            alt: product.imageAlt ?? product.name,
-        },
-        badges: badges.length > 0 ? badges : undefined,
-        characteristics: buildCharacteristics(product),
-        sizes: variants.map((variant) => ({
-            value: variant.size,
-            label: variant.size,
-            price: variant.price,
-        })),
         priceBySize,
     };
 }

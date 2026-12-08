@@ -26,6 +26,20 @@ test.describe("Главная: статичные блоки", () => {
         await context.close();
     });
 
+    test("карусели товаров доступны в HTML без JavaScript", async ({ browser }) => {
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const page = await context.newPage();
+        await page.goto("/");
+
+        const hits = page.getByRole("region", { name: "Хиты продаж" });
+        const newItems = page.getByRole("region", { name: "Новинки" });
+        await expect(hits.getByRole("listitem").first()).toBeVisible();
+        await expect(newItems.getByRole("listitem").first()).toBeVisible();
+        await expect(hits.getByRole("link").first()).toHaveAttribute("href", /\/product\//);
+        await expect(newItems.getByRole("link").first()).toHaveAttribute("href", /\/product\//);
+        await context.close();
+    });
+
     test("фото первого экрана загружается сразу", async ({ page }) => {
         await page.goto("/");
 

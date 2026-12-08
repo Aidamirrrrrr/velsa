@@ -1,11 +1,36 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import type { ProductCardProduct } from "@/entities/product";
+import type { HomeProductCarousels } from "@/views/home";
+
 import { HomePage } from "./HomePage";
+
+const emptyCarousels: HomeProductCarousels = { hits: [], newItems: [] };
+
+const hitProduct: ProductCardProduct = {
+    id: "hit-1",
+    href: "/product/hit-mattress",
+    name: "Матрас-хит",
+    image: { src: "/images/catalog/mattress.jpg", alt: "Матрас-хит" },
+    characteristics: [],
+    sizes: [{ value: "160x200", label: "160x200", price: 42000 }],
+};
+
+const newProduct: ProductCardProduct = {
+    ...hitProduct,
+    id: "new-1",
+    href: "/product/new-mattress",
+    name: "Новый матрас",
+};
+
+function renderHomePage(productCarousels = emptyCarousels) {
+    return render(<HomePage productCarousels={productCarousels} />);
+}
 
 describe("Главная страница", () => {
     it("содержит один h1 с заголовком первого экрана", () => {
-        render(<HomePage />);
+        renderHomePage();
 
         const headings = screen.getAllByRole("heading", { level: 1 });
         expect(headings).toHaveLength(1);
@@ -13,7 +38,7 @@ describe("Главная страница", () => {
     });
 
     it("ведёт с первого экрана в каталог матрасов", () => {
-        render(<HomePage />);
+        renderHomePage();
 
         expect(screen.getByRole("link", { name: "Смотреть все матрасы" })).toHaveAttribute(
             "href",
@@ -22,7 +47,7 @@ describe("Главная страница", () => {
     });
 
     it("показывает четыре преимущества с заголовками третьего уровня", () => {
-        render(<HomePage />);
+        renderHomePage();
 
         const section = screen.getByRole("region", { name: "Преимущества Velsa" });
         const titles = within(section)
@@ -37,7 +62,7 @@ describe("Главная страница", () => {
     });
 
     it("даёт ссылки на три категории каталога с изображениями", () => {
-        render(<HomePage />);
+        renderHomePage();
 
         const section = screen.getByRole("region", { name: "Категории товаров" });
         const links = within(section).getAllByRole("link");
@@ -51,8 +76,30 @@ describe("Главная страница", () => {
         }
     });
 
+    it("показывает товары в секциях хитов и новинок", () => {
+        renderHomePage({ hits: [hitProduct], newItems: [newProduct] });
+
+        expect(screen.getByRole("region", { name: "Хиты продаж" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Матрас-хит" })).toHaveAttribute(
+            "href",
+            "/product/hit-mattress",
+        );
+        expect(screen.getByRole("region", { name: "Новинки" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Новый матрас" })).toHaveAttribute(
+            "href",
+            "/product/new-mattress",
+        );
+    });
+
+    it("не показывает секцию, если для неё нет товаров", () => {
+        renderHomePage({ hits: [hitProduct], newItems: [] });
+
+        expect(screen.getByRole("region", { name: "Хиты продаж" })).toBeInTheDocument();
+        expect(screen.queryByRole("region", { name: "Новинки" })).not.toBeInTheDocument();
+    });
+
     it("рендерит SEO-текст и восемь причин выбрать Velsa", () => {
-        render(<HomePage />);
+        renderHomePage();
 
         expect(
             screen.getByRole("heading", { level: 2, name: "Матрасы для дома, гостиниц и отелей" }),

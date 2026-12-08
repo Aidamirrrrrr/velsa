@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
-import { HomePage } from "@/views/home";
+import { getHomeProductCarousels, HomePage } from "@/views/home";
 
 export const metadata: Metadata = {
     title: { absolute: "Velsa — матрасы от производителя" },
@@ -9,6 +10,9 @@ export const metadata: Metadata = {
     alternates: { canonical: "/" },
 };
 
-export default function Page() {
-    return <HomePage />;
+export default async function Page() {
+    await connection();
+    const productCarousels = await getHomeProductCarousels();
+
+    return <HomePage productCarousels={productCarousels} />;
 }
