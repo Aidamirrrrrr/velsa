@@ -18,7 +18,7 @@ export function SearchForm({ id = "site-search" }: { id?: string }) {
                 autoComplete="off"
             />
             <button className={styles["header__search-button"]} type="submit" aria-label="Найти">
-                <Icon name="action-search" loading="eager" />
+                <Icon name="action-search" />
             </button>
         </form>
     );

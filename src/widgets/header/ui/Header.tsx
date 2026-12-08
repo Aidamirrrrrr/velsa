@@ -29,11 +29,7 @@ export function Header() {
                                     >
                                         {link.label}
                                         {link.expandable && (
-                                            <Icon
-                                                name="arrow-chevron-down"
-                                                size={16}
-                                                loading="eager"
-                                            />
+                                            <Icon name="arrow-chevron-down" size={16} />
                                         )}
                                     </NextLink>
                                 </li>

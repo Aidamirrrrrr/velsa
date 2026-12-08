@@ -25,7 +25,7 @@ export function ActionLink({
             aria-label={label}
         >
             <span className={styles["header__action-icon"]}>
-                <Icon name={icon} loading="eager" />
+                <Icon name={icon} />
             </span>
             <span className={styles["header__action-label"]} aria-hidden="true">
                 {label}

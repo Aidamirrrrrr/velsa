@@ -227,6 +227,7 @@
     background: var(--color-primary-main-500);
     border: 0;
     border-radius: 12px;
+    color: var(--color-button-primary-default-text-icon);
     cursor: pointer;
     display: flex;
     flex: none;
@@ -259,7 +260,12 @@
     color: var(--color-primary-main-500);
 }
 
+.header__action:hover .header__action-icon {
+    color: var(--color-primary-main-500);
+}
+
 .header__action-icon {
+    color: var(--color-neutral-main-800);
     display: flex;
     height: 24px;
     position: relative;

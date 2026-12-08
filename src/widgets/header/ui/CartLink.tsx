@@ -36,7 +36,7 @@ export function CartLink({ compact = false }: { compact?: boolean }) {
             aria-label={label}
         >
             <span className={styles["header__action-icon"]}>
-                <Icon name="other-shopping-cart" loading="eager" />
+                <Icon name="other-shopping-cart" />
                 {visibleCount > 0 && (
                     <span className={styles["header__action-badge"]} aria-hidden="true">
                         {visibleCount > 99 ? "99+" : visibleCount}

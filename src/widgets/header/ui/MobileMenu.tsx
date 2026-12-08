@@ -34,7 +34,7 @@ export function MobileMenu() {
                 aria-expanded={open}
                 onClick={() => setOpen(true)}
             >
-                <Icon name="action-menu" loading="eager" />
+                <Icon name="action-menu" />
             </button>
             <Modal open={open} title="Меню" onClose={close}>
                 <SearchForm id="mobile-site-search" />

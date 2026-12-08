@@ -83,9 +83,10 @@
 
 .footer__social {
     align-items: center;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
+    background: var(--color-button-secondary-default-bg);
+    border: 1px solid var(--color-button-secondary-default-stroke);
     border-radius: 8px;
+    color: var(--color-button-secondary-default-text-icon);
     display: flex;
     height: 48px;
     justify-content: center;
@@ -93,7 +94,9 @@
 }
 
 .footer__social:hover {
-    background: var(--color-neutral-main-50);
+    background: var(--color-button-secondary-hover-bg);
+    border-color: var(--color-button-secondary-hover-stroke);
+    color: var(--color-button-secondary-hover-text-icon);
 }
 
 .footer__contacts {
@@ -172,7 +175,9 @@
 }
 
 .footer__contact-button:hover {
-    background: var(--color-neutral-main-50);
+    background: var(--color-button-secondary-hover-bg);
+    border-color: var(--color-button-secondary-hover-stroke);
+    color: var(--color-button-secondary-hover-text-icon);
 }
 
 .footer__legal {
@@ -233,7 +238,7 @@
     align-items: center;
     background: transparent;
     border: 0;
-    color: inherit;
+    color: var(--color-shades-main-white);
     cursor: pointer;
     display: flex;
     font-family: var(--text-paragraph-p2-semibold--font-family);
@@ -245,6 +250,10 @@
     padding: 16px 0;
     text-align: left;
     width: 100%;
+}
+
+.footer__accordion-icon {
+    color: var(--color-neutral-main-50);
 }
 
 .footer__accordion-panel {

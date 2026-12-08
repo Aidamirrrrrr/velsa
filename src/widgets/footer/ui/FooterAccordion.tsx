@@ -33,7 +33,7 @@ export function FooterAccordion({ sections }: { sections: FooterSection[] }) {
                                 {section.title}
                                 <Icon
                                     name={open ? "arrow-chevron-up" : "arrow-chevron-down"}
-                                    loading="eager"
+                                    className={styles["footer__accordion-icon"]}
                                 />
                             </button>
                         </h2>

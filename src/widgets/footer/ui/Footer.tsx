@@ -19,7 +19,7 @@ function SocialList({ className }: { className: string }) {
                         rel="noopener noreferrer"
                         aria-label={social.label}
                     >
-                        <Icon name={social.icon} loading="eager" />
+                        <Icon name={social.icon} />
                     </a>
                 </li>
             ))}
@@ -87,7 +87,7 @@ export function Footer() {
                         <div className={styles["footer__contact-buttons"]}>
                             <NextLink href="/contacts" className={styles["footer__contact-button"]}>
                                 Консультация
-                                <Icon name="action-phone-call" size={16} loading="eager" />
+                                <Icon name="action-phone-call" size={16} />
                             </NextLink>
                             <a
                                 href={contacts.emailHref}
@@ -96,7 +96,7 @@ export function Footer() {
                                 rel="noopener noreferrer"
                             >
                                 Написать письмо
-                                <Icon name="other-mail" size={16} loading="eager" />
+                                <Icon name="other-mail" size={16} />
                             </a>
                         </div>
                     </div>

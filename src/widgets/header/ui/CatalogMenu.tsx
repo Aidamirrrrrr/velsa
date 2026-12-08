@@ -50,7 +50,7 @@ export function CatalogMenu() {
                 aria-controls={menuId}
                 onClick={() => setOpen((value) => !value)}
             >
-                <Icon name="action-menu" loading="eager" />
+                <Icon name="action-menu" />
                 <span>Каталог</span>
             </button>
             {open && (

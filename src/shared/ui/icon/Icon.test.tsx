@@ -10,8 +10,11 @@ import { iconRegistry } from "./registry";
 describe("Иконка", () => {
     it("отображает вектор из каталога в поддерживаемом размере", () => {
         const { container } = render(<Icon name="action-search" size={32} />);
-        expect(container.querySelector("img")).toHaveAttribute("width", "32");
-        expect(container.querySelector("img")).toHaveAttribute("aria-hidden", "true");
+        const icon = container.firstElementChild as HTMLElement;
+
+        expect(icon.style.getPropertyValue("--icon-size")).toBe("32px");
+        expect(icon.style.getPropertyValue("--icon-src")).toBe("url(/icons/action-search.svg)");
+        expect(icon).toHaveAttribute("aria-hidden", "true");
     });
 
     it("хранит все зарегистрированные векторы как локальные SVG", () => {
