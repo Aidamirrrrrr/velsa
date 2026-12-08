@@ -11,7 +11,7 @@
 
 ## 3. Проверка
 
-- [ ] 3.1 Выполнить `npx prisma generate`, интеграционные тесты SQLite, `npm run verify` и `npx openspec validate single-sqlite-driver --strict`; перечитать diff, открыть PR и дождаться зелёного CI.
+- [x] 3.1 Выполнить `npx prisma generate`, интеграционные тесты SQLite, `npm run verify` и `npx openspec validate single-sqlite-driver --strict`; перечитать diff, открыть PR и дождаться зелёного CI.
 
 ## Workflow follow-up
 

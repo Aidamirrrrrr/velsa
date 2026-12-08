@@ -15,7 +15,7 @@
 
 ## 4. Завершение
 
-- [ ] 4.1 Выполнить `npm run verify` и `npx openspec validate lf-line-endings --strict`, перечитать diff, открыть PR и дождаться зелёного CI.
+- [x] 4.1 Выполнить `npm run verify` и `npx openspec validate lf-line-endings --strict`, перечитать diff, открыть PR и дождаться зелёного CI.
 
 ## Workflow follow-up
 
