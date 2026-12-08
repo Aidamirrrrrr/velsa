@@ -9,7 +9,7 @@
 ## 2. Проверка
 
 - [x] 2.1 Запустить `npm run verify` и `npm run test:e2e`; подтвердить unit-тесты, линтер, typecheck и Turbopack build.
-- [ ] 2.2 Проверить `npx openspec validate ci-docs-only --strict`, `git diff --check`, полный CI на PR и пройти статусы Review/Testing.
+- [x] 2.2 Проверить `npx openspec validate ci-docs-only --strict`, `git diff --check`, полный CI на PR и пройти статусы Review/Testing.
 
 ## Workflow follow-up
 
