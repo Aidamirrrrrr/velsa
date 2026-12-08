@@ -167,6 +167,8 @@ Job `quality` публикует собранное приложение как 
 
 PR не мержится при красном CI.
 
+Документационные PR с изменениями только в `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `docs/**/*.md(x)`, `.agents/**/*.md`, GitHub issue/PR-шаблонах и Markdown/YAML-файлах `openspec/specs/` и `openspec/changes/` проходят форматирование и OpenSpec validation без lint, typecheck, сборки, unit/e2e-тестов и Lighthouse. Изменение любого другого файла, пустой diff или ошибка классификации включает полный набор проверок. Push в `main` всегда запускает полный CI; workflow-level фильтры по путям не применяются.
+
 ## 10. Спецификации и документация
 
 - Спецификация задачи — `openspec/changes/<change-id>/`.
