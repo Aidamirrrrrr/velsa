@@ -8,7 +8,7 @@
 ## 2. Проверка
 
 - [x] 2.1 Запустить `npm run verify`, `npm run test:e2e`, `npx openspec validate download-artifact-v8 --strict` и `git diff --check`; убедиться, что все команды завершились успешно.
-- [ ] 2.2 Открыть PR в `main` с `Closes #57` и проверить, что quality, e2e и Lighthouse CI прошли, а Lighthouse использовал скачанный artifact `next-build`.
+- [x] 2.2 Открыть PR в `main` с `Closes #57` и проверить, что quality, e2e и Lighthouse CI прошли, а Lighthouse использовал скачанный artifact `next-build`.
 
 ## Workflow follow-up
 
