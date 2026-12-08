@@ -1,0 +1,365 @@
+.card {
+    --card-padding: 24px;
+    --card-gap: 12px;
+    --card-radius: 16px;
+    --card-content-gap: 8px;
+    --card-group-gap: 8px;
+    --card-label-gap: 4px;
+    --card-chip-gap: 8px;
+    --card-chip-padding-block: 4px;
+    --card-chip-padding-inline: 12px;
+    --card-control-size: 24px;
+    --card-action-size: 40px;
+    --card-media-ratio: 372 / 270;
+
+    box-sizing: border-box;
+    display: flex;
+    inline-size: 100%;
+    max-inline-size: 420px;
+    flex-direction: column;
+    gap: var(--card-gap);
+    padding: var(--card-padding);
+    border-radius: var(--card-radius);
+    background: var(--color-shades-main-white);
+}
+
+.media {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: var(--card-media-ratio);
+    flex: none;
+}
+
+.imageLink {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.imageLink > span {
+    position: absolute;
+    inset: 0;
+    display: block;
+}
+
+.image {
+    object-fit: contain;
+}
+
+.badges {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.badge {
+    display: inline-flex;
+    min-block-size: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--text-caption-semibold--font-family);
+    font-size: var(--text-caption-semibold);
+    font-weight: var(--text-caption-semibold--font-weight);
+    line-height: var(--text-caption-semibold--line-height);
+}
+
+.badge[data-type="hit"] {
+    background: var(--color-primary-main-50);
+    color: var(--color-shades-main-white);
+}
+
+.badge[data-type="new"] {
+    background: var(--color-secondary-main-50);
+    color: var(--color-neutral-main-700);
+}
+
+.content {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: var(--card-content-gap);
+}
+
+.details {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: var(--card-group-gap);
+}
+
+.titleGroup {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: var(--card-label-gap);
+}
+
+.titleLink {
+    overflow-wrap: anywhere;
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-paragraph-p1-semibold--font-family);
+    font-size: var(--text-paragraph-p1-semibold);
+    font-weight: var(--text-paragraph-p1-semibold--font-weight);
+    line-height: var(--text-paragraph-p1-semibold--line-height);
+    text-decoration: none;
+}
+
+.titleLink:focus-visible,
+.imageLink:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.description {
+    margin: 0;
+    color: var(--color-neutral-main-500);
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    font-weight: var(--text-paragraph-p3-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+}
+
+.characteristics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--card-chip-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.characteristic {
+    box-sizing: border-box;
+    display: inline-flex;
+    min-block-size: 30px;
+    max-inline-size: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: var(--card-chip-padding-block) var(--card-chip-padding-inline);
+    border: 1px solid var(--color-neutral-main-200);
+    border-radius: 8px;
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-caption-regular--font-family);
+    font-size: var(--text-caption-regular);
+    font-weight: var(--text-caption-regular--font-weight);
+    line-height: var(--text-caption-regular--line-height);
+    white-space: nowrap;
+}
+
+.characteristic img {
+    flex: none;
+}
+
+.sizeRow {
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: var(--card-control-size);
+    align-items: center;
+    gap: 8px;
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    font-weight: var(--text-paragraph-p3-regular--font-weight);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+}
+
+.sizeLabel {
+    flex: none;
+    color: var(--color-neutral-main-500);
+}
+
+.sizeValue {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.selectControl {
+    position: relative;
+    display: inline-flex;
+    inline-size: var(--card-control-size);
+    block-size: var(--card-control-size);
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    border: 1px solid var(--color-neutral-main-200);
+    border-radius: 8px;
+    color: var(--color-neutral-main-700);
+}
+
+.selectControl:focus-within {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.select:disabled {
+    cursor: not-allowed;
+}
+
+.price {
+    margin: 0;
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-paragraph-p1-semibold--font-family);
+    font-size: var(--text-paragraph-p1-semibold);
+    font-weight: var(--text-paragraph-p1-semibold--font-weight);
+    line-height: var(--text-paragraph-p1-semibold--line-height);
+}
+
+.purchase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-group-gap);
+}
+
+.actions {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.card[data-size="normal"] .actionButton {
+    inline-size: var(--card-action-size);
+    block-size: var(--card-action-size);
+    min-block-size: var(--card-action-size);
+    flex: none;
+    padding: 0;
+}
+
+.cartButton {
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.visuallyHidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.card[data-size="small"] {
+    --card-padding: 10px;
+    --card-gap: 4px;
+    --card-radius: 8px;
+    --card-content-gap: 8px;
+    --card-group-gap: 8px;
+    --card-label-gap: 4px;
+    --card-chip-gap: 8px;
+    --card-chip-padding-block: 4px;
+    --card-chip-padding-inline: 8px;
+    --card-control-size: 20px;
+    --card-action-size: 32px;
+    --card-media-ratio: 144 / 102;
+
+    max-inline-size: 164px;
+}
+
+.card[data-size="small"] .media {
+    border-radius: 8px;
+}
+
+.card[data-size="small"] .badges {
+    gap: 10px;
+}
+
+.card[data-size="small"] .badge {
+    min-block-size: 19px;
+    padding: 2px 4px;
+    font-family: var(--text-footer-semibold--font-family);
+    font-size: var(--text-footer-semibold);
+    font-weight: var(--text-footer-semibold--font-weight);
+    line-height: var(--text-footer-semibold--line-height);
+}
+
+.card[data-size="small"] .content {
+    gap: 8px;
+}
+
+.card[data-size="small"] .details {
+    gap: 8px;
+}
+
+.card[data-size="small"] .titleLink {
+    font-family: var(--text-paragraph-p3-medium--font-family);
+    font-size: var(--text-paragraph-p3-medium);
+    font-weight: var(--text-paragraph-p3-medium--font-weight);
+    line-height: var(--text-paragraph-p3-medium--line-height);
+}
+
+.card[data-size="small"] .description {
+    font-family: var(--text-footer-regular--font-family);
+    font-size: var(--text-footer-regular);
+    font-weight: var(--text-footer-regular--font-weight);
+    line-height: var(--text-footer-regular--line-height);
+}
+
+.card[data-size="small"] .characteristics {
+    gap: 8px;
+}
+
+.card[data-size="small"] .characteristic {
+    min-block-size: 22px;
+    gap: 4px;
+    font-family: var(--text-footer-regular--font-family);
+    font-size: var(--text-footer-regular);
+    font-weight: var(--text-footer-regular--font-weight);
+    line-height: var(--text-footer-regular--line-height);
+}
+
+.card[data-size="small"] .sizeRow {
+    gap: 4px;
+    font-family: var(--text-footer-regular--font-family);
+    font-size: var(--text-footer-regular);
+    font-weight: var(--text-footer-regular--font-weight);
+    line-height: var(--text-footer-regular--line-height);
+}
+
+.card[data-size="small"] .price {
+    font-family: var(--text-paragraph-p3-medium--font-family);
+    font-size: var(--text-paragraph-p3-medium);
+    font-weight: var(--text-paragraph-p3-medium--font-weight);
+    line-height: var(--text-paragraph-p3-medium--line-height);
+}
+
+.card[data-size="small"] .actions {
+    gap: 4px;
+}
+
+.card[data-size="small"] .actionButton {
+    inline-size: var(--card-action-size);
+    block-size: var(--card-action-size);
+    min-block-size: var(--card-action-size);
+    flex: none;
+    padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card * {
+        scroll-behavior: auto;
+        transition-duration: 0.01ms;
+    }
+}
