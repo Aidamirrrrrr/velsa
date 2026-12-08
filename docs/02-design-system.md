@@ -17,6 +17,39 @@
 | `--color-muted`         | `--color-neutral-main-500`  |
 | `--color-line`          | `--color-neutral-main-100`  |
 
+## Именование классов
+
+Все CSS-классы именуются по BEM: `block__element--modifier`, только kebab-case. CamelCase в именах классов не используется.
+
+| Область                 | Префикс                           | Пример                                  |
+| ----------------------- | --------------------------------- | --------------------------------------- |
+| Общий UI-кит            | `ui-`                             | `ui-field__message--error`              |
+| Глобальные стили `app/` | `app-`                            | `app-skip-link`                         |
+| Утилиты                 | `u-`                              | `u-visually-hidden`                     |
+| CSS-модуль компонента   | блок — имя компонента или виджета | `header__top-bar`, `footer__legal-link` |
+
+Правила:
+
+- В CSS-модуле блок повторяет имя компонента или виджета, а не файла: `header.module.css` содержит `.header__top-bar`.
+- В TSX классы с `__` и `--` читаются через скобочную запись: `styles["header__top-bar"]`.
+- Селекторы строим от одного класса. Вложенность допустима только для тега внутри элемента (`svg`, `a`) и для элемента внутри модификатора.
+- Новые глобальные классы вне префиксов `ui-`, `app-` и `u-` не добавляем; стили компонентов живут в CSS-модулях рядом с компонентом.
+
+## Логотип
+
+`src/shared/ui/logo/Logo.tsx` — inline SVG из Figma-кита с `viewBox="0 0 150 38"`. Логотип одноцветный: цвет берётся из `currentColor`, поэтому в шапке он красный (`--color-primary-main-500`), в футере — белый (`--color-shades-main-white`). Без пропа `label` логотип декоративен и скрыт от озвучки; доступное имя ссылки на главную задаётся через `aria-label`.
+
+## Оболочка сайта
+
+Шапка `src/widgets/header` и футер `src/widgets/footer` подключены в `src/app/layout.tsx` и отображаются на всех страницах. Границы адаптива:
+
+| Ширина           | Шапка                                                    | Футер                                     |
+| ---------------- | -------------------------------------------------------- | ----------------------------------------- |
+| 1024 px и больше | верхняя полоса, каталог, поиск, избранное, корзина, вход | четыре колонки разделов и контактный блок |
+| меньше 1024 px   | компактная шапка, навигация в диалоге `Modal`            | аккордеоны разделов и мобильные соцсети   |
+
+Контейнер оболочки: 1920 px — отступ 75 px, 1024–1919 px — 40 px, меньше 768 px — 16 px. Skip-link `app-skip-link` ведёт к `<main id="main" tabIndex={-1}>` в корневом лейауте.
+
 ## Цветовые стили
 
 В Figma найдено 83 paint-стиля. Каждый стиль представлен отдельной CSS custom property.
@@ -230,21 +263,23 @@
 
 Все компоненты экспортируются из `src/shared/ui/index.ts`. Имена пропсов соответствуют React API; цвета и состояния задаются CSS через токены из Figma.
 
-| Компонент                     | API и состояния                                                                                                                                             | Доступность                                                                          |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `Button`                      | `variant: primary/secondary/tertiary`, `size: small/normal/large` (32/48/56 px), `iconLeft`, `iconRight`, `iconOnly`; принимает стандартные атрибуты кнопки | Нативная кнопка, поддерживает `disabled`, фокус и пользовательское имя для icon-only |
-| `Link`                        | `href`, `variant: primary/secondary`, `size: small/medium/normal/large`, `iconLeft`, `iconRight`                                                            | Ссылка Next.js с нативной клавиатурной навигацией                                    |
-| `TextField`                   | `label`, `description`, `error`, `success`, `loading`, `leadingIcon`, `trailingIcon` и атрибуты input                                                       | label, описание, ошибка и загрузка связаны с контролом через ARIA                    |
-| `TextArea`                    | `label`, `description`, `error`, `success`, `loading` и атрибуты textarea                                                                                   | Доступное имя и сообщения состояния программно связаны с полем                       |
-| `Select`                      | `label`, `options`, `placeholder`, `description`, `error`, `success`, `loading`                                                                             | Нативный select с доступным именем и сообщениями                                     |
-| `Checkbox`, `Radio`, `Toggle` | `label`, `error`, нативные input-пропсы; radio принимает стандартный `name` группы                                                                          | Нативное управление с клавиатуры; toggle сообщает роль switch                        |
-| `Navigation`                  | `label`, `items: { href, label, current? }[]`                                                                                                               | nav с доступным именем; текущая ссылка имеет `aria-current=page`                     |
-| `Pagination`                  | `page`, `pageCount`, `onPageChange`, `label`                                                                                                                | Именованная nav, текущая страница и недоступные границы размечены                    |
-| `Dropdown`                    | `label`, `children`                                                                                                                                         | Нативный `details/summary`, раскрывается клавиатурой                                 |
-| `Modal`                       | `open`, `title`, `onClose`, `children`, `closeLabel`                                                                                                        | Dialog с управлением Escape, возвратом фокуса и циклическим Tab                      |
-| `Icon`                        | `name`, `size: 16/24/32/48`, необязательный `label`                                                                                                         | SVG скрыт от screen reader, если он декоративный; `label` добавляет доступное имя    |
+| Компонент                     | API и состояния                                                                                                                                             | Доступность                                                                               |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Button`                      | `variant: primary/secondary/tertiary`, `size: small/normal/large` (32/48/56 px), `iconLeft`, `iconRight`, `iconOnly`; принимает стандартные атрибуты кнопки | Нативная кнопка, поддерживает `disabled`, фокус и пользовательское имя для icon-only      |
+| `Link`                        | `href`, `variant: primary/secondary`, `size: small/medium/normal/large`, `iconLeft`, `iconRight`                                                            | Ссылка Next.js с нативной клавиатурной навигацией                                         |
+| `TextField`                   | `label`, `description`, `error`, `success`, `loading`, `leadingIcon`, `trailingIcon` и атрибуты input                                                       | label, описание, ошибка и загрузка связаны с контролом через ARIA                         |
+| `TextArea`                    | `label`, `description`, `error`, `success`, `loading` и атрибуты textarea                                                                                   | Доступное имя и сообщения состояния программно связаны с полем                            |
+| `Select`                      | `label`, `options`, `placeholder`, `description`, `error`, `success`, `loading`                                                                             | Нативный select с доступным именем и сообщениями                                          |
+| `Checkbox`, `Radio`, `Toggle` | `label`, `error`, нативные input-пропсы; radio принимает стандартный `name` группы                                                                          | Нативное управление с клавиатуры; toggle сообщает роль switch                             |
+| `Navigation`                  | `label`, `items: { href, label, current? }[]`                                                                                                               | nav с доступным именем; текущая ссылка имеет `aria-current=page`                          |
+| `Pagination`                  | `page`, `pageCount`, `onPageChange`, `label`                                                                                                                | Именованная nav, текущая страница и недоступные границы размечены                         |
+| `Dropdown`                    | `label`, `children`                                                                                                                                         | Нативный `details/summary`, раскрывается клавиатурой                                      |
+| `Modal`                       | `open`, `title`, `onClose`, `children`, `closeLabel`                                                                                                        | Dialog с управлением Escape, возвратом фокуса и циклическим Tab                           |
+| `Icon`                        | `name`, `size: 16/24/32/48`, необязательные `label` и `className`                                                                                           | CSS-маска с `currentColor`: цвет наследуется от элемента; `label` добавляет доступное имя |
 
 Базовые параметры проверяются на мобильной ширине 375 px: кнопки сохраняют область нажатия, пагинация может переноситься, модальное окно ограничивает ширину и высоту viewport.
+
+`Icon` не содержит собственного цвета: SVG-файл служит маской, а `background-color` берётся из `currentColor`. Поэтому в шапке, футере и кнопках достаточно задать `color` на самой иконке или её контейнере. Не задавайте цвет через `filter` и не дублируйте белые копии SVG.
 
 ## Каталог иконок
 

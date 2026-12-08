@@ -1,0 +1,10 @@
+.ui-icon {
+    -webkit-mask: var(--icon-src) center / contain no-repeat;
+    background-color: currentcolor;
+    display: inline-block;
+    flex: none;
+    height: var(--icon-size);
+    mask: var(--icon-src) center / contain no-repeat;
+    vertical-align: middle;
+    width: var(--icon-size);
+}

@@ -9,4 +9,6 @@ export { Dropdown, Navigation, Pagination } from "./navigation";
 export type { NavigationItem } from "./navigation";
 export { Modal } from "./modal";
 export { Icon, iconRegistry } from "./icon";
+export { Logo } from "./logo";
+export type { LogoProps } from "./logo";
 export type { IconName, IconProps } from "./icon";

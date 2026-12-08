@@ -18,7 +18,7 @@
     background-color: var(--background);
 }
 
-.main {
+.page__main {
     display: flex;
     flex: 1;
     width: 100%;
@@ -30,7 +30,7 @@
     padding: 120px 60px;
 }
 
-.intro {
+.page__intro {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -38,7 +38,7 @@
     gap: 24px;
 }
 
-.intro h1 {
+.page__intro h1 {
     max-width: 320px;
     font-size: 40px;
     font-weight: 600;
@@ -48,7 +48,7 @@
     color: var(--text-primary);
 }
 
-.intro p {
+.page__intro p {
     max-width: 440px;
     font-size: 18px;
     line-height: 32px;
@@ -56,12 +56,12 @@
     color: var(--text-secondary);
 }
 
-.intro a {
+.page__intro a {
     font-weight: 500;
     color: var(--text-primary);
 }
 
-.ctas {
+.page__ctas {
     display: flex;
     flex-direction: row;
     width: 100%;
@@ -70,7 +70,7 @@
     font-size: 14px;
 }
 
-.ctas a {
+.page__ctas a {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -84,39 +84,39 @@
     font-weight: 500;
 }
 
-a.primary {
+a.page__cta-primary {
     background: var(--text-primary);
     color: var(--background);
     gap: 8px;
 }
 
-a.secondary {
+a.page__cta-secondary {
     border-color: var(--button-secondary-border);
 }
 
 /* Enable hover only on non-touch devices */
 @media (hover: hover) and (pointer: fine) {
-    a.primary:hover {
+    a.page__cta-primary:hover {
         background: var(--button-primary-hover);
         border-color: transparent;
     }
 
-    a.secondary:hover {
+    a.page__cta-secondary:hover {
         background: var(--button-secondary-hover);
         border-color: transparent;
     }
 }
 
 @media (max-width: 600px) {
-    .main {
+    .page__main {
         padding: 48px 24px;
     }
 
-    .intro {
+    .page__intro {
         gap: 16px;
     }
 
-    .intro h1 {
+    .page__intro h1 {
         font-size: 32px;
         line-height: 40px;
         letter-spacing: -1.92px;
@@ -124,7 +124,7 @@ a.secondary {
 }
 
 @media (prefers-color-scheme: dark) {
-    .logo {
+    .page__logo {
         filter: invert();
     }
 
@@ -141,7 +141,7 @@ a.secondary {
     }
 }
 
-.code {
+.page__code {
     font-family: var(--font-geist-mono);
     font-size: 0.9em;
     background: color-mix(in srgb, currentColor 8%, transparent);
