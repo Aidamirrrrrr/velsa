@@ -8,6 +8,11 @@ export default defineConfig({
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),
+            // Next подменяет `server-only` при сборке; в тестах серверных модулей
+            // используем ту же пустую реализацию, что и для серверного окружения.
+            "server-only": fileURLToPath(
+                new URL("./node_modules/next/dist/compiled/server-only/empty.js", import.meta.url),
+            ),
         },
     },
     test: {

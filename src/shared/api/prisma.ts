@@ -1,19 +1,20 @@
 import "server-only";
 
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
-
 import { PrismaClient } from "@/generated/prisma/client";
+
+import { createSqliteAdapter } from "./sqliteAdapter";
 
 const globalForPrisma = globalThis as unknown as {
     prisma?: PrismaClient;
 };
 
 /**
- * Создаёт экземпляр Prisma Client с SQLite-адаптером.
+ * Создаёт экземпляр Prisma Client с SQLite-адаптером:
+ * режим WAL и `busy_timeout` задаются при подключении.
  * Используется только на сервере.
  */
 function createPrismaClient(): PrismaClient {
-    const adapter = new PrismaBetterSqlite3({
+    const adapter = createSqliteAdapter({
         url: process.env.DATABASE_URL ?? "file:./prisma/dev.db",
     });
 
