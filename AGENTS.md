@@ -146,6 +146,7 @@ docs(agents): describe branch and commit rules
 - Именованные экспорты; default export — только для страниц и лейаутов Next.js.
 - Импорты через алиас `@/`.
 - Стили пишем на CSS, компонентные правила размещаем рядом с UI-слоем. Цвета и типографику берём из CSS-переменных в `src/shared/ui/tokens.css`; значения из Figma не дублируем.
+- CSS-классы именуем по BEM: `block__element--modifier`, kebab-case, без camelCase. Блок глобального кита — `ui-`, классы приложения в `globals.css` — `app-`, утилиты — `u-`. В CSS-модулях блоком считается компонент или виджет: `.header__top-bar`, в TSX — `styles["header__top-bar"]`.
 - Имена: компоненты `PascalCase`, хуки `useSomething`, сторы `somethingStore`, файлы компонентов `PascalCase.tsx`.
 - Доступность: семантические теги, `label` у полей, видимый фокус, `alt` у изображений.
 - Форматирование исходников и документации выполняется через `npm run format`; перед commit и в CI используется `npm run format:check`.
