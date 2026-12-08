@@ -105,4 +105,11 @@ describe("Карточка товара", () => {
 
         expect(screen.getByRole("heading", { level: 2, name: product.name })).toBeInTheDocument();
     });
+
+    it("включает приоритетную загрузку изображения только по запросу страницы", () => {
+        render(<ProductCard product={product} priority />);
+
+        expect(screen.getByAltText(product.image.alt)).toHaveAttribute("loading", "eager");
+        expect(screen.getByAltText(product.image.alt)).toHaveAttribute("fetchpriority", "high");
+    });
 });

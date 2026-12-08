@@ -42,6 +42,7 @@ export type ProductCardProps = {
     product: ProductCardProduct;
     size?: ProductCardSize;
     headingLevel?: 2 | 3 | 4 | 5 | 6;
+    priority?: boolean;
     selectedSize?: string;
     defaultSize?: string;
     isFavorite?: boolean;
@@ -54,6 +55,7 @@ export function ProductCard({
     product,
     size = "normal",
     headingLevel = 3,
+    priority = false,
     selectedSize,
     defaultSize,
     isFavorite = true,
@@ -86,6 +88,8 @@ export function ProductCard({
                     alt={product.image.alt}
                     fill
                     sizes={isCompact ? "144px" : "(max-width: 420px) 100vw, 372px"}
+                    loading={priority ? "eager" : "lazy"}
+                    fetchPriority={priority ? "high" : "auto"}
                     className={styles["product-card__image"]}
                 />
                 {product.badges && product.badges.length > 0 && (
