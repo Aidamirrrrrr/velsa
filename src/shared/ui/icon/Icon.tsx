@@ -7,9 +7,10 @@ export type IconProps = {
     size?: 16 | 24 | 32 | 48;
     label?: string;
     className?: string;
+    loading?: "lazy" | "eager";
 };
 
-export function Icon({ name, size = 24, label, className }: IconProps) {
+export function Icon({ name, size = 24, label, className, loading = "lazy" }: IconProps) {
     const icon = iconRegistry[name];
     return (
         <Image
@@ -19,7 +20,7 @@ export function Icon({ name, size = 24, label, className }: IconProps) {
             alt={label ?? ""}
             aria-hidden={label ? undefined : true}
             className={className}
-            loading="lazy"
+            loading={loading}
             unoptimized
         />
     );
