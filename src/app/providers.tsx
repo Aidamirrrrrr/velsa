@@ -6,7 +6,7 @@ import { Provider } from "react-redux";
 import { makeStore, type AppStore } from "@/shared/store";
 
 type ProvidersProps = {
-  children: ReactNode;
+    children: ReactNode;
 };
 
 /**
@@ -14,7 +14,7 @@ type ProvidersProps = {
  * Создаёт Redux-стор один раз на жизненный цикл клиентского дерева.
  */
 export function Providers({ children }: ProvidersProps) {
-  const [store] = useState<AppStore>(() => makeStore());
+    const [store] = useState<AppStore>(() => makeStore());
 
-  return <Provider store={store}>{children}</Provider>;
+    return <Provider store={store}>{children}</Provider>;
 }

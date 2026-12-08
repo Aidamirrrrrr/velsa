@@ -22,14 +22,14 @@
 
 Статус на доске меняется сразу при переходе на следующий этап, а не в конце.
 
-| Этап | Статус на доске | Что происходит |
-|---|---|---|
-| Задача описана, но не готова | Backlog | есть идея, нет критериев приёмки |
-| Готова к работе | Ready | есть описание, критерии и зависимости |
-| Взята в работу | In Progress | создана ветка и спецификация, идёт реализация |
-| PR открыт | In Review | идёт self-review, CI и ревью |
-| Проверка результата | Testing | ручная проверка, e2e, проверка на 1920/768/375 |
-| Завершено | Done | PR смержен, спецификация заархивирована, документация обновлена |
+| Этап                         | Статус на доске | Что происходит                                                  |
+| ---------------------------- | --------------- | --------------------------------------------------------------- |
+| Задача описана, но не готова | Backlog         | есть идея, нет критериев приёмки                                |
+| Готова к работе              | Ready           | есть описание, критерии и зависимости                           |
+| Взята в работу               | In Progress     | создана ветка и спецификация, идёт реализация                   |
+| PR открыт                    | In Review       | идёт self-review, CI и ревью                                    |
+| Проверка результата          | Testing         | ручная проверка, e2e, проверка на 1920/768/375                  |
+| Завершено                    | Done            | PR смержен, спецификация заархивирована, документация обновлена |
 
 Если на доске другие названия колонок, использовать ближайшие по смыслу. Если нужного этапа нет — добавить колонку, а не пропускать этап.
 
@@ -46,16 +46,16 @@
 
 1. Создать change: `/openspec-propose <change-id>` или `openspec new change <change-id>`.
 2. Заполнить артефакты в `openspec/changes/<change-id>/`:
-   - `proposal.md` — зачем делаем, что меняется, что вне scope;
-   - `specs/` — требования и сценарии (delta specs);
-   - `design.md` — техническое решение;
-   - `tasks.md` — пошаговый чек-лист реализации.
+    - `proposal.md` — зачем делаем, что меняется, что вне scope;
+    - `specs/` — требования и сценарии (delta specs);
+    - `design.md` — техническое решение;
+    - `tasks.md` — пошаговый чек-лист реализации.
 3. В `design.md` обязательно отразить:
-   - влияние на SEO и метаданные;
-   - безопасность и проверку входных данных;
-   - гонки, транзакции и идемпотентность;
-   - тестовый план;
-   - миграции и обратную совместимость.
+    - влияние на SEO и метаданные;
+    - безопасность и проверку входных данных;
+    - гонки, транзакции и идемпотентность;
+    - тестовый план;
+    - миграции и обратную совместимость.
 4. Перед PR выполнить `npx openspec validate --strict`.
 5. После merge и проверки — `/openspec-archive-change` или `openspec archive <change-id>`.
 
@@ -71,15 +71,15 @@
 
 Формат: `<type>/<issue>-<short-slug>`, где `issue` — номер GitHub Issue (он же карточка на доске).
 
-| Тип | Когда |
-|---|---|
-| `feat` | новая функциональность |
-| `fix` | исправление бага |
+| Тип        | Когда                                  |
+| ---------- | -------------------------------------- |
+| `feat`     | новая функциональность                 |
+| `fix`      | исправление бага                       |
 | `refactor` | изменение кода без изменения поведения |
-| `chore` | инфраструктура, зависимости, конфиги |
-| `docs` | документация |
-| `test` | только тесты |
-| `perf` | производительность |
+| `chore`    | инфраструктура, зависимости, конфиги   |
+| `docs`     | документация                           |
+| `test`     | только тесты                           |
+| `perf`     | производительность                     |
 
 Примеры: `feat/12-catalog-filters`, `fix/34-cart-total`, `chore/7-ci`.
 
@@ -148,6 +148,7 @@ docs(agents): describe branch and commit rules
 - Стили пишем на CSS, компонентные правила размещаем рядом с UI-слоем. Цвета и типографику берём из CSS-переменных в `src/shared/ui/tokens.css`; значения из Figma не дублируем.
 - Имена: компоненты `PascalCase`, хуки `useSomething`, сторы `somethingStore`, файлы компонентов `PascalCase.tsx`.
 - Доступность: семантические теги, `label` у полей, видимый фокус, `alt` у изображений.
+- Форматирование исходников и документации выполняется через `npm run format`; перед commit и в CI используется `npm run format:check`.
 
 ## 10. Feature-Sliced Design
 
@@ -259,21 +260,23 @@ docs/
 
 ## 14. Команды
 
-| Команда | Что делает |
-|---|---|
-| `npm run dev` | dev-сервер |
-| `npm run build` | production-сборка |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | генерация типов Next + `tsc --noEmit` |
-| `npm test` | unit/component-тесты (Vitest) |
-| `npm run test:watch` | Vitest в watch-режиме |
-| `npm run test:e2e` | Playwright |
-| `npm run lighthouse` | Lighthouse CI |
-| `npm run verify` | lint, specs, types, тесты и сборка одной командой |
-| `npm run prisma:generate` | генерация Prisma Client |
-| `npm run prisma:migrate` | миграции |
-| `npm run prisma:studio` | Prisma Studio |
-| `npm run specs:validate` | проверка спецификаций |
+| Команда                   | Что делает                                        |
+| ------------------------- | ------------------------------------------------- |
+| `npm run dev`             | dev-сервер                                        |
+| `npm run build`           | production-сборка                                 |
+| `npm run lint`            | ESLint                                            |
+| `npm run typecheck`       | генерация типов Next + `tsc --noEmit`             |
+| `npm test`                | unit/component-тесты (Vitest)                     |
+| `npm run test:watch`      | Vitest в watch-режиме                             |
+| `npm run test:e2e`        | Playwright                                        |
+| `npm run lighthouse`      | Lighthouse CI                                     |
+| `npm run verify`          | lint, specs, types, тесты и сборка одной командой |
+| `npm run format`          | форматирование кода, документации и Prisma schema |
+| `npm run format:check`    | проверка форматирования без изменения файлов      |
+| `npm run prisma:generate` | генерация Prisma Client                           |
+| `npm run prisma:migrate`  | миграции                                          |
+| `npm run prisma:studio`   | Prisma Studio                                     |
+| `npm run specs:validate`  | проверка спецификаций                             |
 
 ## 15. Definition of Done
 
@@ -293,22 +296,22 @@ docs/
 
 Лежат в `.agents/skills`, версии зафиксированы в `skills-lock.json`. Эмодзи из текстов skills удалены.
 
-| Skill | Когда использовать |
-|---|---|
-| `feature-sliced-design` | структура кода, слои, слайсы, публичные API |
-| `prisma-orm-setup` | подключение БД, конфиг Prisma, диагностика подключения |
-| `prisma-cli` | миграции, generate, studio, команды CLI |
-| `prisma-client-api` | запросы, типы и API Prisma Client |
-| `test-driven-development` | TDD-цикл, тесты до реализации |
-| `verification-before-completion` | проверка результата перед сдачей задачи |
-| `playwright-best-practices` | e2e-тесты, селекторы, CI, flaky-тесты |
-| `openspec` | обзор spec-driven workflow |
-| `openspec-propose` | создать спецификацию задачи |
-| `openspec-explore` | исследование перед спецификацией |
-| `openspec-apply-change` | реализация по спецификации |
-| `openspec-update-change` | правка спецификации |
-| `openspec-sync-specs` | синхронизация требований |
-| `openspec-archive-change` | архивация завершённой задачи |
+| Skill                            | Когда использовать                                     |
+| -------------------------------- | ------------------------------------------------------ |
+| `feature-sliced-design`          | структура кода, слои, слайсы, публичные API            |
+| `prisma-orm-setup`               | подключение БД, конфиг Prisma, диагностика подключения |
+| `prisma-cli`                     | миграции, generate, studio, команды CLI                |
+| `prisma-client-api`              | запросы, типы и API Prisma Client                      |
+| `test-driven-development`        | TDD-цикл, тесты до реализации                          |
+| `verification-before-completion` | проверка результата перед сдачей задачи                |
+| `playwright-best-practices`      | e2e-тесты, селекторы, CI, flaky-тесты                  |
+| `openspec`                       | обзор spec-driven workflow                             |
+| `openspec-propose`               | создать спецификацию задачи                            |
+| `openspec-explore`               | исследование перед спецификацией                       |
+| `openspec-apply-change`          | реализация по спецификации                             |
+| `openspec-update-change`         | правка спецификации                                    |
+| `openspec-sync-specs`            | синхронизация требований                               |
+| `openspec-archive-change`        | архивация завершённой задачи                           |
 
 ## 17. Работа с Figma
 

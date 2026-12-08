@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+blob-report
+.lighthouseci
+src/generated
+.agents/skills
+public/icons
+public/**/*.svg
+public/fonts
+prisma/migrations
+prisma/schema.prisma

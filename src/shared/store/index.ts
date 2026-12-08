@@ -7,13 +7,12 @@ import { baseApi } from "@/shared/api/baseApi";
  * Вызывается один раз на клиенте в `Providers`, чтобы не шарить состояние между запросами.
  */
 export const makeStore = () =>
-  configureStore({
-    reducer: {
-      [baseApi.reducerPath]: baseApi.reducer,
-    },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(baseApi.middleware),
-  });
+    configureStore({
+        reducer: {
+            [baseApi.reducerPath]: baseApi.reducer,
+        },
+        middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
+    });
 
 export type AppStore = ReturnType<typeof makeStore>;
 export type RootState = ReturnType<AppStore["getState"]>;
