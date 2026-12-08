@@ -155,6 +155,8 @@ GitHub Actions выполняет:
 7. e2e-тесты;
 8. Lighthouse CI с порогами по категориям.
 
+Job `quality` публикует собранное приложение как artifact `next-build`, а job `lighthouse` скачивает его в `.next`. Это позволяет проверять Lighthouse на том же production build без повторной сборки.
+
 PR не мержится при красном CI.
 
 ## 10. Спецификации и документация
