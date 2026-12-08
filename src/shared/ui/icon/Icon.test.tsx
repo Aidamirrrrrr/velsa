@@ -28,4 +28,10 @@ describe("Иконка", () => {
         render(<Icon name="action-search" size={24} label="Поиск" />);
         expect(screen.getByRole("img", { name: "Поиск" })).toBeInTheDocument();
     });
+
+    it("поддерживает компактную иконку размером 12 пикселей из Figma", () => {
+        const { container } = render(<Icon name="other-rigidity-2" size={12} />);
+
+        expect(container.firstElementChild).toHaveStyle({ "--icon-size": "12px" });
+    });
 });

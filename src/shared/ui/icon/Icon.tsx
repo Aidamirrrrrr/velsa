@@ -5,7 +5,7 @@ import styles from "./icon.module.css";
 
 export type IconProps = {
     name: IconName;
-    size?: 16 | 24 | 32 | 48;
+    size?: 12 | 16 | 24 | 32 | 48;
     label?: string;
     className?: string;
 };
