@@ -1,0 +1,19 @@
+# Текстовые файлы хранятся в репозитории и выдаются в рабочую копию с LF
+# независимо от core.autocrlf. Prettier проверяет endOfLine: "lf".
+* text=auto eol=lf
+
+# Бинарные ассеты: без преобразования переводов строк и без текстового diff.
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.pdf binary
+*.zip binary
+*.db binary
