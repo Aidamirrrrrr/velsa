@@ -25,4 +25,26 @@ export const INDEXABLE_PAGES: readonly IndexablePage[] = [
         changeFrequency: "weekly",
         priority: 1,
     },
+    {
+        path: "/catalog/mattresses",
+        title: "Матрасы",
+        description:
+            "Пружинные, беспружинные, ортопедические и детские матрасы Velsa стандартных и нестандартных размеров.",
+        changeFrequency: "weekly",
+        priority: 0.9,
+    },
+    {
+        path: "/catalog/toppers",
+        title: "Топперы и матрасы",
+        description: "Топперы Velsa из мемори, кокоса и латекса для мягкости и защиты матраса.",
+        changeFrequency: "weekly",
+        priority: 0.8,
+    },
+    {
+        path: "/catalog/pillows",
+        title: "Подушки",
+        description: "Ортопедические подушки Velsa для поддержки шеи и головы во сне.",
+        changeFrequency: "weekly",
+        priority: 0.8,
+    },
 ];

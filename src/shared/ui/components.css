@@ -1,6 +1,7 @@
 .ui-button,
 .ui-link,
 .ui-pagination button,
+.ui-pagination a,
 .ui-modal__header button {
     align-items: center;
     border: 1px solid transparent;
@@ -294,21 +295,38 @@
 .ui-pagination {
     align-items: center;
     display: flex;
-    gap: 4px;
+    gap: 12px;
 }
-.ui-pagination button {
+.ui-pagination button,
+.ui-pagination a {
     background: transparent;
     color: var(--color-ink);
     height: 44px;
     min-width: 44px;
 }
-.ui-pagination button[aria-current="page"] {
+.ui-pagination button[aria-current="page"],
+.ui-pagination a[aria-current="page"] {
     background: var(--color-primary);
     color: var(--color-shades-main-white);
 }
-.ui-pagination button:disabled {
+.ui-pagination button:disabled,
+.ui-pagination__disabled {
+    align-items: center;
+    color: var(--color-neutral-main-300);
     cursor: not-allowed;
-    opacity: 0.4;
+    display: inline-flex;
+    height: 44px;
+    justify-content: center;
+    min-width: 44px;
+    opacity: 0.6;
+}
+.ui-pagination__ellipsis {
+    align-items: center;
+    color: var(--color-muted);
+    display: inline-flex;
+    height: 44px;
+    justify-content: center;
+    min-width: 24px;
 }
 .ui-dropdown {
     display: inline-block;
