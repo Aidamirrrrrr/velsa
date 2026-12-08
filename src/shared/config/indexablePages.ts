@@ -47,4 +47,12 @@ export const INDEXABLE_PAGES: readonly IndexablePage[] = [
         changeFrequency: "weekly",
         priority: 0.8,
     },
+    {
+        path: "/warranty",
+        title: "Гарантия",
+        description:
+            "Гарантия 18 месяцев на матрасы Velsa, правила эксплуатации и ухода, условия гарантийного ремонта.",
+        changeFrequency: "yearly",
+        priority: 0.5,
+    },
 ];
