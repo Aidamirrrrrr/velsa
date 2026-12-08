@@ -1,0 +1,108 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { CatalogPageData } from "../api/catalog";
+import { CatalogCategoryPage } from "./CatalogCategoryPage";
+
+vi.mock("@/features/callback-request", () => ({
+    CallbackForm: () => <div data-testid="callback-form" />,
+}));
+
+function makeData(overrides: Partial<CatalogPageData> = {}): CatalogPageData {
+    return {
+        category: {
+            id: "cat-1",
+            slug: "mattresses",
+            name: "Матрасы",
+            description: "Пружинные и беспружинные матрасы Velsa.",
+            seoTitle: "Матрасы — купить в Velsa",
+            seoDescription: "Каталог матрасов Velsa.",
+        },
+        rootSlug: "mattresses",
+        breadcrumbs: [
+            { href: "/", label: "Главная" },
+            { href: "/catalog/mattresses", label: "Матрасы" },
+        ],
+        tabs: [
+            { href: "/catalog/mattresses", label: "Все", current: true },
+            { href: "/catalog/kids-mattresses", label: "Детские", current: false },
+        ],
+        products: [
+            {
+                id: "product-1",
+                slug: "velsa-classic",
+                href: "/product/velsa-classic",
+                name: "Вельса Классик",
+                image: { src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" },
+                characteristics: [],
+                sizes: [{ value: "160×200", label: "160×200", price: 32540 }],
+                priceBySize: { "160×200": 32540 },
+            },
+        ],
+        total: 1,
+        page: 1,
+        pageCount: 1,
+        sort: "popular",
+        ...overrides,
+    };
+}
+
+describe("CatalogCategoryPage", () => {
+    it("показывает заголовок, табы, товары и SEO-блок", () => {
+        render(<CatalogCategoryPage data={makeData()} />);
+
+        expect(screen.getByRole("heading", { level: 1, name: "Матрасы" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Все" })).toHaveAttribute("aria-current", "page");
+        expect(screen.getByRole("link", { name: "Вельса Классик" })).toHaveAttribute(
+            "href",
+            "/product/velsa-classic",
+        );
+        expect(screen.getByRole("heading", { name: "Типы матрасов Velsa" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Есть вопросы?" })).toBeInTheDocument();
+        expect(screen.getByTestId("callback-form")).toBeInTheDocument();
+    });
+
+    it("передаёт сортировку и страницу в ссылки пагинации", () => {
+        render(<CatalogCategoryPage data={makeData({ total: 25, page: 1, pageCount: 3 })} />);
+
+        expect(screen.getByRole("link", { name: "2" })).toHaveAttribute(
+            "href",
+            "/catalog/mattresses?page=2",
+        );
+    });
+
+    it("сохраняет сортировку в ссылках сортировки", () => {
+        render(
+            <CatalogCategoryPage data={makeData({ sort: "price-asc", total: 25, pageCount: 3 })} />,
+        );
+
+        const active = screen.getByRole("link", { name: "Сначала дешевле" });
+        expect(active).toHaveAttribute("aria-current", "true");
+        expect(screen.getByRole("link", { name: "Сначала дороже" })).toHaveAttribute(
+            "href",
+            "/catalog/mattresses?sort=price-desc",
+        );
+    });
+
+    it("показывает пустое состояние без товаров", () => {
+        render(<CatalogCategoryPage data={makeData({ products: [], total: 0 })} />);
+
+        expect(
+            screen.getByRole("heading", { level: 2, name: /пока нет товаров/ }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Смотреть матрасы" })).toHaveAttribute(
+            "href",
+            "/catalog/mattresses",
+        );
+        expect(screen.queryByRole("navigation", { name: "Страницы" })).not.toBeInTheDocument();
+    });
+
+    it("встраивает структурированные данные", () => {
+        const { container } = render(<CatalogCategoryPage data={makeData()} />);
+        const script = container.querySelector('script[type="application/ld+json"]');
+
+        expect(script).not.toBeNull();
+        expect(script?.textContent).toContain('"BreadcrumbList"');
+        expect(script?.textContent).toContain('"CollectionPage"');
+    });
+});

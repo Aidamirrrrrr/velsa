@@ -1,0 +1,54 @@
+/** Поля заявки на обратный звонок. */
+export type CallbackInput = {
+    name: string;
+    phone: string;
+    consent: boolean;
+};
+
+/** Ошибки полей заявки. */
+export type CallbackErrors = Partial<Record<"name" | "phone" | "consent", string>>;
+
+const MIN_NAME_LENGTH = 2;
+const MAX_NAME_LENGTH = 60;
+const PHONE_DIGITS = 11;
+
+/**
+ * Оставляет в номере только цифры и приводит российский номер к формату `7XXXXXXXXXX`.
+ * Десятизначный номер без кода страны получает префикс `7`.
+ */
+export function normalizePhone(value: string): string {
+    const digits = value.replace(/\D/g, "");
+    if (digits.length === 10 && digits.startsWith("9")) {
+        return `7${digits}`;
+    }
+    if (digits.length === PHONE_DIGITS && digits.startsWith("8")) {
+        return `7${digits.slice(1)}`;
+    }
+    return digits;
+}
+
+/**
+ * Проверяет заявку на обратный звонок.
+ * Возвращает ошибки по полям; пустой объект означает, что данные корректны.
+ */
+export function validateCallback(input: CallbackInput): CallbackErrors {
+    const errors: CallbackErrors = {};
+    const name = input.name.trim();
+
+    if (name.length < MIN_NAME_LENGTH) {
+        errors.name = "Укажите имя: не меньше двух символов.";
+    } else if (name.length > MAX_NAME_LENGTH) {
+        errors.name = "Имя слишком длинное: не больше 60 символов.";
+    }
+
+    const phone = normalizePhone(input.phone);
+    if (!/^7\d{10}$/.test(phone)) {
+        errors.phone = "Укажите российский номер телефона из 11 цифр.";
+    }
+
+    if (!input.consent) {
+        errors.consent = "Без согласия на обработку данных мы не сможем перезвонить.";
+    }
+
+    return errors;
+}

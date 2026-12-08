@@ -272,7 +272,9 @@
 | `Select`                      | `label`, `options`, `placeholder`, `description`, `error`, `success`, `loading`                                                                             | Нативный select с доступным именем и сообщениями                                          |
 | `Checkbox`, `Radio`, `Toggle` | `label`, `error`, нативные input-пропсы; radio принимает стандартный `name` группы                                                                          | Нативное управление с клавиатуры; toggle сообщает роль switch                             |
 | `Navigation`                  | `label`, `items: { href, label, current? }[]`                                                                                                               | nav с доступным именем; текущая ссылка имеет `aria-current=page`                          |
+| `Breadcrumbs`                 | `items: { href, label }[]`, `label`, `className`                                                                                                            | nav со списком; последний элемент помечен `aria-current=page`                             |
 | `Pagination`                  | `page`, `pageCount`, `onPageChange`, `label`                                                                                                                | Именованная nav, текущая страница и недоступные границы размечены                         |
+| `PaginationLinks`             | `page`, `pageCount`, `getHref`, `label`                                                                                                                     | Серверные ссылки на страницы, `aria-current=page`, многоточия на длинной выдаче           |
 | `Dropdown`                    | `label`, `children`                                                                                                                                         | Нативный `details/summary`, раскрывается клавиатурой                                      |
 | `Modal`                       | `open`, `title`, `onClose`, `children`, `closeLabel`                                                                                                        | Dialog с управлением Escape, возвратом фокуса и циклическим Tab                           |
 | `Icon`                        | `name`, `size: 12/16/24/32/48`, необязательные `label` и `className`                                                                                        | CSS-маска с `currentColor`: цвет наследуется от элемента; `label` добавляет доступное имя |
@@ -294,6 +296,14 @@ import { ProductCard } from "@/entities/product";
 ```
 
 Базовые параметры проверяются на мобильной ширине 375 px: кнопки сохраняют область нажатия, пагинация может переноситься, модальное окно ограничивает ширину и высоту viewport.
+
+### Навигация каталога
+
+`Breadcrumbs` и `PaginationLinks` живут в `src/shared/ui` и используются страницей категории. Оба компонента рендерятся на сервере: пагинация — обычные ссылки, поэтому страницы доступны поисковикам и работают без JavaScript.
+
+- `Breadcrumbs` принимает `items` с `href` и `label`; последний элемент получает `aria-current="page"` и не дублирует роль ссылки для скринридера.
+- `PaginationLinks` принимает `page`, `pageCount` и функцию `getHref`; при одной странице компонент не рендерится, а на длинной выдаче оставляет первую, последнюю и соседние страницы.
+- Стили пагинации — общий класс `ui-pagination` в `src/shared/ui/components.css`; минимальная область нажатия 44×44 px, текущая страница выделена цветом `--color-primary`.
 
 `Icon` не содержит собственного цвета: SVG-файл служит маской, а `background-color` берётся из `currentColor`. Поэтому в шапке, футере и кнопках достаточно задать `color` на самой иконке или её контейнере. Не задавайте цвет через `filter` и не дублируйте белые копии SVG.
 

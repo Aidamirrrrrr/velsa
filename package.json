@@ -20,7 +20,8 @@
         "prisma:studio": "prisma studio",
         "specs:validate": "openspec validate --all",
         "verify": "npm run format:check && npm run lint && npm run specs:validate && npm run typecheck && npm test && npm run build",
-        "lighthouse": "lhci autorun"
+        "lighthouse": "lhci autorun",
+        "prisma:seed": "prisma db seed"
     },
     "dependencies": {
         "@prisma/adapter-better-sqlite3": "^7.10.1",
@@ -50,6 +51,7 @@
         "jsdom": "^31.0.1",
         "prettier": "3.10.2",
         "prisma": "^7.10.1",
+        "tsx": "^4.23.15",
         "typescript": "^6.0.3",
         "vitest": "^5.1.2"
     },
