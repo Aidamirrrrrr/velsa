@@ -8,7 +8,7 @@
 ## 2. Проверка
 
 - [x] 2.1 Запустить `npm run verify`, `npm run test:e2e`, `npx openspec validate typescript-6 --strict` и `git diff --check`; убедиться, что все завершилось успешно.
-- [ ] 2.2 Открыть PR в `main` с `Closes #58` и проверить успешные lint, typecheck, unit, e2e и build jobs CI.
+- [x] 2.2 Открыть PR в `main` с `Closes #58` и проверить успешные lint, typecheck, unit, e2e и build jobs CI.
 
 ## Workflow follow-up
 
