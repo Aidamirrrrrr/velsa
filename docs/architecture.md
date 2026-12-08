@@ -111,7 +111,8 @@ SQLite работает в режиме WAL, для соединения зад�
 - У каждой страницы уникальные `title`, `description`, canonical, Open Graph.
 - Один `h1`, корректная иерархия заголовков.
 - Семантическая разметка и осмысленные URL.
-- `sitemap.xml` и `robots.txt`.
+- `sitemap.xml` и `robots.txt` (`src/app/sitemap.ts`, `src/app/robots.ts`); абсолютные ссылки и `metadataBase` строятся от `NEXT_PUBLIC_SITE_URL` (`src/shared/config/siteUrl.ts`).
+- Индексируемые страницы перечислены в реестре `src/shared/config/indexablePages.ts`; новая страница добавляется в него в той же задаче.
 - JSON-LD: `Organization`, `BreadcrumbList`, `Product`.
 - SSR/ISR для индексируемого контента.
 - Контроль Core Web Vitals: LCP, CLS, INP.
@@ -123,9 +124,9 @@ SQLite работает в режиме WAL, для соединения зад�
 - Структурированный, фактический контент: заголовки, списки, таблицы, характеристики.
 - Явные сущности: бренд, категория, модель, размер, цена, наличие.
 - JSON-LD для товаров, хлебных крошек и организации.
-- `llms.txt` с описанием сайта и основных разделов.
+- `llms.txt` с описанием сайта и основных разделов (`src/app/llms.txt/route.ts`, строится из того же реестра страниц).
 - Стабильные URL и canonical для товаров и категорий.
-- Политика `robots.txt` для AI-краулеров проверяется отдельно.
+- Политика `robots.txt` для AI-краулеров описана в ADR `docs/decisions/0004-ai-crawler-policy.md`.
 - Основной текст доступен без клиентского рендеринга.
 
 ## 6.2. PageSpeed
