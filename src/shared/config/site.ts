@@ -15,13 +15,13 @@ export type SocialLink = {
 };
 
 /**
- * Социальные сети магазина.
+ * Социальные сети магазина в порядке макета.
  * Адреса-заглушки уточняются при подготовке к запуску.
  */
 export const socialLinks: SocialLink[] = [
-    { href: "https://vk.com", label: "ВКонтакте", icon: "social-vk" },
+    { href: "https://max.ru", label: "Макс", icon: "social-max" },
     { href: "https://t.me", label: "Telegram", icon: "social-tg" },
     { href: "https://wa.me/78000000000", label: "WhatsApp", icon: "social-whatsapp" },
-    { href: "https://max.ru", label: "Макс", icon: "social-max" },
     { href: "https://ru.ru", label: "Ru", icon: "social-ru" },
+    { href: "https://vk.com", label: "ВКонтакте", icon: "social-vk" },
 ];
