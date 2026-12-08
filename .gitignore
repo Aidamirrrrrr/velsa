@@ -32,6 +32,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# prisma
+/prisma/*.db
+/prisma/*.db-journal
+/src/generated/
+
+# tests
+/playwright-report/
+/test-results/
+/blob-report/
 
 # vercel
 .vercel
