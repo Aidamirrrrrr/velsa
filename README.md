@@ -13,7 +13,7 @@
 |---|---|
 | Фреймворк | Next.js 16, App Router, React 19 |
 | Язык | TypeScript strict |
-| Стили | Tailwind CSS 4 |
+| Стили | CSS custom properties и компонентные стили |
 | Серверное состояние | RTK Query |
 | Клиентское состояние | Zustand |
 | База данных | Prisma 7 + SQLite |
