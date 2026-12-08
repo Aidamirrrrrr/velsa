@@ -20,7 +20,7 @@
 
 ## 5. Проверка
 
-- [ ] 5.1 Выполнить `npm run verify` и `npx openspec validate sqlite-concurrency --strict`, перечитать diff, открыть PR и дождаться зелёного CI.
+- [x] 5.1 Выполнить `npm run verify` и `npx openspec validate sqlite-concurrency --strict`, перечитать diff, открыть PR и дождаться зелёного CI.
 
 ## Workflow follow-up
 
