@@ -1,16 +1,5 @@
-@import "tailwindcss";
-
-@theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-
-  --color-primary: #ae0000;
-  --color-primary-hover: #da0000;
-  --color-surface: #ffffff;
-  --color-ink: #1a1a1a;
-  --color-muted: #747474;
-  --color-line: #e6e6e6;
-}
+@import "../shared/ui/tokens.css";
+@import "../shared/ui/components.css";
 
 @layer base {
   html,

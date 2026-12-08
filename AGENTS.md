@@ -7,7 +7,7 @@
 - **Задачи:** создаются как GitHub Issues в репозитории и добавляются на доску.
 - **Документация проекта:** `docs/`
 - **Спецификации:** `openspec/specs/`, изменения задач — `openspec/changes/`
-- **Стек:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, RTK Query, Zustand, Prisma 7 + SQLite, Vitest + Testing Library, Playwright, ESLint.
+- **Стек:** Next.js 16 (App Router), React 19, TypeScript (strict), CSS, RTK Query, Zustand, Prisma 7 + SQLite, Vitest + Testing Library, Playwright, ESLint.
 
 Один issue на доске — одна задача, одна ветка, одна спецификация, один PR. Номер issue используется в названии ветки.
 
@@ -145,7 +145,7 @@ docs(agents): describe branch and commit rules
 - TypeScript strict: без `any`, без `@ts-ignore` без объяснения.
 - Именованные экспорты; default export — только для страниц и лейаутов Next.js.
 - Импорты через алиас `@/`.
-- Tailwind — utility-first. Цвета, шрифты и радиусы берём из `@theme` в `src/app/globals.css`.
+- Стили пишем на CSS, компонентные правила размещаем рядом с UI-слоем. Цвета и типографику берём из CSS-переменных в `src/shared/ui/tokens.css`; значения из Figma не дублируем.
 - Имена: компоненты `PascalCase`, хуки `useSomething`, сторы `somethingStore`, файлы компонентов `PascalCase.tsx`.
 - Доступность: семантические теги, `label` у полей, видимый фокус, `alt` у изображений.
 
