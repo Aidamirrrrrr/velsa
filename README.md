@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Velsa
 
-## Getting Started
+Интернет-магазин матрасов, топперов и подушек собственного производства. Репозиторий содержит основу проекта: каркас приложения, дизайн-систему в процессе разработки, слой данных и инженерные проверки.
 
-First, run the development server:
+- **Репозиторий:** https://github.com/Aidamirrrrrr/velsa
+- **Доска задач:** https://github.com/users/Aidamirrrrrr/projects/1/views/1?system_template=kanban
+- **Документация:** `docs/`
+- **Спецификации:** `openspec/`
+
+## Стек
+
+| Слой | Технология |
+|---|---|
+| Фреймворк | Next.js 16, App Router, React 19 |
+| Язык | TypeScript strict |
+| Стили | Tailwind CSS 4 |
+| Серверное состояние | RTK Query |
+| Клиентское состояние | Zustand |
+| База данных | Prisma 7 + SQLite |
+| Тесты | Vitest, Testing Library, Playwright |
+| Качество | ESLint, GitHub Actions |
+
+## Требования
+
+- Node.js 24+
+- npm 11+
+
+## Быстрый старт
 
 ```bash
+git clone git@github.com:Aidamirrrrrr/velsa.git
+cd velsa
+npm ci
+cp .env.example .env
+npm run prisma:generate
+npm run prisma:migrate -- --name init
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение откроется на http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Структура
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/        # Next.js App Router, провайдеры, глобальные стили
+  views/      # композиции страниц (FSD pages)
+  widgets/    # крупные самостоятельные блоки
+  features/   # пользовательские сценарии
+  entities/   # бизнес-сущности
+  shared/     # ui, api, lib, config, store
+prisma/       # схема и миграции
+openspec/     # спецификации и изменения
+docs/         # архитектура, ADR, руководства
+tests/e2e/    # Playwright
+```
 
-## Learn More
+Подробнее — в `docs/architecture.md` и `AGENTS.md`.
 
-To learn more about Next.js, take a look at the following resources:
+## Скрипты
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Команда | Назначение |
+|---|---|
+| `npm run dev` | dev-сервер |
+| `npm run build` | production-сборка |
+| `npm run start` | запуск собранного приложения |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | типы Next.js + TypeScript |
+| `npm test` | unit/component-тесты |
+| `npm run test:e2e` | e2e-тесты Playwright |
+| `npm run prisma:generate` | генерация Prisma Client |
+| `npm run prisma:migrate` | миграции базы |
+| `npm run prisma:studio` | Prisma Studio |
+| `npm run specs:validate` | проверка спецификаций OpenSpec |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## База данных
 
-## Deploy on Vercel
+Проект использует SQLite. Строка подключения задаётся в `.env`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```env
+DATABASE_URL="file:./prisma/dev.db"
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Схема — `prisma/schema.prisma`. После изменения схемы:
+
+```bash
+npm run prisma:migrate -- --name <migration_name>
+npm run prisma:generate
+```
+
+Клиент генерируется в `src/generated/prisma` и не коммитится.
+
+## Разработка
+
+1. Возьмите задачу с доски и переведите её в `In Progress`.
+2. Создайте спецификацию через OpenSpec.
+3. Создайте ветку `<type>/<issue>-<slug>`.
+4. Реализуйте задачу и напишите тесты.
+5. Проведите self-review, прогоните проверки.
+6. Откройте PR в `main` и дождитесь зелёного CI.
+
+Правила веток, коммитов, ревью и тестов описаны в `AGENTS.md`.
+
+## Документация
+
+- `docs/README.md` — индекс документации.
+- `docs/architecture.md` — архитектура и ключевые решения.
+- `docs/decisions/` — ADR.
+- `openspec/specs/` — живые требования.
+- `openspec/changes/` — спецификации текущих задач.
+
+## Лицензия
+
+Проект приватный. Все права принадлежат владельцу репозитория.
