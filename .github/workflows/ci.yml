@@ -138,6 +138,9 @@ jobs:
             - name: Install Playwright browsers
               run: npx playwright install --with-deps chromium
 
+            - name: Prepare SQLite data for e2e
+              run: npx prisma migrate deploy && npx prisma db seed
+
             - name: Run E2E tests
               run: npm run test:e2e
 
@@ -170,6 +173,9 @@ jobs:
 
             - name: Generate Prisma Client
               run: npx prisma generate
+
+            - name: Prepare SQLite data for Lighthouse
+              run: npx prisma migrate deploy && npx prisma db seed
 
             - name: Download Next.js build
               uses: actions/download-artifact@v8
