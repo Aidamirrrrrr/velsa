@@ -4,11 +4,12 @@
 
 - **Репозиторий:** https://github.com/Aidamirrrrrr/velsa
 - **Доска задач (Kanban):** https://github.com/users/Aidamirrrrrr/projects/1/views/1?system_template=kanban
+- **Задачи:** создаются как GitHub Issues в репозитории и добавляются на доску.
 - **Документация проекта:** `docs/`
 - **Спецификации:** `openspec/specs/`, изменения задач — `openspec/changes/`
 - **Стек:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4, RTK Query, Zustand, Prisma 7 + SQLite, Vitest + Testing Library, Playwright, ESLint.
 
-Одна карточка на доске — одна задача, одна ветка, одна спецификация, один PR.
+Один issue на доске — одна задача, одна ветка, одна спецификация, один PR. Номер issue используется в названии ветки.
 
 ## 2. Язык и оформление
 
@@ -68,7 +69,7 @@
 
 ## 5. Ветки
 
-Формат: `<type>/<issue>-<short-slug>`, где `issue` — номер задачи на доске.
+Формат: `<type>/<issue>-<short-slug>`, где `issue` — номер GitHub Issue (он же карточка на доске).
 
 | Тип | Когда |
 |---|---|
