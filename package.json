@@ -14,7 +14,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "specs:validate": "openspec validate --all"
+    "specs:validate": "openspec validate --all",
+    "verify": "npm run lint && npm run specs:validate && npm run typecheck && npm test && npm run build",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@fission-ai/openspec": "^2.3.0",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",

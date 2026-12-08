@@ -13,18 +13,21 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  DATABASE_URL: file:./prisma/dev.db
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
   quality:
     name: Lint, types, tests, build
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: file:./prisma/dev.db
+    timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -35,11 +38,11 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
-      - name: Lint
-        run: npm run lint
-
       - name: Validate specs
         run: npm run specs:validate
+
+      - name: Lint
+        run: npm run lint
 
       - name: Typecheck
         run: npm run typecheck
@@ -54,14 +57,13 @@ jobs:
     name: E2E tests
     runs-on: ubuntu-latest
     needs: quality
-    env:
-      DATABASE_URL: file:./prisma/dev.db
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -80,8 +82,43 @@ jobs:
 
       - name: Upload Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Build
+        run: npm run build
+
+      - name: Run Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
           retention-days: 7

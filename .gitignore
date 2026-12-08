@@ -43,6 +43,7 @@ yarn-error.log*
 /playwright-report/
 /test-results/
 /blob-report/
+/.lighthouseci/
 
 # vercel
 .vercel
