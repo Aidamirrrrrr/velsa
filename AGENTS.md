@@ -310,6 +310,11 @@ docs/
 | `openspec-sync-specs` | синхронизация требований |
 | `openspec-archive-change` | архивация завершённой задачи |
 
+## 17. Работа с Figma
+
+- Для задач по дизайну интерфейса используй MCP Figwright [v0.8.1](https://github.com/awdr74100/figwright/releases/tag/v0.8.1) и проверь соединение командой `ping`.
+- Если MCP-сервер или плагин не установлен либо не подключается, помоги пользователю установить и подключить Figwright.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
