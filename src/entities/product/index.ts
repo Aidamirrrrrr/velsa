@@ -1,3 +1,4 @@
+export { mapProductToCard } from "./api/mapProductToCard";
 export { ProductCard } from "./ui/ProductCard";
 export type {
     ProductCardBadge,
