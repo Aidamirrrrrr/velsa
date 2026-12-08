@@ -7,7 +7,7 @@
 ## 2. Проверка совместимости
 
 - [x] 2.1 На Node.js 24 выполнить `npm run verify` и `npm run test:e2e`; подтвердить typecheck и production-сборку.
-- [ ] 2.2 Проверить `npx openspec validate node-types-26 --strict` и `git diff --check`; затем открыть PR в `main` и дождаться зелёного CI.
+- [x] 2.2 Проверить `npx openspec validate node-types-26 --strict` и `git diff --check`; затем открыть PR в `main` и дождаться зелёного CI.
 
 ## Workflow follow-up
 
