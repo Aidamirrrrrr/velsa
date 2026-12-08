@@ -1,0 +1,9 @@
+/** Блок текстовой страницы: абзац или маркированный список. */
+export type ContentBlock =
+    { type: "paragraph"; text: string } | { type: "list"; items: readonly string[] };
+
+/** Раздел текстовой страницы с заголовком второго уровня. */
+export type ContentSection = {
+    title: string;
+    blocks: readonly ContentBlock[];
+};

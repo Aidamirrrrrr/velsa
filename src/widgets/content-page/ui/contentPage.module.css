@@ -1,0 +1,120 @@
+/* Текстовая страница: макеты «Гарантия» 638:31879 (1920), 768 и 375 px. */
+
+.content-page {
+    --content-gutter: 75px;
+
+    background: var(--color-neutral-main-50);
+    color: var(--color-neutral-main-800);
+    font-family: var(--font-inter-family);
+}
+
+.content-page__container {
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-width: 1920px;
+    padding: 24px var(--content-gutter) 110px;
+}
+
+.content-page__title {
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 40px 0 36px;
+}
+
+.content-page__sections {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.content-page__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.content-page__section-title {
+    font-size: var(--text-heading-h8-semibold);
+    font-weight: var(--text-heading-h8-semibold--font-weight);
+    letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+    line-height: var(--text-heading-h8-semibold--line-height);
+    margin: 0;
+}
+
+/* Между абзацами и списками — пустая строка, как в макете. */
+.content-page__body {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-paragraph-p2-regular);
+    gap: 1.5em;
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+}
+
+.content-page__paragraph,
+.content-page__list {
+    margin: 0;
+}
+
+.content-page__list {
+    padding-left: 1.5em;
+}
+
+@media (max-width: 1919px) {
+    .content-page {
+        --content-gutter: 40px;
+    }
+}
+
+/* Планшет: заголовки H5 32 и P1 SemiBold 18. */
+@media (max-width: 1023px) {
+    .content-page__title {
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+        margin: 32px 0 28px;
+    }
+
+    .content-page__section-title {
+        font-size: var(--text-paragraph-p1-semibold);
+        font-weight: var(--text-paragraph-p1-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p1-semibold--line-height);
+    }
+}
+
+/* Телефон: заголовки H8 20 и P2 SemiBold 16, текст P3 14. */
+@media (max-width: 767px) {
+    .content-page {
+        --content-gutter: 16px;
+    }
+
+    .content-page__container {
+        padding-bottom: 48px;
+        padding-top: 16px;
+    }
+
+    .content-page__title {
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+        margin: 11px 0 16px;
+    }
+
+    .content-page__section-title {
+        font-size: var(--text-paragraph-p2-semibold);
+        font-weight: var(--text-paragraph-p2-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p2-semibold--line-height);
+    }
+
+    .content-page__body {
+        font-size: var(--text-paragraph-p3-regular);
+        letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+        line-height: var(--text-paragraph-p3-regular--line-height);
+    }
+}
