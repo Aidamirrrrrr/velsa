@@ -1,0 +1,33 @@
+schema: spec-driven
+
+context: |
+  Language: ru
+  All artifacts must be written in ru.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Project: Velsa e-commerce store (Next.js, FSD, Prisma, RTK Query, Zustand).
+  Every task starts with an OpenSpec change and ends with archived specs.
+  Do not use emojis in specs or documentation.
+
+rules:
+  proposal:
+    - State the problem, the scope and what is out of scope.
+    - Include acceptance criteria.
+  design:
+    - Cover SEO impact and metadata.
+    - Cover security and input validation.
+    - Cover race conditions, transactions and idempotency.
+    - Include a test plan.
+    - Describe migrations and backward compatibility.
+  tasks:
+    - Break work into chunks of at most two hours.
+    - Include tests and documentation updates as separate tasks.
+
+operations:
+  apply:
+    guidance:
+      - Follow AGENTS.md and keep changes inside the task scope.
+      - Run lint, typecheck, unit tests and build before opening a PR.
+  archive:
+    guidance:
+      - Archive only after the PR is merged and checks are green.
+      - Ensure docs/ and openspec/specs/ are updated.
