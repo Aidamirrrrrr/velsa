@@ -18,7 +18,7 @@ describe("Иконка", () => {
     });
 
     it("хранит все зарегистрированные векторы как локальные SVG", () => {
-        expect(Object.keys(iconRegistry)).toHaveLength(270);
+        expect(Object.keys(iconRegistry)).toHaveLength(271);
         for (const icon of Object.values(iconRegistry)) {
             expect(existsSync(resolve(process.cwd(), "public", icon.src.slice(1)))).toBe(true);
         }

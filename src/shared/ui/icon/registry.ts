@@ -466,6 +466,11 @@ export const iconRegistry = {
         figmaName: "Icon / Action / thumb up",
         nodeId: "25:4345",
     },
+    "action-znak": {
+        src: "/icons/action-znak.svg",
+        figmaName: "Icon / Action / znak",
+        nodeId: "446:13855",
+    },
     "suggested-circle-empty": {
         src: "/icons/suggested-circle-empty.svg",
         figmaName: "Icon / Suggested / circle empty",

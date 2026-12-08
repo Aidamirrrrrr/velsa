@@ -255,7 +255,7 @@
 
 ## Иконки
 
-В наборе Icon найдено 270 именованных glyph-компонентов. Отдельный реестр будет содержать slug-имя, исходное имя Figma и путь к экспортированному SVG. В Figma заданы варианты размера 16, 24, 32 и 48 px; API также поддерживает 12 px для компактной карточки товара.
+В наборе Icon найден 271 именованный glyph-компонент. Отдельный реестр содержит slug-имя, исходное имя Figma и путь к экспортированному SVG. В Figma заданы варианты размера 16, 24, 32 и 48 px; API также поддерживает 12 px для компактной карточки товара.
 
 ## Базовый API
 
@@ -299,7 +299,7 @@ import { ProductCard } from "@/entities/product";
 
 ## Каталог иконок
 
-Все 270 исходных глифа перечислены ниже. Имя после стрелки используется как значение пропа `Icon.name`; файлы находятся в `public/icons/`.
+Ниже перечислен 271 исходный глиф. Имя после стрелки используется как значение пропа `Icon.name`; файлы находятся в `public/icons/`.
 
 | Имя Figma                              | `Icon.name`                     | Node        |
 | -------------------------------------- | ------------------------------- | ----------- |
@@ -398,6 +398,7 @@ import { ProductCard } from "@/entities/product";
 | Icon / Suggested / octagon empty       | `suggested-octagon-empty`       | `25:4331`   |
 | Icon / Suggested / triangle empty      | `suggested-triangle-empty`      | `25:4333`   |
 | Icon / Action / thumb up               | `action-thumb-up`               | `25:4345`   |
+| Icon / Action / znak                   | `action-znak`                   | `446:13855` |
 | Icon / Suggested / circle empty        | `suggested-circle-empty`        | `25:4335`   |
 | Icon / Suggested / square empty        | `suggested-square-empty`        | `25:4337`   |
 | Icon / Suggested / circle info         | `suggested-circle-info`         | `25:4339`   |

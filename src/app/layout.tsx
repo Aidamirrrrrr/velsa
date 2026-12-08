@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
 
+import { SITE_URL } from "@/shared/config";
+
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -22,6 +24,7 @@ const onest = localFont({
 });
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "Velsa — матрасы от производителя",
         template: "%s — Velsa",
