@@ -1,0 +1,30 @@
+.callback-form {
+    display: grid;
+    gap: 12px;
+}
+
+.callback-form :global(.ui-input) {
+    border-radius: 8px;
+    min-height: 62px;
+}
+
+.callback-form__success {
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-shades-main-white));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+    border-radius: 12px;
+    color: var(--color-neutral-main-800);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    padding: 20px 24px;
+}
+
+.callback-form__success p {
+    margin: 0;
+}
+
+.callback-form__message {
+    color: var(--color-primary);
+    font-size: var(--text-paragraph-p3-regular);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    margin: 0;
+}

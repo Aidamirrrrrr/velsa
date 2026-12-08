@@ -8,29 +8,70 @@ datasource db {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  slug      String    @unique
-  name      String
-  products  Product[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  name           String
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  sortOrder      Int        @default(0)
+  parentId       String?
+  parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children       Category[] @relation("CategoryTree")
+  products       Product[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
+  @@index([parentId])
   @@map("categories")
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id          String           @id @default(cuid())
+  slug        String           @unique
   name        String
   description String?
+  imageUrl    String?
+  imageAlt    String?
   price       Int
-  isHit       Boolean  @default(false)
-  isNew       Boolean  @default(false)
+  firmness    String?
+  heightCm    Int?
+  maxLoadKg   Int?
+  isHit       Boolean          @default(false)
+  isNew       Boolean          @default(false)
   categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   @@index([categoryId])
+  @@index([price])
   @@map("products")
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String
+  price     Int
+  sortOrder Int     @default(0)
+
+  @@unique([productId, size])
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model CallbackRequest {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  consent   Boolean  @default(true)
+  source    String
+  dedupeKey String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("callback_requests")
 }

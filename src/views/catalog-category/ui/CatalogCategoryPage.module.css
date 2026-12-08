@@ -1,0 +1,571 @@
+.catalog {
+    --catalog-gutter: 75px;
+    --catalog-radius: 16px;
+
+    background: var(--color-surface);
+    color: var(--color-ink);
+}
+
+.catalog__container {
+    margin-inline: auto;
+    max-width: 1920px;
+    padding: 24px var(--catalog-gutter) 170px;
+}
+
+.catalog__breadcrumbs {
+    margin-block-end: 40px;
+}
+
+.catalog__content {
+    display: grid;
+    gap: 110px;
+}
+
+/* Заголовок и панель управления */
+
+.catalog__products {
+    display: grid;
+    gap: 44px;
+    min-inline-size: 0;
+}
+
+.catalog__header {
+    display: grid;
+    gap: 36px;
+    min-inline-size: 0;
+}
+
+.catalog__controls {
+    display: grid;
+    gap: 24px;
+    min-inline-size: 0;
+}
+
+.catalog__titleGroup {
+    display: grid;
+    gap: 12px;
+    max-inline-size: 1400px;
+}
+
+.catalog__title {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h3-semibold--font-family);
+    font-size: var(--text-heading-h3-semibold);
+    font-weight: var(--text-heading-h3-semibold--font-weight);
+    letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+    line-height: var(--text-heading-h3-semibold--line-height);
+    margin: 0;
+}
+
+.catalog__description {
+    color: var(--color-neutral-main-500);
+    font-family: var(--text-paragraph-p2-regular--font-family);
+    font-size: var(--text-paragraph-p2-regular);
+    font-weight: var(--text-paragraph-p2-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+/* Табы подкатегорий */
+
+.catalog__tabs {
+    border-block-end: 1px solid var(--color-line);
+    min-inline-size: 0;
+    padding-block-end: 24px;
+}
+
+.catalog__tabsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.catalog__tab {
+    align-items: center;
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    color: var(--color-neutral-main-700);
+    display: inline-flex;
+    font-family: var(--text-paragraph-p2-semibold--font-family);
+    font-size: var(--text-paragraph-p2-semibold);
+    font-weight: var(--text-paragraph-p2-semibold--font-weight);
+    letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+    line-height: var(--text-paragraph-p2-semibold--line-height);
+    padding: 18px 24px;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        border-color 120ms ease,
+        color 120ms ease;
+    white-space: nowrap;
+}
+
+.catalog__tab:hover {
+    border-color: var(--color-neutral-main-400);
+}
+
+.catalog__tab[aria-current="page"] {
+    border-color: var(--color-neutral-main-800);
+    color: var(--color-neutral-main-900);
+}
+
+.catalog__tab:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Панель сортировки */
+
+.catalog__toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.catalog__count {
+    color: var(--color-neutral-main-500);
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    font-weight: var(--text-paragraph-p3-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    margin: 0;
+}
+
+.catalog__sort {
+    position: relative;
+}
+
+.catalog__sortButton {
+    align-items: center;
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-neutral-main-300);
+    border-radius: 8px;
+    color: var(--color-neutral-main-700);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--text-paragraph-p3-semibold--font-family);
+    font-size: var(--text-paragraph-p3-semibold);
+    font-weight: var(--text-paragraph-p3-semibold--font-weight);
+    gap: 8px;
+    letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
+    line-height: var(--text-paragraph-p3-semibold--line-height);
+    list-style: none;
+    min-block-size: 40px;
+    padding: 9px 18px;
+}
+
+.catalog__sortButton::-webkit-details-marker {
+    display: none;
+}
+
+.catalog__sortButton:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.catalog__sortChevron {
+    transition: transform 120ms ease;
+}
+
+.catalog__sort[open] .catalog__sortChevron {
+    transform: rotate(180deg);
+}
+
+.catalog__sortList {
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--color-neutral-main-900) 12%, transparent);
+    display: grid;
+    gap: 2px;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-start: 0;
+    list-style: none;
+    margin: 0;
+    min-inline-size: 220px;
+    padding: 8px;
+    position: absolute;
+    z-index: 20;
+}
+
+.catalog__sortLink {
+    border-radius: 6px;
+    color: var(--color-neutral-main-700);
+    display: block;
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    padding: 8px 12px;
+    text-decoration: none;
+}
+
+.catalog__sortLink:hover {
+    background: var(--color-neutral-main-50);
+}
+
+.catalog__sortLink[aria-current="true"] {
+    background: var(--color-neutral-main-50);
+    color: var(--color-neutral-main-900);
+    font-weight: 600;
+}
+
+/* Сетка товаров */
+
+.catalog__results {
+    min-inline-size: 0;
+}
+
+.catalog__grid {
+    display: grid;
+    gap: 60px 30px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.catalog__gridItem {
+    display: flex;
+    justify-content: center;
+    min-inline-size: 0;
+}
+
+.catalog__pagination {
+    display: flex;
+    justify-content: center;
+}
+
+/* Пустое состояние */
+
+.catalog__empty {
+    align-items: center;
+    border: 1px dashed var(--color-neutral-main-200);
+    border-radius: var(--catalog-radius);
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    padding: 64px 32px;
+    text-align: center;
+}
+
+.catalog__emptyTitle {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h7-semibold--font-family);
+    font-size: var(--text-heading-h7-semibold);
+    font-weight: var(--text-heading-h7-semibold--font-weight);
+    line-height: var(--text-heading-h7-semibold--line-height);
+    margin: 0;
+}
+
+.catalog__emptyText {
+    color: var(--color-neutral-main-500);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+    max-inline-size: 560px;
+}
+
+/* SEO-блок */
+
+.catalog__seoSection {
+    display: grid;
+    gap: 56px;
+}
+
+.catalog__seo {
+    border-block-start: 1px solid var(--color-line);
+    display: grid;
+    gap: 40px;
+    padding-block-start: 56px;
+}
+
+.catalog__seoIntro {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+    max-inline-size: 1500px;
+}
+
+.catalog__seoGroup {
+    display: grid;
+    gap: 24px;
+}
+
+.catalog__seoTitle {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h5-semibold--font-family);
+    font-size: var(--text-heading-h5-semibold);
+    font-weight: var(--text-heading-h5-semibold--font-weight);
+    letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+    line-height: var(--text-heading-h5-semibold--line-height);
+    margin: 0;
+}
+
+.catalog__seoTypes {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+}
+
+.catalog__seoType {
+    display: grid;
+    gap: 4px;
+}
+
+.catalog__seoTerm {
+    color: var(--color-neutral-main-900);
+    font-size: var(--text-paragraph-p2-semibold);
+    font-weight: var(--text-paragraph-p2-semibold--font-weight);
+    line-height: var(--text-paragraph-p2-semibold--line-height);
+}
+
+.catalog__seoDefinition {
+    color: var(--color-neutral-main-600);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.catalog__seoList {
+    color: var(--color-neutral-main-600);
+    display: grid;
+    font-size: var(--text-paragraph-p2-regular);
+    gap: 8px;
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+    padding-inline-start: 24px;
+}
+
+/* Призыв к действию */
+
+.catalog__cta {
+    display: grid;
+    gap: 24px;
+    margin-block-start: 40px;
+}
+
+.catalog__ctaTitle {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h3-semibold--font-family);
+    font-size: var(--text-heading-h3-semibold);
+    font-weight: var(--text-heading-h3-semibold--font-weight);
+    letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+    line-height: var(--text-heading-h3-semibold--line-height);
+    margin: 0;
+}
+
+.catalog__ctaText {
+    color: var(--color-neutral-main-600);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+    max-inline-size: 1400px;
+}
+
+/* Блок консультации */
+
+.catalog__consultation {
+    border: 1px solid var(--color-line);
+    border-radius: var(--catalog-radius);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+}
+
+.catalog__consultationMedia {
+    min-block-size: 100%;
+    position: relative;
+}
+
+.catalog__consultationImage {
+    object-fit: cover;
+}
+
+.catalog__consultationPanel {
+    align-content: start;
+    display: grid;
+    gap: 36px;
+    padding: 52px;
+}
+
+.catalog__consultationHeading {
+    display: grid;
+    gap: 8px;
+}
+
+.catalog__consultationTitle {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h5-semibold--font-family);
+    font-size: var(--text-heading-h5-semibold);
+    font-weight: var(--text-heading-h5-semibold--font-weight);
+    line-height: var(--text-heading-h5-semibold--line-height);
+    margin: 0;
+}
+
+.catalog__consultationLead {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h5-regular--font-family);
+    font-size: var(--text-heading-h5-regular);
+    font-weight: var(--text-heading-h5-regular--font-weight);
+    letter-spacing: var(--text-heading-h5-regular--letter-spacing);
+    line-height: var(--text-heading-h5-regular--line-height);
+    margin: 0;
+}
+
+.catalog__consultationText {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-paragraph-p2-regular);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.catalog__phone {
+    color: var(--color-neutral-main-900);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.catalog__phone:hover {
+    color: var(--color-primary);
+}
+
+.catalog__policy {
+    color: var(--color-neutral-main-500);
+    font-size: var(--text-caption-regular);
+    line-height: var(--text-caption-regular--line-height);
+    margin: 0;
+}
+
+.catalog__policy a {
+    color: inherit;
+}
+
+@media (max-width: 1919px) {
+    .catalog {
+        --catalog-gutter: 40px;
+    }
+}
+
+@media (max-width: 1439px) {
+    .catalog__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1023px) {
+    .catalog__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog__consultation {
+        grid-template-columns: 1fr;
+    }
+
+    .catalog__consultationMedia {
+        aspect-ratio: 16 / 9;
+        min-block-size: 0;
+    }
+
+    .catalog__consultationPanel {
+        padding: 32px;
+    }
+}
+
+@media (max-width: 767px) {
+    .catalog {
+        --catalog-gutter: 16px;
+    }
+
+    .catalog__container {
+        padding-block-end: 56px;
+    }
+
+    .catalog__content {
+        gap: 56px;
+    }
+
+    .catalog__breadcrumbs {
+        margin-block-end: 24px;
+    }
+
+    .catalog__header {
+        gap: 24px;
+    }
+
+    .catalog__products {
+        gap: 32px;
+    }
+
+    .catalog__controls {
+        gap: 16px;
+    }
+
+    .catalog__title {
+        font-family: var(--text-heading-h6-semibold--font-family);
+        font-size: var(--text-heading-h6-semibold);
+        font-weight: var(--text-heading-h6-semibold--font-weight);
+        letter-spacing: var(--text-heading-h6-semibold--letter-spacing);
+        line-height: var(--text-heading-h6-semibold--line-height);
+    }
+
+    .catalog__tabs {
+        margin-inline: calc(var(--catalog-gutter) * -1);
+        overflow-x: auto;
+        padding-inline: var(--catalog-gutter);
+        scrollbar-width: none;
+    }
+
+    .catalog__tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .catalog__tabsList {
+        flex-wrap: nowrap;
+    }
+
+    .catalog__tab {
+        font-size: var(--text-paragraph-p3-semibold);
+        padding: 12px 16px;
+    }
+
+    .catalog__grid {
+        gap: 24px;
+        grid-template-columns: 1fr;
+    }
+
+    .catalog__empty {
+        padding: 40px 20px;
+    }
+
+    .catalog__seo {
+        padding-block-start: 32px;
+    }
+
+    .catalog__seo {
+        padding-block-start: 40px;
+    }
+
+    .catalog__seoSection {
+        gap: 40px;
+    }
+
+    .catalog__seoTitle,
+    .catalog__ctaTitle,
+    .catalog__consultationTitle {
+        font-size: var(--text-heading-h6-semibold);
+        line-height: var(--text-heading-h6-semibold--line-height);
+    }
+
+    .catalog__consultationPanel {
+        gap: 20px;
+        padding: 24px;
+    }
+}
