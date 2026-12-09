@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 
 import { CartPage, getRecommendedProducts } from "@/views/cart-page";
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 
 /** Корзина: рекомендации читаются на сервере, состав приходит из localStorage. */
 export default async function CartRoute() {
+    await connection();
     const recommended = await getRecommendedProducts();
 
     return <CartPage recommended={recommended} />;
