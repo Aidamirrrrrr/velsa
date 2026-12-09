@@ -41,7 +41,7 @@
 - [x] 7.2 Проверить отсутствие горизонтальной прокрутки на 1920 / 768 / 375.
 - [x] 7.3 Обновить `docs/architecture.md` и при необходимости `docs/guides/`.
 - [x] 7.4 Запустить `npm run verify`, `npm run test:e2e`, `npx openspec validate --strict`.
-- [ ] 7.5 Перевести задачу в In review и открыть PR.
+- [x] 7.5 Перевести задачу в In review и открыть PR.
 
 ## Workflow follow-up
 
