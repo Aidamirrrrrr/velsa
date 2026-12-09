@@ -239,6 +239,84 @@
     width: 32px;
 }
 
+/* Подбор матраса */
+
+.home__picker {
+    background: var(--color-shades-main-white);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+}
+
+.home__picker-media {
+    min-height: 560px;
+    position: relative;
+}
+
+.home__picker-image {
+    object-fit: cover;
+}
+
+.home__picker-panel {
+    align-content: start;
+    display: grid;
+    gap: 36px;
+    padding: 52px;
+}
+
+.home__picker-panel :global(.ui-control) {
+    align-items: start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.home__picker-panel :global(.ui-control) :global(.ui-field__message) {
+    grid-column: 1 / -1;
+}
+
+.home__picker-heading {
+    display: grid;
+    gap: 16px;
+}
+
+.home__picker-title {
+    font-family: var(--text-heading-h3-semibold--font-family);
+    font-size: var(--text-heading-h3-semibold);
+    font-weight: var(--text-heading-h3-semibold--font-weight);
+    letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+    line-height: var(--text-heading-h3-semibold--line-height);
+    margin: 0;
+}
+
+.home__picker-lead {
+    font-size: var(--text-paragraph-p2-regular);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.home__picker-call {
+    font-size: var(--text-button-large-regular);
+    font-weight: var(--text-button-large-regular--font-weight);
+    letter-spacing: var(--text-button-large-regular--letter-spacing);
+    line-height: var(--text-button-large-regular--line-height);
+    min-height: 56px;
+    padding-inline: 30px;
+}
+
+.home__picker-policy {
+    color: var(--color-neutral-main-500);
+    font-size: var(--text-caption-regular);
+    letter-spacing: var(--text-caption-regular--letter-spacing);
+    line-height: var(--text-caption-regular--line-height);
+    margin: 0;
+}
+
+.home__picker-policy a {
+    color: inherit;
+}
+
 /* Карусели товаров */
 
 .home__product-carousel {
@@ -477,6 +555,35 @@
         gap: 20px;
     }
 
+    .home__picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home__picker-media {
+        height: 360px;
+        min-height: 0;
+    }
+
+    .home__picker-title {
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .home__picker-call {
+        font-size: var(--text-button-normal-regular);
+        font-weight: var(--text-button-normal-regular--font-weight);
+        min-height: 48px;
+        padding-inline: 24px;
+    }
+
+    .home__picker-panel button:global(.ui-button) {
+        font-size: var(--text-button-normal-semibold);
+        min-height: 48px;
+        padding-inline: 24px;
+    }
+
     .home__product-carousel-control {
         height: 36px;
         min-height: 36px;
@@ -628,6 +735,45 @@
     .home__product-carousel-control > span {
         height: 24px;
         width: 24px;
+    }
+
+    .home__picker {
+        border-radius: 12px;
+    }
+
+    .home__picker-media {
+        height: 220px;
+    }
+
+    .home__picker-panel {
+        gap: 24px;
+        padding: 20px 16px;
+    }
+
+    .home__picker-title {
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+    }
+
+    .home__picker-lead {
+        font-size: var(--text-paragraph-p3-regular);
+        letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+        line-height: var(--text-paragraph-p3-regular--line-height);
+    }
+
+    .home__picker-call {
+        font-size: var(--text-button-small-medium);
+        font-weight: var(--text-button-small-medium--font-weight);
+        min-height: 36px;
+        padding-inline: 16px;
+    }
+
+    .home__picker-panel button:global(.ui-button) {
+        font-size: var(--text-button-small-semibold);
+        min-height: 36px;
+        padding-inline: 16px;
     }
 
     .home__about {

@@ -23,6 +23,22 @@ test.describe("Главная: статичные блоки", () => {
             "href",
             "/catalog/pillows",
         );
+
+        const picker = page.getByRole("region", { name: "Не знаете, какой матрас выбрать?" });
+        await expect(picker).toBeVisible();
+        await expect(
+            picker.getByRole("heading", {
+                level: 2,
+                name: "Не знаете, какой матрас выбрать?",
+            }),
+        ).toBeVisible();
+        await expect(picker.getByRole("link", { name: "Позвонить нам" })).toHaveAttribute(
+            "href",
+            "tel:+78000000000",
+        );
+        await expect(picker.getByRole("textbox", { name: "Ваше имя" })).toBeVisible();
+        await expect(picker.getByRole("textbox", { name: "Телефон" })).toBeVisible();
+        await expect(picker.getByRole("checkbox", { name: /Согласен на обработку/ })).toBeVisible();
         await context.close();
     });
 
@@ -46,6 +62,31 @@ test.describe("Главная: статичные блоки", () => {
         const hero = page.getByRole("img", { name: "Спальня с кроватью и матрасом Velsa" });
         await expect(hero).toHaveAttribute("loading", "eager");
         await expect(hero).toHaveAttribute("fetchpriority", "high");
+    });
+
+    test("форма подбора матраса проверяет поля и принимает заявку", async ({ page }) => {
+        await page.goto("/");
+
+        const picker = page.getByRole("region", { name: "Не знаете, какой матрас выбрать?" });
+
+        await picker.getByRole("button", { name: "Отправить" }).click();
+        await expect(picker.getByText("Укажите имя: не меньше двух символов.")).toBeVisible();
+        await expect(
+            picker.getByText("Укажите российский номер телефона из 11 цифр."),
+        ).toBeVisible();
+
+        const digits = `7${Date.now().toString().slice(-10)}`;
+        const phone = `+${digits[0]} (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(
+            7,
+            9,
+        )}-${digits.slice(9, 11)}`;
+
+        await picker.getByRole("textbox", { name: "Ваше имя" }).fill("Анна");
+        await picker.getByRole("textbox", { name: "Телефон" }).fill(phone);
+        await picker.getByRole("checkbox", { name: /Согласен на обработку/ }).check();
+        await picker.getByRole("button", { name: "Отправить" }).click();
+
+        await expect(picker.getByRole("status")).toContainText("перезвонит");
     });
 
     for (const width of [1920, 768, 375]) {

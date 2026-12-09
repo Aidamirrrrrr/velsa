@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { ProductCardProduct } from "@/entities/product";
+import { contacts } from "@/shared/config";
 import type { HomeProductCarousels } from "@/views/home";
 
 import { HomePage } from "./HomePage";
@@ -96,6 +97,35 @@ describe("Главная страница", () => {
 
         expect(screen.getByRole("region", { name: "Хиты продаж" })).toBeInTheDocument();
         expect(screen.queryByRole("region", { name: "Новинки" })).not.toBeInTheDocument();
+    });
+
+    it("показывает форму подбора матраса между каруселями", () => {
+        renderHomePage({ hits: [hitProduct], newItems: [newProduct] });
+
+        const hits = screen.getByRole("region", { name: "Хиты продаж" });
+        const picker = screen.getByRole("region", { name: "Не знаете, какой матрас выбрать?" });
+        const newItems = screen.getByRole("region", { name: "Новинки" });
+
+        expect(hits.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+        expect(picker.compareDocumentPosition(newItems) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+
+        expect(within(picker).getByRole("heading", { level: 2 })).toHaveTextContent(
+            "Не знаете, какой матрас выбрать?",
+        );
+        expect(within(picker).getByRole("link", { name: "Позвонить нам" })).toHaveAttribute(
+            "href",
+            contacts.phoneHref,
+        );
+        expect(within(picker).getByRole("textbox", { name: "Ваше имя" })).toBeInTheDocument();
+        expect(within(picker).getByRole("textbox", { name: "Телефон" })).toBeInTheDocument();
+        expect(
+            within(picker).getByRole("checkbox", { name: /Согласен на обработку/ }),
+        ).toBeInTheDocument();
+        expect(picker.querySelector('input[name="source"]')).toHaveValue("home");
     });
 
     it("рендерит SEO-текст и восемь причин выбрать Velsa", () => {
