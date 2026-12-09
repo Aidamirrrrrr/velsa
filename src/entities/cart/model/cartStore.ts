@@ -10,15 +10,22 @@ export type CartItem = {
     name: string;
     price: number;
     quantity: number;
+    /** Размер товара; у старых позиций может отсутствовать. */
+    size?: string;
 };
 
 type CartState = {
     items: CartItem[];
     addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-    removeItem: (productId: string) => void;
-    setQuantity: (productId: string, quantity: number) => void;
+    removeItem: (productId: string, size?: string) => void;
+    setQuantity: (productId: string, quantity: number, size?: string) => void;
     clear: () => void;
 };
+
+/** Позиции одного товара с разными размерами не сливаются. */
+function isSameItem(item: CartItem, productId: string, size?: string): boolean {
+    return item.productId === productId && (item.size ?? "") === (size ?? "");
+}
 
 /**
  * Клиентское состояние корзины.
@@ -31,14 +38,14 @@ export const useCartStore = create<CartState>()(
 
             addItem: (item, quantity = 1) =>
                 set((state) => {
-                    const existing = state.items.find(
-                        (cartItem) => cartItem.productId === item.productId,
+                    const existing = state.items.find((cartItem) =>
+                        isSameItem(cartItem, item.productId, item.size),
                     );
 
                     if (existing) {
                         return {
                             items: state.items.map((cartItem) =>
-                                cartItem.productId === item.productId
+                                isSameItem(cartItem, item.productId, item.size)
                                     ? { ...cartItem, quantity: cartItem.quantity + quantity }
                                     : cartItem,
                             ),
@@ -48,16 +55,21 @@ export const useCartStore = create<CartState>()(
                     return { items: [...state.items, { ...item, quantity }] };
                 }),
 
-            removeItem: (productId) =>
+            removeItem: (productId, size) =>
                 set((state) => ({
-                    items: state.items.filter((item) => item.productId !== productId),
+                    items: state.items.filter((item) => {
+                        if (item.productId !== productId) {
+                            return true;
+                        }
+                        return size !== undefined && (item.size ?? "") !== size;
+                    }),
                 })),
 
-            setQuantity: (productId, quantity) =>
+            setQuantity: (productId, quantity, size) =>
                 set((state) => ({
                     items: state.items
                         .map((item) =>
-                            item.productId === productId ? { ...item, quantity } : item,
+                            isSameItem(item, productId, size) ? { ...item, quantity } : item,
                         )
                         .filter((item) => item.quantity > 0),
                 })),
