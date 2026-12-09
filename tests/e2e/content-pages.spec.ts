@@ -87,7 +87,55 @@ test.describe("Страница «О компании»", () => {
         expect(jsonLd).toContain("/about");
     });
 
-    for (const width of [1920, 768, 375]) {
+    test("адаптив перестраивает вступление, видео и контакты", async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 900 });
+        await page.goto("/about");
+
+        const tabletImageAboveText = await page.evaluate(() => {
+            const section = document.querySelector('section[aria-labelledby="about-production"]');
+            const image = section?.querySelector("img")?.getBoundingClientRect();
+            const heading = section?.querySelector("h2")?.getBoundingClientRect();
+            return image !== undefined && heading !== undefined ? image.top < heading.top : false;
+        });
+        expect(tabletImageAboveText).toBe(true);
+
+        const tabletAddress = await page
+            .getByRole("heading", { name: "Адрес производства" })
+            .boundingBox();
+        const tabletSales = await page.getByRole("heading", { name: "Отдел продаж" }).boundingBox();
+        expect(tabletAddress).not.toBeNull();
+        expect(tabletSales).not.toBeNull();
+        expect(Math.abs((tabletAddress?.y ?? 0) - (tabletSales?.y ?? 0))).toBeLessThan(2);
+
+        await page.setViewportSize({ width: 375, height: 900 });
+        await page.goto("/about");
+
+        const phone = await page.evaluate(() => {
+            const section = document.querySelector('section[aria-labelledby="about-production"]');
+            const image = section?.querySelector("img")?.getBoundingClientRect();
+            const heading = section?.querySelector("h2")?.getBoundingClientRect();
+            const list = document.querySelector(
+                'section[aria-labelledby="about-video"] ul',
+            ) as HTMLElement | null;
+            return {
+                imageAboveText:
+                    image !== undefined && heading !== undefined ? image.top < heading.top : false,
+                videoScrolls: list ? list.scrollWidth > list.clientWidth : false,
+            };
+        });
+        expect(phone.imageAboveText).toBe(true);
+        expect(phone.videoScrolls).toBe(true);
+
+        const phoneSchedule = await page
+            .getByRole("heading", { name: "Режим работы" })
+            .boundingBox();
+        const phoneSales = await page.getByRole("heading", { name: "Отдел продаж" }).boundingBox();
+        expect(phoneSchedule).not.toBeNull();
+        expect(phoneSales).not.toBeNull();
+        expect(phoneSales?.y ?? 0).toBeGreaterThan(phoneSchedule?.y ?? 0);
+    });
+
+    for (const width of [1920, 1440, 1366, 1024, 768, 375]) {
         test(`нет горизонтальной прокрутки на ${width} px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto("/about");
