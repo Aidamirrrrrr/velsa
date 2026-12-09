@@ -7,11 +7,11 @@ import { headers } from "next/headers";
 import { prisma } from "@/shared/api/prisma";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
 
+import { resolveCallbackSource } from "../model/sources";
 import type { CallbackState } from "../model/state";
 import { normalizePhone, validateCallback } from "../model/validation";
 import { allowCallbackRequest } from "./rateLimit";
 
-const SOURCE = "catalog-category";
 const DEDUPE_WINDOW_MS = 60 * 1000;
 
 /** Код Prisma для нарушения уникального ограничения. */
@@ -45,6 +45,7 @@ export async function requestCallback(
     const name = String(formData.get("name") ?? "");
     const phoneInput = String(formData.get("phone") ?? "");
     const consent = formData.get("consent") === "on";
+    const source = resolveCallbackSource(formData.get("source"));
 
     const errors = validateCallback({ name, phone: phoneInput, consent });
     if (Object.keys(errors).length > 0) {
@@ -75,7 +76,7 @@ export async function requestCallback(
                     name: name.trim(),
                     phone,
                     consent: true,
-                    source: SOURCE,
+                    source,
                     dedupeKey,
                 },
             }),
