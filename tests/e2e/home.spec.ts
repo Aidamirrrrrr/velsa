@@ -69,6 +69,8 @@ test.describe("Главная: статичные блоки", () => {
 
         const picker = page.getByRole("region", { name: "Не знаете, какой матрас выбрать?" });
 
+        await expect(picker.getByRole("textbox", { name: "Город" })).toBeVisible();
+
         await picker.getByRole("button", { name: "Отправить" }).click();
         await expect(picker.getByText("Укажите имя: не меньше двух символов.")).toBeVisible();
         await expect(
@@ -82,8 +84,13 @@ test.describe("Главная: статичные блоки", () => {
         )}-${digits.slice(9, 11)}`;
 
         await picker.getByRole("textbox", { name: "Ваше имя" }).fill("Анна");
+        await picker.getByRole("textbox", { name: "Город" }).fill("М");
         await picker.getByRole("textbox", { name: "Телефон" }).fill(phone);
         await picker.getByRole("checkbox", { name: /Согласен на обработку/ }).check();
+        await picker.getByRole("button", { name: "Отправить" }).click();
+        await expect(picker.getByText("Укажите город: от 2 до 60 символов.")).toBeVisible();
+
+        await picker.getByRole("textbox", { name: "Город" }).fill("Москва");
         await picker.getByRole("button", { name: "Отправить" }).click();
 
         await expect(picker.getByRole("status")).toContainText("перезвонит");

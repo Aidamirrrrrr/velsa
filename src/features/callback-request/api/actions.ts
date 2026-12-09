@@ -44,15 +44,16 @@ export async function requestCallback(
 ): Promise<CallbackState> {
     const name = String(formData.get("name") ?? "");
     const phoneInput = String(formData.get("phone") ?? "");
+    const city = String(formData.get("city") ?? "").trim();
     const consent = formData.get("consent") === "on";
     const source = resolveCallbackSource(formData.get("source"));
 
-    const errors = validateCallback({ name, phone: phoneInput, consent });
+    const errors = validateCallback({ name, phone: phoneInput, city, consent });
     if (Object.keys(errors).length > 0) {
         return {
             status: "error",
             errors,
-            values: { name, phone: phoneInput },
+            values: { name, phone: phoneInput, city, consent },
         };
     }
 
@@ -61,7 +62,7 @@ export async function requestCallback(
         return {
             status: "error",
             message: "Слишком много заявок за короткое время. Попробуйте позже или позвоните нам.",
-            values: { name, phone: phoneInput },
+            values: { name, phone: phoneInput, city, consent },
         };
     }
 
@@ -75,6 +76,7 @@ export async function requestCallback(
                 data: {
                     name: name.trim(),
                     phone,
+                    city: city || null,
                     consent: true,
                     source,
                     dedupeKey,

@@ -12,6 +12,8 @@ import styles from "./CallbackForm.module.css";
 type CallbackFormProps = {
     /** Источник заявки, который сохраняет server action. */
     source?: CallbackSource;
+    /** Показывать необязательное поле «Город»: сейчас его собирает только главная. */
+    withCity?: boolean;
     /** Вторая кнопка рядом с отправкой, например звонок в магазин. */
     secondaryAction?: ReactNode;
 };
@@ -23,6 +25,7 @@ type CallbackFormProps = {
  */
 export function CallbackForm({
     source = "catalog-category",
+    withCity = false,
     secondaryAction,
 }: CallbackFormProps = {}) {
     const [state, formAction, isPending] = useActionState(requestCallback, initialCallbackState);
@@ -45,6 +48,15 @@ export function CallbackForm({
                 defaultValue={state.values?.name}
                 error={state.errors?.name}
             />
+            {withCity && (
+                <TextField
+                    name="city"
+                    label="Город"
+                    autoComplete="address-level2"
+                    defaultValue={state.values?.city}
+                    error={state.errors?.city}
+                />
+            )}
             <TextField
                 name="phone"
                 type="tel"
@@ -58,6 +70,7 @@ export function CallbackForm({
             <Checkbox
                 name="consent"
                 label="Согласен на обработку персональных данных"
+                defaultChecked={state.values?.consent}
                 error={state.errors?.consent}
             />
             {state.message && (

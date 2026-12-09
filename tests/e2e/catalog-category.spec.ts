@@ -90,6 +90,8 @@ test.describe("Страница категории", () => {
     test("форма консультации проверяет поля и принимает заявку", async ({ page }) => {
         await page.goto("/catalog/mattresses");
 
+        await expect(page.getByRole("textbox", { name: "Город" })).toHaveCount(0);
+
         await page.getByRole("button", { name: "Отправить" }).click();
         await expect(page.getByText("Укажите имя: не меньше двух символов.")).toBeVisible();
         await expect(page.getByText("Укажите российский номер телефона из 11 цифр.")).toBeVisible();

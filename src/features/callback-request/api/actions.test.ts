@@ -66,6 +66,34 @@ describe("requestCallback", () => {
         });
     });
 
+    it("сохраняет город из заявки", async () => {
+        await requestCallback(initialCallbackState, callbackForm({ city: " Москва " }));
+
+        expect(create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ city: "Москва" }),
+        });
+    });
+
+    it("пишет null, если город не указан", async () => {
+        await requestCallback(initialCallbackState, callbackForm());
+
+        expect(create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ city: null }),
+        });
+    });
+
+    it("возвращает город в форме при ошибке", async () => {
+        const result = await requestCallback(
+            initialCallbackState,
+            callbackForm({ city: "М", name: "А" }),
+        );
+
+        expect(result.status).toBe("error");
+        expect(result.errors?.city).toBeDefined();
+        expect(result.values?.city).toBe("М");
+        expect(create).not.toHaveBeenCalled();
+    });
+
     it("заменяет подменённый источник безопасным значением", async () => {
         await requestCallback(initialCallbackState, callbackForm({ source: "newsletter" }));
 
