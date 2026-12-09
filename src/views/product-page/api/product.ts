@@ -22,6 +22,7 @@ export type ProductPageData = {
         slug: string;
         price: number;
         priceBySize: Record<string, number>;
+        galleryImages: { src: string; alt: string }[];
     };
     breadcrumbs: ProductBreadcrumb[];
     similar: SimilarProduct[];
@@ -38,7 +39,11 @@ export type ProductSummary = {
 };
 
 type ProductRecord = Prisma.ProductGetPayload<{
-    include: { variants: true; category: { include: { parent: true } } };
+    include: {
+        variants: true;
+        images: true;
+        category: { include: { parent: true } };
+    };
 }>;
 
 const SIMILAR_LIMIT = 4;
@@ -60,6 +65,13 @@ function mapProduct(product: ProductRecord): ProductPageData["product"] {
         slug: product.slug,
         price: card.sizes[0]?.price ?? product.price,
         priceBySize,
+        galleryImages: [
+            card.image,
+            ...product.images.map((image) => ({
+                src: image.url,
+                alt: image.alt.trim() || card.image.alt,
+            })),
+        ],
     };
 }
 
@@ -101,6 +113,7 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
         where: { slug },
         include: {
             variants: { orderBy: { sortOrder: "asc" } },
+            images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
             category: { include: { parent: true } },
         },
     });

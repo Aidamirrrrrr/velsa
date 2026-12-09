@@ -1,11 +1,10 @@
-import Image from "next/image";
-
 import { contacts, socialLinks } from "@/shared/config";
 import { Breadcrumbs, Icon } from "@/shared/ui";
 
 import type { ProductPageData } from "../api/product";
 import { buildProductJsonLd } from "../lib/jsonLd";
 import { JsonLd } from "./JsonLd";
+import { ProductGallery } from "./ProductGallery";
 import { ProductConsultation } from "./ProductConsultation";
 import { ProductDetails } from "./ProductDetails";
 import { ProductPurchase } from "./ProductPurchase";
@@ -33,17 +32,7 @@ export function ProductPage({ data }: ProductPageProps) {
                 <Breadcrumbs className={styles["product__breadcrumbs"]} items={breadcrumbs} />
 
                 <div className={styles["product__top"]}>
-                    <div className={styles["product__media"]}>
-                        <Image
-                            src={product.image.src}
-                            alt={product.image.alt}
-                            fill
-                            loading="eager"
-                            fetchPriority="high"
-                            sizes="(max-width: 1023px) 100vw, 60vw"
-                            className={styles["product__image"]}
-                        />
-                    </div>
+                    <ProductGallery images={product.galleryImages} />
 
                     <div className={styles["product__panel"]}>
                         <div className={styles["product__heading"]}>

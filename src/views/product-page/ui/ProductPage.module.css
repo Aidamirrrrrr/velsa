@@ -23,20 +23,6 @@
     grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
 }
 
-/* Галерея */
-
-.product__media {
-    aspect-ratio: 16 / 9;
-    background: var(--color-shades-main-white);
-    border-radius: var(--product-radius);
-    overflow: hidden;
-    position: relative;
-}
-
-.product__image {
-    object-fit: contain;
-}
-
 /* Блок покупки */
 
 .product__panel {
