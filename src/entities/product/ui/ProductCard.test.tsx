@@ -14,6 +14,7 @@ const product: ProductCardProps["product"] = {
         { label: "Хит", type: "hit" },
         { label: "Новинка", type: "new" },
     ],
+    availability: "in_stock",
     characteristics: [
         { icon: "other-rigidity-2", label: "Жёсткость", value: "Средняя" },
         { icon: "arrow-up-down-3", label: "Высота", value: "28 см" },
@@ -83,6 +84,40 @@ describe("Карточка товара", () => {
 
         expect(onFavoriteToggle).toHaveBeenCalledWith(product.id);
         expect(onAddToCart).toHaveBeenCalledWith(product.id, "90x200");
+    });
+
+    it("показывает «Нет в наличии» и не вызывает корзину для товара без остатка", async () => {
+        const user = userEvent.setup();
+        const onAddToCart = vi.fn();
+        render(
+            <ProductCard
+                product={{ ...product, availability: "out_of_stock" }}
+                onAddToCart={onAddToCart}
+            />,
+        );
+
+        expect(screen.getByText("Нет в наличии", { selector: "p" })).toBeInTheDocument();
+        const button = screen.getByRole("button", { name: "Нет в наличии" });
+        expect(button).toBeDisabled();
+
+        await user.click(button);
+        expect(onAddToCart).not.toHaveBeenCalled();
+    });
+
+    it("показывает «Под заказ» и оставляет корзину доступной", async () => {
+        const user = userEvent.setup();
+        const onAddToCart = vi.fn();
+        render(
+            <ProductCard
+                product={{ ...product, availability: "preorder" }}
+                onAddToCart={onAddToCart}
+            />,
+        );
+
+        expect(screen.getByText("Под заказ", { selector: "p" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "В корзину" }));
+        expect(onAddToCart).toHaveBeenCalledWith(product.id, "80x200");
     });
 
     it("отображает компактный вариант без необязательного описания и бейджей", () => {

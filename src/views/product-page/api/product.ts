@@ -1,6 +1,12 @@
 import "server-only";
 
-import { mapProductToCard, type ProductCardProduct } from "@/entities/product";
+import {
+    getMaxPurchasableQuantity,
+    getProductAvailability,
+    mapProductToCard,
+    type ProductAvailability,
+    type ProductCardProduct,
+} from "@/entities/product";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/api/prisma";
 
@@ -23,6 +29,8 @@ export type ProductPageData = {
         price: number;
         priceBySize: Record<string, number>;
         galleryImages: { src: string; alt: string }[];
+        availability: ProductAvailability;
+        maxQuantity: number;
     };
     breadcrumbs: ProductBreadcrumb[];
     similar: SimilarProduct[];
@@ -72,6 +80,8 @@ function mapProduct(product: ProductRecord): ProductPageData["product"] {
                 alt: image.alt.trim() || card.image.alt,
             })),
         ],
+        availability: getProductAvailability(product),
+        maxQuantity: getMaxPurchasableQuantity(product),
     };
 }
 

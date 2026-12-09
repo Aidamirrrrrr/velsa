@@ -11,6 +11,7 @@ const products: ProductCardProduct[] = Array.from({ length: 5 }, (_, index) => (
     href: `/product/mattress-${index + 1}`,
     name: `Матрас ${index + 1}`,
     image: { src: "/images/catalog/mattress.jpg", alt: `Матрас ${index + 1}` },
+    availability: "in_stock",
     characteristics: [],
     sizes: [{ value: "160x200", label: "160x200", price: 42000 }],
 }));

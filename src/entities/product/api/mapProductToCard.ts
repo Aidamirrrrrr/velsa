@@ -1,3 +1,4 @@
+import { getProductAvailability } from "../model/availability";
 import type { ProductCardCharacteristic, ProductCardProduct } from "../ui/ProductCard";
 
 type ProductCardSource = {
@@ -12,6 +13,8 @@ type ProductCardSource = {
     maxLoadKg: number | null;
     isHit: boolean;
     isNew: boolean;
+    stock: number;
+    preorder: boolean;
     variants: { size: string; price: number; sortOrder: number }[];
 };
 
@@ -63,6 +66,7 @@ export function mapProductToCard(product: ProductCardSource): ProductCardProduct
             alt: product.imageAlt ?? product.name,
         },
         badges: badges.length > 0 ? badges : undefined,
+        availability: getProductAvailability(product),
         characteristics: buildCharacteristics(product),
         sizes: [...product.variants]
             .sort((a, b) => a.sortOrder - b.sortOrder)

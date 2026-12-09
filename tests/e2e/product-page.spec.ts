@@ -79,6 +79,39 @@ test.describe("Страница товара", () => {
 
         expect(response?.status()).toBe(404);
     });
+
+    test("товар без остатка показывает недоступность и не покупается", async ({ page }) => {
+        await page.goto("/product/velsa-premium");
+
+        await expect(page.locator("#main").getByText("Нет в наличии").first()).toBeVisible();
+        const button = page.getByRole("button", { name: "Нет в наличии" }).first();
+        await expect(button).toBeDisabled();
+
+        const jsonLd = await page
+            .locator('script[type="application/ld+json"]')
+            .first()
+            .textContent();
+        expect(jsonLd).toContain('"availability":"https://schema.org/OutOfStock"');
+    });
+
+    test("товар под заказ оформляется как предзаказ", async ({ page }) => {
+        await page.goto("/product/velsa-comfort");
+
+        await expect(page.locator("#main").getByText("Под заказ").first()).toBeVisible();
+        await expect(page.getByText(/Менеджер уточнит сроки/).first()).toBeVisible();
+
+        await page.getByRole("button", { name: "Оформить предзаказ" }).first().click();
+
+        await expect(page.getByRole("link", { name: /Корзина, товаров: 1/ })).toBeVisible();
+    });
+
+    test("карточка товара без остатка не добавляет его в корзину", async ({ page }) => {
+        await page.goto("/catalog/spring-mattresses");
+
+        const card = page.locator("article").filter({ hasText: "Вельса Премиум" }).first();
+        await expect(card.getByText("Нет в наличии", { exact: true }).first()).toBeVisible();
+        await expect(card.getByRole("button", { name: "Нет в наличии" })).toBeDisabled();
+    });
 });
 
 for (const width of [1920, 768, 375]) {
@@ -91,5 +124,20 @@ for (const width of [1920, 768, 375]) {
         );
 
         expect(overflow).toBeLessThanOrEqual(1);
+    });
+
+    test(`состояния наличия без горизонтальной прокрутки на ширине ${width}px`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 1000 });
+
+        for (const slug of ["velsa-comfort", "velsa-premium"]) {
+            await page.goto(`/product/${slug}`);
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+
+            expect(overflow).toBeLessThanOrEqual(1);
+        }
     });
 }

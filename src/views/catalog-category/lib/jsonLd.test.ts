@@ -42,6 +42,7 @@ const data: CatalogPageData = {
             href: "/product/velsa-classic",
             name: "Вельса Классик",
             image: { src: "/images/catalog/mattress.jpg", alt: "Матрас" },
+            availability: "in_stock",
             characteristics: [],
             sizes: [{ value: "160×200", label: "160×200", price: 32540 }],
             priceBySize: { "160×200": 32540 },
