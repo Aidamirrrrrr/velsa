@@ -34,4 +34,4 @@
 - [x] 5.2 Проверить UI на 1920 / 768 / 375 по макету Figma.
 - [x] 5.3 Запустить `npm run verify`, `npm run test:e2e`, `npm run format:check`.
 - [x] 5.4 Проверить `npx openspec validate product-page --strict`.
-- [ ] 5.5 Перевести задачу в In Review и открыть PR.
+- [x] 5.5 Перевести задачу в In Review и открыть PR.
