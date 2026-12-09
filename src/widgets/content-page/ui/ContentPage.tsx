@@ -1,6 +1,4 @@
-import { Breadcrumbs } from "@/shared/ui";
-
-import { buildBreadcrumbJsonLd, serializeJsonLd } from "../lib/jsonLd";
+import { ContentPageLayout } from "./ContentPageLayout";
 
 import type { ContentBlock, ContentSection } from "../model/types";
 import styles from "./contentPage.module.css";
@@ -37,31 +35,19 @@ export function ContentPage({ title, path, sections }: ContentPageProps) {
     ];
 
     return (
-        <div className={styles["content-page"]}>
-            <div className={styles["content-page__container"]}>
-                <Breadcrumbs items={breadcrumbs} />
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: serializeJsonLd(buildBreadcrumbJsonLd(breadcrumbs)),
-                    }}
-                />
-                <h1 className={styles["content-page__title"]}>{title}</h1>
-                <div className={styles["content-page__sections"]}>
-                    {sections.map((section) => (
-                        <section key={section.title} className={styles["content-page__section"]}>
-                            <h2 className={styles["content-page__section-title"]}>
-                                {section.title}
-                            </h2>
-                            <div className={styles["content-page__body"]}>
-                                {section.blocks.map((block, index) => (
-                                    <Block key={index} block={block} />
-                                ))}
-                            </div>
-                        </section>
-                    ))}
-                </div>
+        <ContentPageLayout breadcrumbs={breadcrumbs} heading={title}>
+            <div className={styles["content-page__sections"]}>
+                {sections.map((section) => (
+                    <section key={section.title} className={styles["content-page__section"]}>
+                        <h2 className={styles["content-page__section-title"]}>{section.title}</h2>
+                        <div className={styles["content-page__body"]}>
+                            {section.blocks.map((block, index) => (
+                                <Block key={index} block={block} />
+                            ))}
+                        </div>
+                    </section>
+                ))}
             </div>
-        </div>
+        </ContentPageLayout>
     );
 }

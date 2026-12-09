@@ -1,0 +1,486 @@
+/* Страница «О компании»: макет 1787:202866 (1920), адаптив 768 и 375 px. */
+
+.about-page__content {
+    display: flex;
+    flex-direction: column;
+    gap: 110px;
+}
+
+.about-page__section-title {
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 0;
+}
+
+/* Вступление: текст и фотография производства. */
+.about-page__intro {
+    align-items: start;
+    display: grid;
+    gap: 60px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.about-page__intro-text {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.about-page__intro-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.about-page__lead {
+    font-size: var(--text-paragraph-p1-semibold);
+    font-weight: var(--text-paragraph-p1-semibold--font-weight);
+    letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
+    line-height: var(--text-paragraph-p1-semibold--line-height);
+    margin: 0;
+}
+
+.about-page__text {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-paragraph-p2-regular);
+    font-weight: var(--text-paragraph-p2-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.about-page__intro-media {
+    border-radius: 12px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.about-page__intro-image {
+    aspect-ratio: 855 / 368;
+    display: block;
+    height: auto;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* Подтверждение качества: заголовок, текст и подсказка о сертификатах. */
+.about-page__section--quality,
+.about-page__section--video {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-page__section--quality {
+    gap: 16px;
+}
+
+.about-page__section--video {
+    gap: 32px;
+}
+
+.about-page__heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.about-page__certificates {
+    margin: 0;
+}
+
+.about-page__certificates-summary {
+    align-items: center;
+    color: var(--color-neutral-main-800);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: var(--text-paragraph-p2-semibold);
+    font-weight: var(--text-paragraph-p2-semibold--font-weight);
+    gap: 8px;
+    letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+    line-height: 1.2;
+    list-style: none;
+    width: fit-content;
+}
+
+.about-page__certificates-summary::-webkit-details-marker {
+    display: none;
+}
+
+.about-page__certificates-summary::marker {
+    content: "";
+}
+
+.about-page__certificates-summary:hover {
+    color: var(--color-primary);
+}
+
+.about-page__certificates-summary:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.about-page__certificates-summary span {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.about-page__certificates-hint {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-paragraph-p2-regular);
+    font-weight: var(--text-paragraph-p2-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 16px 0 0;
+}
+
+.about-page__certificates-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Видео: постер и колонка серых превью видеообзоров. */
+.about-page__media {
+    align-items: stretch;
+    display: grid;
+    gap: 30px;
+    grid-template-columns: minmax(0, 1fr) 332px;
+}
+
+.about-page__poster {
+    aspect-ratio: 1408 / 836;
+    border-radius: 12px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.about-page__poster-image {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* Три превью распределяются по высоте постера, как в макете: 252 + 40 + 252 + 40 + 252. */
+.about-page__video-list {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    justify-content: space-between;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.about-page__video-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.about-page__video-thumb {
+    aspect-ratio: 332 / 220;
+    background: var(--color-neutral-main-100);
+    border-radius: 12px;
+}
+
+.about-page__video-title {
+    color: var(--color-neutral-main-800);
+    font-size: var(--text-paragraph-p2-semibold);
+    font-weight: var(--text-paragraph-p2-semibold--font-weight);
+    letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+    line-height: var(--text-paragraph-p2-semibold--line-height);
+}
+
+/* Карта: заглушка макета с доступным описанием адреса. */
+.about-page__map-section {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+
+.about-page__map {
+    aspect-ratio: 1770 / 660;
+    background: var(--color-neutral-main-100);
+    border-radius: 12px;
+    width: 100%;
+}
+
+/* Контакты: адрес и режим работы слева, отделы справа. */
+.about-page__contacts-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-page__contacts-title {
+    border-bottom: 1px solid var(--color-neutral-main-200);
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 0;
+    padding-bottom: 36px;
+}
+
+.about-page__contacts {
+    display: flex;
+    gap: 60px;
+    justify-content: space-between;
+    margin-top: 56px;
+}
+
+.about-page__address {
+    display: flex;
+    flex: 0 0 366px;
+    flex-direction: column;
+    gap: 44px;
+    min-width: 0;
+}
+
+.about-page__address-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.about-page__schedule {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-page__department-title {
+    font-size: var(--text-heading-h8-semibold);
+    font-weight: var(--text-heading-h8-semibold--font-weight);
+    letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+    line-height: var(--text-heading-h8-semibold--line-height);
+    margin: 0;
+}
+
+.about-page__departments {
+    display: grid;
+    flex: 1 1 auto;
+    gap: 110px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: auto;
+    max-width: 870px;
+}
+
+.about-page__department {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.about-page__links {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.about-page__contact-link {
+    color: var(--color-neutral-main-800);
+    gap: 10px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Планшет: вступление и контакты в одну колонку, видео под постером. */
+@media (max-width: 1199px) {
+    .about-page__media {
+        grid-template-columns: 1fr;
+    }
+
+    .about-page__poster-image {
+        height: auto;
+    }
+
+    .about-page__video-list {
+        flex-direction: row;
+        gap: 30px;
+        justify-content: flex-start;
+    }
+
+    .about-page__video-item {
+        flex: 1 1 0;
+    }
+
+    .about-page__contacts {
+        flex-direction: column;
+        gap: 44px;
+    }
+
+    .about-page__address {
+        display: grid;
+        flex: none;
+        gap: 44px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-page__departments {
+        gap: 60px;
+        margin-left: 0;
+        max-width: none;
+    }
+}
+
+@media (max-width: 1023px) {
+    .about-page__content {
+        gap: 80px;
+    }
+
+    .about-page__intro {
+        gap: 32px;
+        grid-template-columns: 1fr;
+    }
+
+    .about-page__intro-copy {
+        gap: 16px;
+    }
+
+    .about-page__section-title,
+    .about-page__contacts-title {
+        font-size: var(--text-paragraph-p1-semibold);
+        font-weight: var(--text-paragraph-p1-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p1-semibold--line-height);
+    }
+
+    .about-page__department-title {
+        font-size: var(--text-paragraph-p1-semibold);
+        font-weight: var(--text-paragraph-p1-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p1-semibold--line-height);
+    }
+
+    .about-page__contacts-title {
+        padding-bottom: 28px;
+    }
+
+    .about-page__contacts {
+        margin-top: 40px;
+    }
+
+    .about-page__map-section {
+        gap: 28px;
+    }
+}
+
+/* Телефон: одна колонка, компактная типографика. */
+@media (max-width: 767px) {
+    .about-page__content {
+        gap: 48px;
+    }
+
+    .about-page__intro {
+        gap: 24px;
+    }
+
+    .about-page__intro-text {
+        gap: 20px;
+    }
+
+    .about-page__intro-copy {
+        gap: 12px;
+    }
+
+    .about-page__lead {
+        font-size: var(--text-paragraph-p2-semibold);
+        font-weight: var(--text-paragraph-p2-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p2-semibold--line-height);
+    }
+
+    .about-page__text,
+    .about-page__certificates-hint {
+        font-size: var(--text-paragraph-p3-regular);
+        letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+        line-height: var(--text-paragraph-p3-regular--line-height);
+    }
+
+    .about-page__section--video {
+        gap: 24px;
+    }
+
+    .about-page__heading-group {
+        gap: 16px;
+    }
+
+    .about-page__certificates-summary {
+        font-size: var(--text-paragraph-p3-semibold);
+        font-weight: var(--text-paragraph-p3-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p3-semibold--line-height);
+    }
+
+    .about-page__section-title,
+    .about-page__contacts-title {
+        font-size: var(--text-paragraph-p2-semibold);
+        font-weight: var(--text-paragraph-p2-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p2-semibold--line-height);
+    }
+
+    .about-page__department-title {
+        font-size: var(--text-paragraph-p2-semibold);
+        font-weight: var(--text-paragraph-p2-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p2-semibold--line-height);
+    }
+
+    .about-page__video-list {
+        flex-direction: column;
+    }
+
+    .about-page__video-title {
+        font-size: var(--text-paragraph-p3-semibold);
+        font-weight: var(--text-paragraph-p3-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p3-semibold--line-height);
+    }
+
+    .about-page__map {
+        aspect-ratio: 16 / 9;
+    }
+
+    .about-page__contacts-title {
+        padding-bottom: 24px;
+    }
+
+    .about-page__contacts {
+        gap: 32px;
+        margin-top: 32px;
+    }
+
+    .about-page__address {
+        gap: 32px;
+        grid-template-columns: 1fr;
+    }
+
+    .about-page__departments {
+        gap: 32px;
+        grid-template-columns: 1fr;
+    }
+
+    .about-page__department {
+        gap: 20px;
+    }
+
+    .about-page__links {
+        gap: 16px;
+    }
+
+    .about-page__contact-link {
+        font-size: var(--text-paragraph-p3-semibold);
+        line-height: var(--text-paragraph-p3-semibold--line-height);
+    }
+}

@@ -55,4 +55,12 @@ export const INDEXABLE_PAGES: readonly IndexablePage[] = [
         changeFrequency: "yearly",
         priority: 0.5,
     },
+    {
+        path: "/about",
+        title: "О компании",
+        description:
+            "Фабрика Velsa: производство матрасов, контроль качества, сертификаты, видео о производстве и контакты.",
+        changeFrequency: "yearly",
+        priority: 0.5,
+    },
 ];
