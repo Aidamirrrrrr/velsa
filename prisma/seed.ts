@@ -54,6 +54,14 @@ type ProductSeed = {
     /** Товар доступен под заказ при нулевом остатке. */
     preorder?: boolean;
     sizes?: readonly string[];
+    layers?: {
+        name: string;
+        description: string;
+        imageUrl: string;
+        imageAlt: string;
+        sortOrder: number;
+    }[];
+    documents?: { label: string; url: string; sortOrder: number }[];
 };
 
 const categories: {
@@ -169,6 +177,30 @@ const products: ProductSeed[] = [
         maxLoadKg: 110,
         isHit: true,
         stock: 12,
+        layers: [
+            {
+                name: "Пена",
+                description: "Упругий слой помогает равномерно распределять нагрузку.",
+                imageUrl: "/images/catalog/mattress.jpg",
+                imageAlt: "Слой упругой пены в матрасе",
+                sortOrder: 1,
+            },
+            {
+                name: "Независимый пружинный блок",
+                description:
+                    "Пружины поддерживают тело и реагируют на нагрузку независимо друг от друга.",
+                imageUrl: "/images/home/category-mattresses.webp",
+                imageAlt: "Матрас с независимым пружинным блоком",
+                sortOrder: 2,
+            },
+        ],
+        documents: [
+            {
+                label: "Состав матраса (демонстрационный файл)",
+                url: "/documents/velsa-classic-composition.txt",
+                sortOrder: 1,
+            },
+        ],
     },
     {
         slug: "velsa-comfort",
@@ -523,6 +555,8 @@ async function main() {
                 preorder: product.preorder ?? false,
                 categoryId,
                 variants: { create: variants },
+                layers: { create: product.layers ?? [] },
+                documents: { create: product.documents ?? [] },
                 images: {
                     create: [
                         {

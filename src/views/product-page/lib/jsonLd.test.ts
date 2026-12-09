@@ -12,6 +12,8 @@ const data: ProductPageData = {
         description: "Матрас на независимом пружинном блоке.",
         image: { src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" },
         galleryImages: [{ src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" }],
+        layers: [],
+        documents: [],
         characteristics: [],
         sizes: [{ value: "80×200", label: "80×200", price: 32_538 }],
         price: 32_538,

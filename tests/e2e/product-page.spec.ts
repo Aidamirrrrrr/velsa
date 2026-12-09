@@ -18,6 +18,25 @@ test.describe("Страница товара", () => {
         );
     });
 
+    test("показывает слои матраса и документы товара", async ({ page }) => {
+        await page.goto("/product/velsa-classic");
+
+        await expect(page.getByRole("heading", { name: "Слои матраса" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Пена" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Файлы и документы" })).toBeVisible();
+        await expect(page.getByRole("link", { name: /Состав матраса/ })).toHaveAttribute(
+            "href",
+            "/documents/velsa-classic-composition.txt",
+        );
+    });
+
+    test("не показывает пустые секции материалов", async ({ page }) => {
+        await page.goto("/product/velsa-comfort");
+
+        await expect(page.getByRole("heading", { name: "Слои матраса" })).toHaveCount(0);
+        await expect(page.getByRole("heading", { name: "Файлы и документы" })).toHaveCount(0);
+    });
+
     test("переход из каталога открывает карточку товара", async ({ page }) => {
         await page.goto("/catalog/mattresses");
 
