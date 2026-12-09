@@ -55,6 +55,11 @@ describe("ProductPage", () => {
         expect(screen.getByText("21 см")).toBeInTheDocument();
         expect(screen.getByText("Доставка и оплата")).toBeInTheDocument();
         expect(screen.getByTestId("callback-form")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Консультация" })).toHaveAttribute(
+            "href",
+            "#consultation",
+        );
+        expect(document.querySelector("#consultation")).not.toBeNull();
     });
 
     it("не показывает пустые характеристики и описание", () => {

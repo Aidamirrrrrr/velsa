@@ -6,7 +6,11 @@ import styles from "./ProductPage.module.css";
 /** Консультация на странице товара: телефон и форма обратного звонка. */
 export function ProductConsultation() {
     return (
-        <section className={styles["consultation"]} aria-labelledby="consultation-title">
+        <section
+            className={styles["consultation"]}
+            id="consultation"
+            aria-labelledby="consultation-title"
+        >
             <div className={styles["consultation__panel"]}>
                 <div className={styles["consultation__heading"]}>
                     <h2 className={styles["consultation__title"]} id="consultation-title">
