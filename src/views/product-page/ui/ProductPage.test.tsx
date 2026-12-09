@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ProductPageData } from "../api/product";
@@ -17,6 +18,7 @@ function makeData(overrides: Partial<ProductPageData> = {}): ProductPageData {
             name: "Вельса Классик",
             description: "Матрас на независимом пружинном блоке.",
             image: { src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" },
+            galleryImages: [{ src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" }],
             characteristics: [
                 { icon: "other-rigidity-2", label: "Жёсткость", value: "Средняя" },
                 { icon: "arrow-up-down-3", label: "Высота", value: "21 см" },
@@ -111,6 +113,79 @@ describe("ProductPage", () => {
         render(<ProductPage data={makeData()} />);
 
         expect(screen.queryByRole("heading", { name: "Похожие товары" })).not.toBeInTheDocument();
+    });
+
+    it("переключает основное изображение и сохраняет alt у изображений", async () => {
+        const user = userEvent.setup();
+        render(
+            <ProductPage
+                data={makeData({
+                    product: {
+                        ...makeData().product,
+                        galleryImages: [
+                            { src: "/images/main.jpg", alt: "Матрас спереди" },
+                            { src: "/images/side.jpg", alt: "Матрас сбоку" },
+                            { src: "/images/layers.jpg", alt: "Слои матраса" },
+                        ],
+                    },
+                })}
+            />,
+        );
+
+        expect(
+            within(
+                screen.getByRole("group", { name: "Основное изображение: Матрас спереди" }),
+            ).getByRole("img"),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole("button", { name: "Показать изображение: Матрас сбоку" }),
+        );
+
+        expect(
+            within(
+                screen.getByRole("group", { name: "Основное изображение: Матрас сбоку" }),
+            ).getByRole("img"),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Показать изображение: Матрас сбоку" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getAllByRole("img").every((image) => image.getAttribute("alt"))).toBe(true);
+    });
+
+    it("не показывает миниатюры, если есть только основное изображение", () => {
+        render(<ProductPage data={makeData()} />);
+
+        expect(screen.getByRole("img", { name: "Матрас Вельса" })).toBeInTheDocument();
+        expect(screen.queryByRole("group", { name: "Выбор изображения" })).not.toBeInTheDocument();
+    });
+
+    it.each(["{Enter}", " "])("активирует миниатюру с клавиатуры: %s", async (key) => {
+        const user = userEvent.setup();
+        render(
+            <ProductPage
+                data={makeData({
+                    product: {
+                        ...makeData().product,
+                        galleryImages: [
+                            { src: "/images/main.jpg", alt: "Матрас спереди" },
+                            { src: "/images/side.jpg", alt: "Матрас сбоку" },
+                        ],
+                    },
+                })}
+            />,
+        );
+        const thumbnail = screen.getByRole("button", {
+            name: "Показать изображение: Матрас сбоку",
+        });
+        thumbnail.focus();
+
+        await user.keyboard(key);
+
+        expect(
+            within(
+                screen.getByRole("group", { name: "Основное изображение: Матрас сбоку" }),
+            ).getByRole("img"),
+        ).toBeInTheDocument();
     });
 
     it("добавляет JSON-LD товара", () => {

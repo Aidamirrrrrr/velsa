@@ -1,0 +1,43 @@
+.gallery {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+
+.gallery__media {
+    aspect-ratio: 16 / 9;
+    background: var(--color-shades-main-white);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+}
+
+.gallery__image {
+    object-fit: contain;
+}
+
+.gallery__thumbnails {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 96px));
+}
+
+.gallery__thumbnail {
+    aspect-ratio: 1;
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 4px;
+    position: relative;
+}
+
+.gallery__thumbnail[aria-pressed="true"] {
+    border-color: var(--color-neutral-main-900);
+}
+
+.gallery__thumbnail:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}

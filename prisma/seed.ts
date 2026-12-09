@@ -20,6 +20,7 @@ const prisma = new PrismaClient({
 
 const IMAGE_URL = "/images/catalog/mattress.jpg";
 const IMAGE_ALT = "Матрас Velsa в разрезе";
+const SIDE_IMAGE_URL = "/images/home/category-mattresses.webp";
 
 const SIZE_FACTORS: readonly [string, number, number][] = [
     ["80×190", 0.55, 1],
@@ -512,6 +513,15 @@ async function main() {
                 isNew: product.isNew ?? false,
                 categoryId,
                 variants: { create: variants },
+                images: {
+                    create: [
+                        {
+                            url: SIDE_IMAGE_URL,
+                            alt: `${product.name}: вид сбоку`,
+                            sortOrder: 1,
+                        },
+                    ],
+                },
             },
         });
     }

@@ -32,6 +32,7 @@ function product(overrides: Record<string, unknown> = {}) {
         categoryId: "category-2",
         createdAt: new Date("2026-01-01"),
         updatedAt: new Date("2026-01-01"),
+        images: [],
         variants: [variant("80×200", 32_538), variant("160×200", 46_700, 1)],
         category: {
             id: "category-2",
@@ -74,6 +75,58 @@ describe("getProductPage", () => {
             { href: "/catalog/mattresses", label: "Матрасы" },
             { href: "/catalog/spring-mattresses", label: "Пружинные" },
             { href: "/product/velsa-classic", label: "Вельса Классик" },
+        ]);
+    });
+
+    it("добавляет дополнительные изображения после основного в порядке сортировки", async () => {
+        findUnique.mockResolvedValue(
+            product({
+                imageUrl: "/images/main.jpg",
+                imageAlt: "Матрас спереди",
+                images: [
+                    {
+                        id: "image-1",
+                        productId: "product-1",
+                        url: "/images/side.jpg",
+                        alt: "Матрас сбоку",
+                        sortOrder: 1,
+                    },
+                    {
+                        id: "image-2",
+                        productId: "product-1",
+                        url: "/images/layers.jpg",
+                        alt: "Слои матраса",
+                        sortOrder: 2,
+                    },
+                ],
+            }),
+        );
+
+        const data = await getProductPage("velsa-classic");
+
+        expect(data?.product.galleryImages).toEqual([
+            { src: "/images/main.jpg", alt: "Матрас спереди" },
+            { src: "/images/side.jpg", alt: "Матрас сбоку" },
+            { src: "/images/layers.jpg", alt: "Слои матраса" },
+        ]);
+        expect(findUnique).toHaveBeenCalledWith(
+            expect.objectContaining({
+                include: expect.objectContaining({
+                    images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+                }),
+            }),
+        );
+    });
+
+    it("оставляет только основное изображение, если дополнительных нет", async () => {
+        findUnique.mockResolvedValue(
+            product({ imageUrl: "/images/main.jpg", imageAlt: "Матрас Velsa" }),
+        );
+
+        const data = await getProductPage("velsa-classic");
+
+        expect(data?.product.galleryImages).toEqual([
+            { src: "/images/main.jpg", alt: "Матрас Velsa" },
         ]);
     });
 
