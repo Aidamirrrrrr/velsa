@@ -44,6 +44,8 @@ function makeData(overrides: Partial<CatalogPageData> = {}): CatalogPageData {
         page: 1,
         pageCount: 1,
         sort: "popular",
+        filters: { minPrice: undefined, maxPrice: undefined, firmness: [], size: [] },
+        facets: { firmness: ["Мягкая", "Средняя"], size: ["90x200", "160×200"] },
         ...overrides,
     };
 }
@@ -83,6 +85,29 @@ describe("CatalogCategoryPage", () => {
             "href",
             "/catalog/mattresses?sort=price-desc",
         );
+    });
+
+    it("рендерит выбранные фильтры в доступной GET-форме", () => {
+        render(
+            <CatalogCategoryPage
+                data={makeData({
+                    filters: {
+                        minPrice: 20000,
+                        maxPrice: 50000,
+                        firmness: ["Средняя"],
+                        size: ["160×200"],
+                    },
+                })}
+            />,
+        );
+
+        const form = screen.getByRole("form", { name: "Фильтры каталога" });
+        expect(form).toHaveAttribute("method", "get");
+        expect(screen.getByLabelText("Минимальная цена")).toHaveValue(20000);
+        expect(screen.getByLabelText("Максимальная цена")).toHaveValue(50000);
+        expect(screen.getByRole("checkbox", { name: "Средняя" })).toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "160×200" })).toBeChecked();
+        expect(screen.getByRole("button", { name: "Применить фильтры" })).toBeInTheDocument();
     });
 
     it("показывает пустое состояние без товаров", () => {

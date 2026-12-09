@@ -218,6 +218,151 @@
 
 /* Сетка товаров */
 
+.catalog__listing {
+    align-items: start;
+    display: grid;
+    gap: 32px;
+    grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
+}
+
+.catalog__filters {
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    min-inline-size: 0;
+    padding: 24px;
+}
+
+.catalog__filtersSummary {
+    color: var(--color-neutral-main-900);
+    cursor: pointer;
+    font-family: var(--text-paragraph-p1-semibold--font-family);
+    font-size: var(--text-paragraph-p1-semibold);
+    font-weight: var(--text-paragraph-p1-semibold--font-weight);
+    list-style: none;
+}
+
+.catalog__filtersSummary::-webkit-details-marker {
+    display: none;
+}
+
+.catalog__filtersSummary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+}
+
+.catalog__filtersForm {
+    display: grid;
+    gap: 24px;
+    margin-block-start: 24px;
+}
+
+.catalog__filterGroup {
+    border: 0;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+}
+
+.catalog__filterLegend {
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-paragraph-p2-semibold--font-family);
+    font-size: var(--text-paragraph-p2-semibold);
+    font-weight: var(--text-paragraph-p2-semibold--font-weight);
+    margin-block-end: 12px;
+    padding: 0;
+}
+
+.catalog__priceFields {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.catalog__priceField {
+    color: var(--color-neutral-main-600);
+    display: grid;
+    font-size: var(--text-caption-regular);
+    gap: 6px;
+    min-inline-size: 0;
+}
+
+.catalog__priceField input {
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-neutral-main-300);
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: var(--color-neutral-main-900);
+    font: inherit;
+    min-block-size: 40px;
+    min-inline-size: 0;
+    padding: 8px;
+    width: 100%;
+}
+
+.catalog__filterOptions {
+    display: grid;
+    gap: 12px;
+}
+
+.catalog__filterOption {
+    align-items: center;
+    color: var(--color-neutral-main-700);
+    display: flex;
+    gap: 10px;
+    min-block-size: 24px;
+}
+
+.catalog__filterOption input {
+    accent-color: var(--color-primary);
+    block-size: 18px;
+    flex: 0 0 18px;
+    inline-size: 18px;
+    margin: 0;
+}
+
+.catalog__filterOption input:focus-visible,
+.catalog__priceField input:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.catalog__filterActions {
+    display: grid;
+    gap: 12px;
+}
+
+.catalog__filterSubmit {
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    color: var(--color-shades-main-white);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    min-block-size: 44px;
+    padding: 10px 16px;
+}
+
+.catalog__filterSubmit:hover {
+    filter: brightness(0.94);
+}
+
+.catalog__filterSubmit:focus-visible,
+.catalog__filterReset:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.catalog__filterReset {
+    color: var(--color-neutral-main-700);
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .catalog__results {
     min-inline-size: 0;
 }
@@ -476,6 +621,32 @@
 
     .catalog__consultationPanel {
         padding: 32px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .catalog__listing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .catalog__filters {
+        padding: 16px;
+    }
+
+    .catalog__filtersSummary {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .catalog__filtersSummary::after {
+        content: "+";
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .catalog__filters[open] .catalog__filtersSummary::after {
+        content: "−";
     }
 }
 

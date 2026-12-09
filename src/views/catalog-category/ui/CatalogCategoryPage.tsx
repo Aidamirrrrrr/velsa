@@ -2,9 +2,10 @@ import { Breadcrumbs, PaginationLinks } from "@/shared/ui";
 
 import type { CatalogPageData } from "../api/catalog";
 import { getCatalogSeo } from "../config/seo";
-import { buildCatalogHref } from "../lib/catalog";
+import { buildCatalogHref, hasActiveCatalogFilters } from "../lib/catalog";
 import { buildCatalogJsonLd } from "../lib/jsonLd";
 import { CatalogEmptyState } from "./CatalogEmptyState";
+import { CatalogFilters } from "./CatalogFilters";
 import { CatalogToolbar } from "./CatalogToolbar";
 import { CategoryTabs } from "./CategoryTabs";
 import { ConsultationSection } from "./ConsultationSection";
@@ -45,6 +46,7 @@ export function CatalogCategoryPage({ data }: CatalogCategoryPageProps) {
                             <div className={styles.catalog__controls}>
                                 <CategoryTabs tabs={data.tabs} />
                                 <CatalogToolbar
+                                    filters={data.filters}
                                     slug={data.category.slug}
                                     sort={data.sort}
                                     total={data.total}
@@ -52,12 +54,26 @@ export function CatalogCategoryPage({ data }: CatalogCategoryPageProps) {
                             </div>
                         </header>
 
-                        <div className={styles.catalog__results}>
-                            {data.products.length > 0 ? (
-                                <ProductGrid products={data.products} />
-                            ) : (
-                                <CatalogEmptyState categoryName={data.category.name} />
-                            )}
+                        <div className={styles.catalog__listing}>
+                            <CatalogFilters
+                                facets={data.facets}
+                                filters={data.filters}
+                                slug={data.category.slug}
+                                sort={data.sort}
+                            />
+                            <div className={styles.catalog__results}>
+                                {data.products.length > 0 ? (
+                                    <ProductGrid products={data.products} />
+                                ) : (
+                                    <CatalogEmptyState
+                                        categoryName={data.category.name}
+                                        filtered={hasActiveCatalogFilters(data.filters)}
+                                        resetHref={buildCatalogHref(data.category.slug, {
+                                            sort: data.sort,
+                                        })}
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
 
@@ -70,6 +86,7 @@ export function CatalogCategoryPage({ data }: CatalogCategoryPageProps) {
                                     getHref={(page) =>
                                         buildCatalogHref(data.category.slug, {
                                             sort: data.sort,
+                                            filters: data.filters,
                                             page,
                                         })
                                     }

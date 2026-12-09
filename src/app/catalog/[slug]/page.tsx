@@ -12,6 +12,10 @@ import {
 type CatalogSearchParams = {
     sort?: string | string[];
     page?: string | string[];
+    minPrice?: string | string[];
+    maxPrice?: string | string[];
+    firmness?: string | string[];
+    size?: string | string[];
 };
 
 type CatalogPageProps = {
@@ -68,6 +72,7 @@ export default async function CatalogCategoryRoute({ params, searchParams }: Cat
     const data = await getCatalogPage(slug, {
         sort: parseCatalogSort(query.sort),
         page: parseCatalogPage(query.page),
+        filters: query,
     });
 
     if (!data) {

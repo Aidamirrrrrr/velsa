@@ -5,7 +5,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/shared/api/prisma";
 
 import { CATALOG_PAGE_SIZE, type CatalogSort } from "../config/catalog";
-import type { BreadcrumbItem } from "../lib/catalog";
+import {
+    parseCatalogFilters,
+    type BreadcrumbItem,
+    type CatalogFilterParams,
+    type CatalogFilters,
+} from "../lib/catalog";
 
 /** Товар каталога: данные карточки плюс сведения для корзины. */
 export type CatalogProduct = ProductCardProduct & {
@@ -33,6 +38,8 @@ export type CatalogPageData = {
     page: number;
     pageCount: number;
     sort: CatalogSort;
+    filters: CatalogFilters;
+    facets: { firmness: string[]; size: string[] };
 };
 
 const SORT_ORDERS: Record<CatalogSort, Prisma.ProductOrderByWithRelationInput[]> = {
@@ -92,7 +99,7 @@ export async function getCategorySummary(slug: string): Promise<CategorySummary 
  */
 export async function getCatalogPage(
     slug: string,
-    options: { sort: CatalogSort; page: number },
+    options: { sort: CatalogSort; page: number; filters?: CatalogFilterParams },
 ): Promise<CatalogPageData | null> {
     const category = await prisma.category.findUnique({
         where: { slug },
@@ -109,7 +116,43 @@ export async function getCatalogPage(
     }
 
     const categoryIds = [category.id, ...category.children.map((child) => child.id)];
-    const where: Prisma.ProductWhereInput = { categoryId: { in: categoryIds } };
+    const categoryWhere: Prisma.ProductWhereInput = { categoryId: { in: categoryIds } };
+    const [firmnessRows, sizeRows] = await Promise.all([
+        prisma.product.groupBy({
+            by: ["firmness"],
+            where: { ...categoryWhere, firmness: { not: null } },
+            orderBy: { firmness: "asc" },
+        }),
+        prisma.productVariant.groupBy({
+            by: ["size"],
+            where: { product: { categoryId: { in: categoryIds } } },
+            orderBy: { size: "asc" },
+        }),
+    ]);
+    const facets = {
+        firmness: firmnessRows.flatMap((row) => (row.firmness ? [row.firmness] : [])),
+        size: sizeRows.map((row) => row.size),
+    };
+    const filters = parseCatalogFilters(options.filters ?? {}, facets);
+    const where: Prisma.ProductWhereInput = { ...categoryWhere };
+
+    if (filters.firmness.length > 0) {
+        where.firmness = { in: filters.firmness };
+    }
+
+    const variantWhere: Prisma.ProductVariantWhereInput = {};
+    if (filters.size.length > 0) {
+        variantWhere.size = { in: filters.size };
+    }
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+        variantWhere.price = {
+            ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+            ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+        };
+    }
+    if (Object.keys(variantWhere).length > 0) {
+        where.variants = { some: variantWhere };
+    }
 
     const total = await prisma.product.count({ where });
     const pageCount = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
@@ -161,5 +204,7 @@ export async function getCatalogPage(
         page,
         pageCount,
         sort: options.sort,
+        filters,
+        facets,
     };
 }
