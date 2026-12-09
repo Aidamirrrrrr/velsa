@@ -73,6 +73,20 @@ test.describe("Страница «О компании»", () => {
         expect(llms).toContain("/about");
     });
 
+    test("страница содержит метаданные, canonical и BreadcrumbList", async ({ page }) => {
+        await page.goto("/about");
+
+        await expect(page).toHaveTitle(/О компании — Velsa/);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/about$/);
+
+        const jsonLd = await page
+            .locator('script[type="application/ld+json"]')
+            .first()
+            .textContent();
+        expect(jsonLd).toContain("BreadcrumbList");
+        expect(jsonLd).toContain("/about");
+    });
+
     for (const width of [1920, 768, 375]) {
         test(`нет горизонтальной прокрутки на ${width} px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
