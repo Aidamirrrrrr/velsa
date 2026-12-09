@@ -54,6 +54,26 @@ test.describe("Страница товара", () => {
         expect(jsonLd).toContain('"priceCurrency":"RUB"');
     });
 
+    test("миниатюра переключает основное изображение клавишей Space", async ({ page }) => {
+        await page.goto("/product/velsa-classic");
+
+        const thumbnails = page
+            .getByRole("group", { name: "Выбор изображения" })
+            .getByRole("button");
+        const secondThumbnail = thumbnails.nth(1);
+        const thumbnailLabel = await secondThumbnail.getAttribute("aria-label");
+        const imageAlt = thumbnailLabel?.replace("Показать изображение: ", "");
+
+        expect(imageAlt).toBeTruthy();
+        await secondThumbnail.focus();
+        await page.keyboard.press("Space");
+
+        await expect(secondThumbnail).toHaveAttribute("aria-pressed", "true");
+        await expect(
+            page.getByRole("group", { name: `Основное изображение: ${imageAlt}` }),
+        ).toBeVisible();
+    });
+
     test("несуществующий товар отдаёт 404", async ({ page }) => {
         const response = await page.goto("/product/unknown-product");
 
