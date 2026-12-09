@@ -1,0 +1,123 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { ProductPageData } from "../api/product";
+import { ProductPage } from "./ProductPage";
+
+vi.mock("@/features/callback-request", () => ({
+    CallbackForm: () => <div data-testid="callback-form" />,
+}));
+
+function makeData(overrides: Partial<ProductPageData> = {}): ProductPageData {
+    return {
+        product: {
+            id: "product-1",
+            slug: "velsa-classic",
+            href: "/product/velsa-classic",
+            name: "Вельса Классик",
+            description: "Матрас на независимом пружинном блоке.",
+            image: { src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" },
+            characteristics: [
+                { icon: "other-rigidity-2", label: "Жёсткость", value: "Средняя" },
+                { icon: "arrow-up-down-3", label: "Высота", value: "21 см" },
+            ],
+            sizes: [{ value: "80×200", label: "80×200", price: 32_538 }],
+            price: 32_538,
+            priceBySize: { "80×200": 32_538 },
+        },
+        breadcrumbs: [
+            { href: "/", label: "Главная" },
+            { href: "/catalog/mattresses", label: "Матрасы" },
+            { href: "/catalog/spring-mattresses", label: "Пружинные" },
+            { href: "/product/velsa-classic", label: "Вельса Классик" },
+        ],
+        similar: [],
+        ...overrides,
+    };
+}
+
+describe("ProductPage", () => {
+    it("показывает заголовок, крошки, характеристики и доставку", () => {
+        render(<ProductPage data={makeData()} />);
+
+        expect(
+            screen.getByRole("heading", { level: 1, name: "Вельса Классик" }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Пружинные" })).toHaveAttribute(
+            "href",
+            "/catalog/spring-mattresses",
+        );
+        expect(screen.getByRole("link", { name: "Вельса Классик" })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
+        expect(screen.getByText("Жёсткость")).toBeInTheDocument();
+        expect(screen.getByText("21 см")).toBeInTheDocument();
+        expect(screen.getByText("Доставка и оплата")).toBeInTheDocument();
+        expect(screen.getByTestId("callback-form")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Консультация" })).toHaveAttribute(
+            "href",
+            "#consultation",
+        );
+        expect(document.querySelector("#consultation")).not.toBeNull();
+    });
+
+    it("не показывает пустые характеристики и описание", () => {
+        render(
+            <ProductPage
+                data={makeData({
+                    product: {
+                        ...makeData().product,
+                        description: undefined,
+                        characteristics: [],
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.queryByText("Характеристики")).not.toBeInTheDocument();
+        expect(screen.queryByText("Описание")).not.toBeInTheDocument();
+        expect(screen.getByText("Доставка и оплата")).toBeInTheDocument();
+    });
+
+    it("показывает похожие товары со ссылками", () => {
+        render(
+            <ProductPage
+                data={makeData({
+                    similar: [
+                        {
+                            id: "product-2",
+                            slug: "velsa-comfort",
+                            href: "/product/velsa-comfort",
+                            name: "Вельса Комфорт",
+                            image: { src: "/images/catalog/mattress.jpg", alt: "Матрас" },
+                            characteristics: [],
+                            sizes: [{ value: "160×200", label: "160×200", price: 38_900 }],
+                            priceBySize: { "160×200": 38_900 },
+                        },
+                    ],
+                })}
+            />,
+        );
+
+        expect(screen.getByRole("heading", { name: "Похожие товары" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Вельса Комфорт" })).toHaveAttribute(
+            "href",
+            "/product/velsa-comfort",
+        );
+    });
+
+    it("скрывает блок похожих товаров, когда их нет", () => {
+        render(<ProductPage data={makeData()} />);
+
+        expect(screen.queryByRole("heading", { name: "Похожие товары" })).not.toBeInTheDocument();
+    });
+
+    it("добавляет JSON-LD товара", () => {
+        const { container } = render(<ProductPage data={makeData()} />);
+        const script = container.querySelector('script[type="application/ld+json"]');
+
+        expect(script?.textContent).toContain('"@type":"Product"');
+        expect(script?.textContent).toContain('"price":32538');
+    });
+});

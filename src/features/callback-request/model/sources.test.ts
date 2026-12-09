@@ -6,6 +6,7 @@ describe("resolveCallbackSource", () => {
     it("принимает известные источники", () => {
         expect(resolveCallbackSource("home")).toBe("home");
         expect(resolveCallbackSource("catalog-category")).toBe("catalog-category");
+        expect(resolveCallbackSource("product")).toBe("product");
     });
 
     it("заменяет неизвестный источник безопасным значением", () => {

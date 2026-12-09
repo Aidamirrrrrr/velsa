@@ -18,6 +18,12 @@ describe("CallbackForm", () => {
         expect(container.querySelector('input[name="source"]')).toHaveValue("home");
     });
 
+    it("передаёт источник страницы товара в скрытое поле", () => {
+        const { container } = render(<CallbackForm source="product" />);
+
+        expect(container.querySelector('input[name="source"]')).toHaveValue("product");
+    });
+
     it("показывает вторую кнопку рядом с отправкой", () => {
         render(
             <CallbackForm

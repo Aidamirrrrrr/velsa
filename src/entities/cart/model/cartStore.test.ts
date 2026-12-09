@@ -48,4 +48,53 @@ describe("cartStore", () => {
         expect(selectCartCount(state)).toBe(3);
         expect(selectCartTotal(state)).toBe(75_076);
     });
+
+    it("различает размеры одного товара", () => {
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+        useCartStore.getState().addItem({ ...product, size: "160×200", price: 46_700 }, 2);
+
+        const items = useCartStore.getState().items;
+
+        expect(items).toHaveLength(2);
+        expect(items[0]).toMatchObject({ size: "80×200", quantity: 1 });
+        expect(items[1]).toMatchObject({ size: "160×200", quantity: 2 });
+    });
+
+    it("увеличивает количество только выбранного размера", () => {
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+        useCartStore.getState().addItem({ ...product, size: "160×200", price: 46_700 }, 1);
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 2);
+
+        const items = useCartStore.getState().items;
+
+        expect(items).toHaveLength(2);
+        expect(items.find((item) => item.size === "80×200")?.quantity).toBe(3);
+    });
+
+    it("меняет количество и удаляет выбранный размер", () => {
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+        useCartStore.getState().addItem({ ...product, size: "160×200", price: 46_700 }, 1);
+
+        useCartStore.getState().setQuantity(product.productId, 0, "80×200");
+
+        expect(useCartStore.getState().items).toHaveLength(1);
+        expect(useCartStore.getState().items[0].size).toBe("160×200");
+    });
+
+    it("без размера удаляет все размеры товара", () => {
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+        useCartStore.getState().addItem({ ...product, size: "160×200", price: 46_700 }, 1);
+
+        useCartStore.getState().removeItem(product.productId);
+
+        expect(useCartStore.getState().items).toHaveLength(0);
+    });
+
+    it("сохраняет совместимость со старыми позициями без размера", () => {
+        useCartStore.getState().addItem(product, 1);
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+
+        expect(useCartStore.getState().items).toHaveLength(2);
+        expect(useCartStore.getState().items[0].size).toBeUndefined();
+    });
 });

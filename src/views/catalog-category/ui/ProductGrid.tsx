@@ -45,6 +45,7 @@ export function ProductGrid({ products }: ProductGridProps) {
             slug: product.slug,
             name: product.name,
             price: product.priceBySize[size] ?? Object.values(product.priceBySize)[0] ?? 0,
+            size,
         });
     }
 

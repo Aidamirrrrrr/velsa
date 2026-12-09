@@ -1,5 +1,5 @@
 /** Источники заявок, которые принимает сервер. */
-export const CALLBACK_SOURCES = ["catalog-category", "home"] as const;
+export const CALLBACK_SOURCES = ["catalog-category", "home", "product"] as const;
 
 export type CallbackSource = (typeof CALLBACK_SOURCES)[number];
 

@@ -58,6 +58,14 @@ describe("requestCallback", () => {
         });
     });
 
+    it("сохраняет заявку со страницы товара с источником product", async () => {
+        await requestCallback(initialCallbackState, callbackForm({ source: "product" }));
+
+        expect(create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ source: "product" }),
+        });
+    });
+
     it("заменяет подменённый источник безопасным значением", async () => {
         await requestCallback(initialCallbackState, callbackForm({ source: "newsletter" }));
 
