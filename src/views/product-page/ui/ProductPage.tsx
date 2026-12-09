@@ -60,6 +60,7 @@ export function ProductPage({ data }: ProductPageProps) {
                             slug={product.slug}
                             name={product.name}
                             price={product.price}
+                            image={product.image}
                             sizes={product.sizes}
                         />
 

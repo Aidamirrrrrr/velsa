@@ -1,0 +1,104 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { ProductCardProduct } from "@/entities/product";
+
+import { ProductCarousel } from "./ProductCarousel";
+
+const products: ProductCardProduct[] = Array.from({ length: 4 }, (_, index) => ({
+    id: `product-${index + 1}`,
+    href: `/product/mattress-${index + 1}`,
+    name: `Матрас ${index + 1}`,
+    image: { src: "/images/catalog/mattress.jpg", alt: `Матрас ${index + 1}` },
+    characteristics: [],
+    sizes: [{ value: "160×200", label: "160×200", price: 42_000 }],
+}));
+
+function mockScroll(list: HTMLElement) {
+    let scrollLeft = 0;
+    Object.defineProperties(list, {
+        clientWidth: { configurable: true, value: 320 },
+        scrollWidth: { configurable: true, value: 960 },
+        scrollLeft: {
+            configurable: true,
+            get: () => scrollLeft,
+            set: (value: number) => {
+                scrollLeft = value;
+            },
+        },
+        scrollBy: {
+            configurable: true,
+            value: vi.fn(({ left }: ScrollToOptions) => {
+                scrollLeft += left ?? 0;
+            }),
+        },
+    });
+}
+
+describe("ProductCarousel", () => {
+    it("показывает карточки в именованном разделе", () => {
+        render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
+
+        const section = screen.getByRole("region", { name: "Рекомендуемые товары" });
+        expect(within(section).getAllByRole("listitem")).toHaveLength(4);
+        expect(within(section).getByRole("link", { name: "Матрас 1" })).toHaveAttribute(
+            "href",
+            "/product/mattress-1",
+        );
+    });
+
+    it("ничего не рендерит без товаров", () => {
+        const { container } = render(
+            <ProductCarousel title="Рекомендуемые товары" products={[]} />,
+        );
+
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it("обновляет состояние кнопок при прокрутке", () => {
+        render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
+
+        const section = screen.getByRole("region", { name: "Рекомендуемые товары" });
+        const list = within(section).getByRole("list", { name: "Рекомендуемые товары" });
+        const previous = within(section).getByRole("button", {
+            name: "Прокрутить «Рекомендуемые товары» назад",
+        });
+        const next = within(section).getByRole("button", {
+            name: "Прокрутить «Рекомендуемые товары» вперёд",
+        });
+        mockScroll(list);
+
+        expect(previous).toBeDisabled();
+        expect(next).toBeEnabled();
+
+        fireEvent.click(next);
+        expect(list.scrollBy).toHaveBeenCalledWith({ left: 320 });
+        fireEvent.scroll(list);
+
+        expect(previous).toBeEnabled();
+    });
+
+    it("отключает обе кнопки, если лента помещается целиком", () => {
+        render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
+
+        const section = screen.getByRole("region", { name: "Рекомендуемые товары" });
+        const list = within(section).getByRole("list", { name: "Рекомендуемые товары" });
+        Object.defineProperties(list, {
+            clientWidth: { configurable: true, value: 960 },
+            scrollWidth: { configurable: true, value: 960 },
+            scrollLeft: { configurable: true, value: 0 },
+        });
+        fireEvent.scroll(list);
+
+        expect(
+            within(section).getByRole("button", {
+                name: "Прокрутить «Рекомендуемые товары» назад",
+            }),
+        ).toBeDisabled();
+        expect(
+            within(section).getByRole("button", {
+                name: "Прокрутить «Рекомендуемые товары» вперёд",
+            }),
+        ).toBeDisabled();
+    });
+});

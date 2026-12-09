@@ -1,0 +1,97 @@
+.product-carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    min-width: 0;
+}
+
+.product-carousel__header {
+    align-items: center;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+}
+
+.product-carousel__title {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h4-semibold--font-family);
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 0;
+}
+
+.product-carousel__controls {
+    display: flex;
+    flex: none;
+    gap: 12px;
+}
+
+.product-carousel__control {
+    border-radius: 50%;
+    height: 40px;
+    min-height: 40px;
+    padding: 7px;
+    width: 40px;
+}
+
+.product-carousel__control:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 3px;
+}
+
+.product-carousel__list {
+    contain: paint;
+    display: flex;
+    gap: 30px;
+    list-style: none;
+    margin: 0;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    padding: 0 0 1px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.product-carousel__list::-webkit-scrollbar {
+    display: none;
+}
+
+.product-carousel__item {
+    flex: 0 0 min(420px, 100%);
+    max-width: 420px;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.product-carousel__item > article {
+    height: 100%;
+}
+
+@media (max-width: 767px) {
+    .product-carousel {
+        gap: 24px;
+    }
+
+    .product-carousel__title {
+        font-family: var(--text-heading-h5-semibold--font-family);
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .product-carousel__list {
+        gap: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-carousel__list {
+        scroll-behavior: auto;
+    }
+}

@@ -12,12 +12,19 @@ export type CartItem = {
     quantity: number;
     /** Размер товара; у старых позиций может отсутствовать. */
     size?: string;
+    /** Снимок изображения; у старых позиций может отсутствовать. */
+    imageUrl?: string | null;
+    imageAlt?: string | null;
 };
 
 type CartState = {
     items: CartItem[];
     addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-    removeItem: (productId: string, size?: string) => void;
+    /**
+     * Удаляет позицию. `undefined` удаляет все размеры товара,
+     * `null` — только позицию без размера.
+     */
+    removeItem: (productId: string, size?: string | null) => void;
     setQuantity: (productId: string, quantity: number, size?: string) => void;
     clear: () => void;
 };
@@ -61,7 +68,10 @@ export const useCartStore = create<CartState>()(
                         if (item.productId !== productId) {
                             return true;
                         }
-                        return size !== undefined && (item.size ?? "") !== size;
+                        if (size === undefined) {
+                            return false;
+                        }
+                        return (item.size ?? "") !== (size ?? "");
                     }),
                 })),
 
