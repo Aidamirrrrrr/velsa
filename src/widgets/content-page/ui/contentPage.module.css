@@ -23,6 +23,15 @@
     margin: 40px 0 36px;
 }
 
+/* Сюжетная страница: крупный заголовок и увеличенный отступ до контента. */
+.content-page__title--hero {
+    font-size: var(--text-heading-h2-semibold);
+    font-weight: var(--text-heading-h2-semibold--font-weight);
+    letter-spacing: var(--text-heading-h2-semibold--letter-spacing);
+    line-height: var(--text-heading-h2-semibold--line-height);
+    margin-bottom: 84px;
+}
+
 .content-page__sections {
     display: flex;
     flex-direction: column;
@@ -78,6 +87,14 @@
         margin: 32px 0 28px;
     }
 
+    .content-page__title--hero {
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+        margin-bottom: 48px;
+    }
+
     .content-page__section-title {
         font-size: var(--text-paragraph-p1-semibold);
         font-weight: var(--text-paragraph-p1-semibold--font-weight);
@@ -103,6 +120,14 @@
         letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
         line-height: var(--text-heading-h8-semibold--line-height);
         margin: 11px 0 16px;
+    }
+
+    .content-page__title--hero {
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+        margin-bottom: 32px;
     }
 
     .content-page__section-title {
