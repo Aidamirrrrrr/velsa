@@ -44,6 +44,8 @@ export function SimilarProducts({ products }: SimilarProductsProps) {
             name: product.name,
             price: product.priceBySize[size] ?? Object.values(product.priceBySize)[0] ?? 0,
             size,
+            imageUrl: product.image.src,
+            imageAlt: product.image.alt,
         });
     }
 

@@ -97,4 +97,30 @@ describe("cartStore", () => {
         expect(useCartStore.getState().items).toHaveLength(2);
         expect(useCartStore.getState().items[0].size).toBeUndefined();
     });
+
+    it("null удаляет только позицию без размера", () => {
+        useCartStore.getState().addItem(product, 1);
+        useCartStore.getState().addItem({ ...product, size: "80×200" }, 1);
+
+        useCartStore.getState().removeItem(product.productId, null);
+
+        expect(useCartStore.getState().items).toHaveLength(1);
+        expect(useCartStore.getState().items[0].size).toBe("80×200");
+    });
+
+    it("хранит изображение позиции", () => {
+        useCartStore.getState().addItem(
+            {
+                ...product,
+                imageUrl: "/images/catalog/mattress.jpg",
+                imageAlt: "Матрас Вельса",
+            },
+            1,
+        );
+
+        expect(useCartStore.getState().items[0]).toMatchObject({
+            imageUrl: "/images/catalog/mattress.jpg",
+            imageAlt: "Матрас Вельса",
+        });
+    });
 });

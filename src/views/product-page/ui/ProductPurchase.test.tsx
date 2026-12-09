@@ -24,6 +24,7 @@ describe("ProductPurchase", () => {
                 slug="velsa-classic"
                 name="Вельса Классик"
                 price={1000}
+                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
                 sizes={sizes}
             />,
         );
@@ -47,6 +48,7 @@ describe("ProductPurchase", () => {
                 slug="velsa-classic"
                 name="Вельса Классик"
                 price={1000}
+                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
                 sizes={sizes}
             />,
         );
@@ -74,6 +76,7 @@ describe("ProductPurchase", () => {
                 slug="velsa-classic"
                 name="Вельса Классик"
                 price={1000}
+                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
                 sizes={[]}
             />,
         );
@@ -91,6 +94,7 @@ describe("ProductPurchase", () => {
                 slug="velsa-classic"
                 name="Вельса Классик"
                 price={1000}
+                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
                 sizes={sizes}
             />,
         );

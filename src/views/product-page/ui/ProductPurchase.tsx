@@ -14,6 +14,7 @@ type ProductPurchaseProps = {
     name: string;
     /** Цена первого размера: она же в серверном HTML до выбора. */
     price: number;
+    image: { src: string; alt: string };
     sizes: { value: string; label: string; price: number }[];
 };
 
@@ -22,7 +23,14 @@ type ProductPurchaseProps = {
  * Один клиентский остров держит состояние для панели и мобильной полосы,
  * поэтому цена в них всегда совпадает.
  */
-export function ProductPurchase({ productId, slug, name, price, sizes }: ProductPurchaseProps) {
+export function ProductPurchase({
+    productId,
+    slug,
+    name,
+    price,
+    image,
+    sizes,
+}: ProductPurchaseProps) {
     const [size, setSize] = useState(sizes[0]?.value ?? "");
     const [quantity, setQuantity] = useState(1);
     const [quantityText, setQuantityText] = useState("1");
@@ -69,6 +77,8 @@ export function ProductPurchase({ productId, slug, name, price, sizes }: Product
                 name,
                 price: currentPrice,
                 size: selectedSize.value,
+                imageUrl: image.src,
+                imageAlt: image.alt,
             },
             quantity,
         );
