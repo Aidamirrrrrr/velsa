@@ -24,6 +24,19 @@ describe("CallbackForm", () => {
         expect(container.querySelector('input[name="source"]')).toHaveValue("product");
     });
 
+    it("показывает поле «Город» с флагом", () => {
+        render(<CallbackForm source="home" withCity />);
+
+        expect(screen.getByLabelText("Город")).toHaveAttribute("name", "city");
+        expect(screen.getByLabelText("Город")).toHaveAttribute("autocomplete", "address-level2");
+    });
+
+    it("не показывает поле «Город» без флага", () => {
+        render(<CallbackForm />);
+
+        expect(screen.queryByLabelText("Город")).not.toBeInTheDocument();
+    });
+
     it("показывает вторую кнопку рядом с отправкой", () => {
         render(
             <CallbackForm

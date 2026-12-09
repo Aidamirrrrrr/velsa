@@ -23,6 +23,50 @@ describe("validateCallback", () => {
         ).toEqual({});
     });
 
+    it("допускает пустой город", () => {
+        expect(
+            validateCallback({
+                name: "Анна",
+                phone: "+7 900 123-45-67",
+                city: "  ",
+                consent: true,
+            }),
+        ).toEqual({});
+    });
+
+    it("принимает корректный город", () => {
+        expect(
+            validateCallback({
+                name: "Анна",
+                phone: "+7 900 123-45-67",
+                city: "Москва",
+                consent: true,
+            }),
+        ).toEqual({});
+    });
+
+    it("требует город не короче двух символов", () => {
+        const errors = validateCallback({
+            name: "Анна",
+            phone: "+7 900 123-45-67",
+            city: "М",
+            consent: true,
+        });
+
+        expect(errors.city).toBe("Укажите город: от 2 до 60 символов.");
+    });
+
+    it("ограничивает длину города", () => {
+        const errors = validateCallback({
+            name: "Анна",
+            phone: "+7 900 123-45-67",
+            city: "М".repeat(61),
+            consent: true,
+        });
+
+        expect(errors.city).toBe("Город слишком длинный: не больше 60 символов.");
+    });
+
     it("требует имя не короче двух символов", () => {
         expect(validateCallback({ name: " А ", phone: "+7 900 123-45-67", consent: true })).toEqual(
             { name: "Укажите имя: не меньше двух символов." },
