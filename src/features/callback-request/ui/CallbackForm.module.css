@@ -3,6 +3,28 @@
     gap: 12px;
 }
 
+.callback-form__actions {
+    display: flex;
+    gap: 12px;
+}
+
+.callback-form__actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+@media (max-width: 1023px) {
+    .callback-form__actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 767px) {
+    .callback-form__actions {
+        gap: 8px;
+    }
+}
+
 .callback-form :global(.ui-input) {
     border-radius: 8px;
     min-height: 62px;
