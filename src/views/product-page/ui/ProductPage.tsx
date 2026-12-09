@@ -51,6 +51,8 @@ export function ProductPage({ data }: ProductPageProps) {
                             price={product.price}
                             image={product.image}
                             sizes={product.sizes}
+                            availability={product.availability}
+                            maxQuantity={product.maxQuantity}
                         />
 
                         <div className={styles["product__help"]}>

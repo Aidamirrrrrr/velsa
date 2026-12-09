@@ -14,6 +14,7 @@ const hitProduct: ProductCardProduct = {
     href: "/product/hit-mattress",
     name: "Матрас-хит",
     image: { src: "/images/catalog/mattress.jpg", alt: "Матрас-хит" },
+    availability: "in_stock",
     characteristics: [],
     sizes: [{ value: "160x200", label: "160x200", price: 42000 }],
 };

@@ -21,6 +21,8 @@ export async function getRecommendedProducts(): Promise<ProductCardProduct[]> {
             maxLoadKg: true,
             isHit: true,
             isNew: true,
+            stock: true,
+            preorder: true,
             variants: {
                 select: {
                     size: true,

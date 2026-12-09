@@ -16,6 +16,8 @@ describe("mapProductToCard", () => {
             maxLoadKg: 130,
             isHit: true,
             isNew: true,
+            stock: 5,
+            preorder: false,
             variants: [
                 { size: "160x200", price: 42000, sortOrder: 2 },
                 { size: "140x200", price: 38000, sortOrder: 1 },
@@ -32,6 +34,7 @@ describe("mapProductToCard", () => {
                 { label: "Хит", type: "hit" },
                 { label: "Новинка", type: "new" },
             ],
+            availability: "in_stock",
             characteristics: [
                 { icon: "other-rigidity-2", label: "Жёсткость", value: "Средняя" },
                 { icon: "arrow-up-down-3", label: "Высота", value: "22 см" },
@@ -57,6 +60,8 @@ describe("mapProductToCard", () => {
             maxLoadKg: null,
             isHit: false,
             isNew: false,
+            stock: 10,
+            preorder: false,
             variants: [],
         } satisfies Parameters<typeof mapProductToCard>[0];
 
@@ -64,6 +69,7 @@ describe("mapProductToCard", () => {
             href: "/product/simple-mattress",
             image: { src: "/images/catalog/mattress.jpg", alt: "Матрас" },
             badges: undefined,
+            availability: "in_stock",
             characteristics: [],
             sizes: [],
         });

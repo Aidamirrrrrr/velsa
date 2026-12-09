@@ -1,6 +1,13 @@
+import type { ProductAvailability } from "@/entities/product";
 import { SITE_URL } from "@/shared/config";
 
 import type { ProductPageData } from "../api/product";
+
+const SCHEMA_AVAILABILITY: Record<ProductAvailability, string> = {
+    in_stock: "https://schema.org/InStock",
+    preorder: "https://schema.org/PreOrder",
+    out_of_stock: "https://schema.org/OutOfStock",
+};
 
 function absoluteUrl(path: string): string {
     return path.startsWith("http") ? path : `${SITE_URL}${path}`;
@@ -33,6 +40,7 @@ export function buildProductJsonLd(data: ProductPageData) {
                     "@type": "Offer",
                     price: data.product.price,
                     priceCurrency: "RUB",
+                    availability: SCHEMA_AVAILABILITY[data.product.availability],
                     url: pageUrl,
                 },
             },

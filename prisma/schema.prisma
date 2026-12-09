@@ -39,6 +39,8 @@ model Product {
   maxLoadKg   Int?
   isHit       Boolean          @default(false)
   isNew       Boolean          @default(false)
+  stock       Int              @default(0)
+  preorder    Boolean          @default(false)
   categoryId  String
   category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   images      ProductImage[]

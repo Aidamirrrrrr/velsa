@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button, Icon, Link } from "@/shared/ui";
 
+import { PRODUCT_AVAILABILITY_LABELS, type ProductAvailability } from "../model/availability";
 import styles from "./ProductCard.module.css";
 
 const rubles = new Intl.NumberFormat("ru-RU", {
@@ -34,6 +35,7 @@ export type ProductCardProduct = {
     description?: string;
     image: { src: string; alt: string };
     badges?: ProductCardBadge[];
+    availability: ProductAvailability;
     characteristics: ProductCardCharacteristic[];
     sizes: { value: string; label: string; price: number }[];
 };
@@ -68,6 +70,8 @@ export function ProductCard({
         product.sizes.find((option) => option.value === (selectedSize ?? internalSize)) ??
         product.sizes[0];
     const isCompact = size === "small";
+    const available = product.availability !== "out_of_stock";
+    const availabilityLabel = PRODUCT_AVAILABILITY_LABELS[product.availability];
     const Heading = `h${headingLevel}` as "h2" | "h3" | "h4" | "h5" | "h6";
     const cardClassName = [styles["product-card"], isCompact && styles["product-card--small"]]
         .filter(Boolean)
@@ -178,6 +182,14 @@ export function ProductCard({
                     <p className={styles["product-card__price"]}>
                         {selectedVariant ? rubles.format(selectedVariant.price) : ""}
                     </p>
+                    {product.availability !== "in_stock" && (
+                        <p
+                            className={styles["product-card__availability"]}
+                            data-availability={product.availability}
+                        >
+                            {availabilityLabel}
+                        </p>
+                    )}
                     <div className={styles["product-card__actions"]}>
                         <Button
                             variant="secondary"
@@ -200,13 +212,13 @@ export function ProductCard({
                                 variant="secondary"
                                 size="small"
                                 iconOnly
-                                aria-label="В корзину"
+                                aria-label={available ? "В корзину" : "Нет в наличии"}
                                 className={styles["product-card__action-button"]}
                                 onClick={() =>
                                     selectedVariant &&
                                     onAddToCart?.(product.id, selectedVariant.value)
                                 }
-                                disabled={!selectedVariant}
+                                disabled={!selectedVariant || !available}
                             >
                                 <Icon name="other-shopping-cart-2" size={16} />
                             </Button>
@@ -220,9 +232,9 @@ export function ProductCard({
                                     selectedVariant &&
                                     onAddToCart?.(product.id, selectedVariant.value)
                                 }
-                                disabled={!selectedVariant}
+                                disabled={!selectedVariant || !available}
                             >
-                                В корзину
+                                {available ? "В корзину" : "Нет в наличии"}
                             </Button>
                         )}
                     </div>

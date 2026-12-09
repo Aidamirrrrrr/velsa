@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { useId, useState } from "react";
 
 import type { CartItem } from "@/entities/cart";
+import { MAX_ITEM_QUANTITY } from "@/shared/config";
 import { formatPrice } from "@/shared/lib/format";
 import { Button, Icon } from "@/shared/ui";
 
@@ -45,7 +46,7 @@ function CartQuantity({
     }
 
     function apply(next: number) {
-        const clamped = Math.min(99, Math.max(1, next));
+        const clamped = Math.min(MAX_ITEM_QUANTITY, Math.max(1, next));
         onChange(clamped);
         setText(String(clamped));
     }
@@ -54,7 +55,7 @@ function CartQuantity({
         setText(next);
         const parsed = Number(next);
         if (next !== "" && Number.isFinite(parsed) && parsed >= 1) {
-            onChange(Math.min(99, Math.trunc(parsed)));
+            onChange(Math.min(MAX_ITEM_QUANTITY, Math.trunc(parsed)));
         }
     }
 
@@ -77,7 +78,7 @@ function CartQuantity({
                 className={styles["cart__quantity"]}
                 type="number"
                 min={1}
-                max={99}
+                max={MAX_ITEM_QUANTITY}
                 value={text}
                 onChange={(event) => handleInput(event.currentTarget.value)}
                 onBlur={() => setText(String(value))}
@@ -87,7 +88,7 @@ function CartQuantity({
                 className={styles["cart__step"]}
                 aria-label={`Увеличить количество: ${label}`}
                 onClick={() => apply(value + 1)}
-                disabled={value >= 99}
+                disabled={value >= MAX_ITEM_QUANTITY}
             >
                 +
             </button>

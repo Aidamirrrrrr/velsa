@@ -1,33 +1,51 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCartStore } from "@/entities/cart";
+import type { ProductAvailability } from "@/entities/product";
 
 import { ProductPurchase } from "./ProductPurchase";
+
+const { validatePurchase } = vi.hoisted(() => ({ validatePurchase: vi.fn() }));
+
+vi.mock("../api/validatePurchase", () => ({ validatePurchase }));
 
 const sizes = [
     { value: "80×200", label: "80×200", price: 1000 },
     { value: "160×200", label: "160×200", price: 2000 },
 ];
 
+type Props = Parameters<typeof ProductPurchase>[0];
+
+function makeProps(overrides: Partial<Props> = {}): Props {
+    return {
+        productId: "product-1",
+        slug: "velsa-classic",
+        name: "Вельса Классик",
+        price: 1000,
+        image: { src: "/images/catalog/mattress.jpg", alt: "Матрас" },
+        sizes,
+        availability: "in_stock",
+        maxQuantity: 99,
+        ...overrides,
+    };
+}
+
+function mockAvailability(availability: ProductAvailability, maxQuantity: number) {
+    validatePurchase.mockResolvedValue({ availability, maxQuantity });
+}
+
 describe("ProductPurchase", () => {
     beforeEach(() => {
         useCartStore.setState({ items: [] });
+        validatePurchase.mockReset();
+        mockAvailability("in_stock", 99);
     });
 
     it("показывает цену первого размера и меняет её при выборе", async () => {
         const user = userEvent.setup();
-        render(
-            <ProductPurchase
-                productId="product-1"
-                slug="velsa-classic"
-                name="Вельса Классик"
-                price={1000}
-                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
-                sizes={sizes}
-            />,
-        );
+        render(<ProductPurchase {...makeProps()} />);
 
         expect(screen.getAllByText(/1[\s\u00a0\u202f]000[\s\u00a0\u202f]₽/).length).toBeGreaterThan(
             0,
@@ -40,24 +58,22 @@ describe("ProductPurchase", () => {
         );
     });
 
-    it("добавляет выбранный размер и количество в корзину", async () => {
+    it("добавляет выбранный размер и количество после серверной проверки", async () => {
         const user = userEvent.setup();
-        render(
-            <ProductPurchase
-                productId="product-1"
-                slug="velsa-classic"
-                name="Вельса Классик"
-                price={1000}
-                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
-                sizes={sizes}
-            />,
-        );
+        render(<ProductPurchase {...makeProps()} />);
 
         await user.selectOptions(screen.getByLabelText("Размеры"), "160×200");
         await user.clear(screen.getByLabelText("Количество"));
         await user.type(screen.getByLabelText("Количество"), "2");
         await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
 
+        await waitFor(() => {
+            expect(validatePurchase).toHaveBeenCalledWith({
+                productId: "product-1",
+                size: "160×200",
+                quantity: 2,
+            });
+        });
         expect(useCartStore.getState().items).toEqual([
             expect.objectContaining({
                 productId: "product-1",
@@ -70,16 +86,7 @@ describe("ProductPurchase", () => {
     });
 
     it("не добавляет товар без размеров", () => {
-        render(
-            <ProductPurchase
-                productId="product-1"
-                slug="velsa-classic"
-                name="Вельса Классик"
-                price={1000}
-                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
-                sizes={[]}
-            />,
-        );
+        render(<ProductPurchase {...makeProps({ sizes: [] })} />);
 
         expect(screen.getByRole("option", { name: "Нет размеров" })).toBeInTheDocument();
         for (const button of screen.getAllByRole("button", { name: "В корзину" })) {
@@ -88,18 +95,88 @@ describe("ProductPurchase", () => {
     });
 
     it("показывает мобильную панель с ценой", () => {
-        render(
-            <ProductPurchase
-                productId="product-1"
-                slug="velsa-classic"
-                name="Вельса Классик"
-                price={1000}
-                image={{ src: "/images/catalog/mattress.jpg", alt: "Матрас" }}
-                sizes={sizes}
-            />,
-        );
+        render(<ProductPurchase {...makeProps()} />);
 
         const sticky = screen.getByRole("region", { name: "Быстрая покупка" });
         expect(sticky).toHaveTextContent(/1[\s\u00a0\u202f]000[\s\u00a0\u202f]₽/);
+    });
+
+    it("для товара без остатка показывает состояние и недоступные кнопки", async () => {
+        const user = userEvent.setup();
+        render(
+            <ProductPurchase {...makeProps({ availability: "out_of_stock", maxQuantity: 0 })} />,
+        );
+
+        expect(screen.getByText("Нет в наличии", { selector: "p" })).toBeInTheDocument();
+        const buttons = screen.getAllByRole("button", { name: /Нет в наличии/ });
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) {
+            expect(button).toBeDisabled();
+        }
+        expect(screen.getByLabelText("Количество")).toBeDisabled();
+
+        await user.click(buttons[0]);
+        expect(validatePurchase).not.toHaveBeenCalled();
+    });
+
+    it("для товара под заказ показывает подсказку и оформляет предзаказ", async () => {
+        const user = userEvent.setup();
+        mockAvailability("preorder", 99);
+        render(<ProductPurchase {...makeProps({ availability: "preorder", maxQuantity: 99 })} />);
+
+        expect(screen.getByText("Под заказ", { selector: "p" })).toBeInTheDocument();
+        expect(screen.getByText(/Менеджер уточнит сроки после оформления/)).toBeInTheDocument();
+
+        await user.click(screen.getAllByRole("button", { name: "Оформить предзаказ" })[0]);
+
+        await waitFor(() => {
+            expect(useCartStore.getState().items).toHaveLength(1);
+        });
+        expect(screen.getByRole("status")).toHaveTextContent("Товар добавлен в корзину");
+    });
+
+    it("ограничивает количество остатком и поясняет изменение", async () => {
+        const user = userEvent.setup();
+        mockAvailability("in_stock", 2);
+        render(<ProductPurchase {...makeProps()} />);
+
+        await user.clear(screen.getByLabelText("Количество"));
+        await user.type(screen.getByLabelText("Количество"), "5");
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+
+        await waitFor(() => {
+            expect(useCartStore.getState().items).toEqual([
+                expect.objectContaining({ quantity: 2 }),
+            ]);
+        });
+        expect(screen.getByLabelText("Количество")).toHaveValue(2);
+        expect(screen.getByRole("status")).toHaveTextContent("В наличии 2 шт.");
+    });
+
+    it("отменяет добавление, если товар стал недоступен", async () => {
+        const user = userEvent.setup();
+        mockAvailability("out_of_stock", 0);
+        render(<ProductPurchase {...makeProps()} />);
+
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+
+        await waitFor(() => {
+            expect(screen.getByRole("status")).toHaveTextContent("Товара нет в наличии");
+        });
+        expect(useCartStore.getState().items).toHaveLength(0);
+        expect(screen.getByText("Нет в наличии", { selector: "p" })).toBeInTheDocument();
+    });
+
+    it("показывает нейтральное сообщение, если проверка не удалась", async () => {
+        const user = userEvent.setup();
+        validatePurchase.mockResolvedValue(null);
+        render(<ProductPurchase {...makeProps()} />);
+
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+
+        await waitFor(() => {
+            expect(screen.getByRole("status")).toHaveTextContent("Не удалось проверить наличие");
+        });
+        expect(useCartStore.getState().items).toHaveLength(0);
     });
 });

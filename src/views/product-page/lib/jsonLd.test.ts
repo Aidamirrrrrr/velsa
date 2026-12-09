@@ -16,6 +16,8 @@ const data: ProductPageData = {
         sizes: [{ value: "80×200", label: "80×200", price: 32_538 }],
         price: 32_538,
         priceBySize: { "80×200": 32_538 },
+        availability: "in_stock",
+        maxQuantity: 10,
     },
     breadcrumbs: [
         { href: "/", label: "Главная" },
@@ -40,10 +42,17 @@ describe("buildProductJsonLd", () => {
         expect(breadcrumbs?.itemListElement).toHaveLength(3);
     });
 
-    it("не публикует наличие, пока остатков нет в данных", () => {
-        const jsonLd = buildProductJsonLd(data);
+    it.each([
+        ["in_stock", "https://schema.org/InStock"],
+        ["preorder", "https://schema.org/PreOrder"],
+        ["out_of_stock", "https://schema.org/OutOfStock"],
+    ] as const)("передаёт доступность %s", (availability, expected) => {
+        const jsonLd = buildProductJsonLd({
+            ...data,
+            product: { ...data.product, availability },
+        });
         const product = jsonLd["@graph"].find((item) => item["@type"] === "Product");
 
-        expect(product?.offers).not.toHaveProperty("availability");
+        expect(product?.offers).toMatchObject({ availability: expected });
     });
 });

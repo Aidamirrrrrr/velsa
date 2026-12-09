@@ -49,6 +49,10 @@ type ProductSeed = {
     maxLoadKg: number;
     isHit?: boolean;
     isNew?: boolean;
+    /** Остаток товара; по умолчанию 10. */
+    stock?: number;
+    /** Товар доступен под заказ при нулевом остатке. */
+    preorder?: boolean;
     sizes?: readonly string[];
 };
 
@@ -164,6 +168,7 @@ const products: ProductSeed[] = [
         heightCm: 21,
         maxLoadKg: 110,
         isHit: true,
+        stock: 12,
     },
     {
         slug: "velsa-comfort",
@@ -174,6 +179,8 @@ const products: ProductSeed[] = [
         firmness: "Мягкая",
         heightCm: 23,
         maxLoadKg: 120,
+        stock: 0,
+        preorder: true,
     },
     {
         slug: "velsa-premium",
@@ -185,6 +192,7 @@ const products: ProductSeed[] = [
         heightCm: 25,
         maxLoadKg: 130,
         isNew: true,
+        stock: 0,
     },
     {
         slug: "velsa-ortho-plus",
@@ -511,6 +519,8 @@ async function main() {
                 maxLoadKg: product.maxLoadKg,
                 isHit: product.isHit ?? false,
                 isNew: product.isNew ?? false,
+                stock: product.stock ?? 10,
+                preorder: product.preorder ?? false,
                 categoryId,
                 variants: { create: variants },
                 images: {

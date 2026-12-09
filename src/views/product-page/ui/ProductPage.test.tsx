@@ -26,6 +26,8 @@ function makeData(overrides: Partial<ProductPageData> = {}): ProductPageData {
             sizes: [{ value: "80×200", label: "80×200", price: 32_538 }],
             price: 32_538,
             priceBySize: { "80×200": 32_538 },
+            availability: "in_stock",
+            maxQuantity: 12,
         },
         breadcrumbs: [
             { href: "/", label: "Главная" },
@@ -93,6 +95,7 @@ describe("ProductPage", () => {
                             href: "/product/velsa-comfort",
                             name: "Вельса Комфорт",
                             image: { src: "/images/catalog/mattress.jpg", alt: "Матрас" },
+                            availability: "in_stock",
                             characteristics: [],
                             sizes: [{ value: "160×200", label: "160×200", price: 38_900 }],
                             priceBySize: { "160×200": 38_900 },
@@ -194,5 +197,25 @@ describe("ProductPage", () => {
 
         expect(script?.textContent).toContain('"@type":"Product"');
         expect(script?.textContent).toContain('"price":32538');
+        expect(script?.textContent).toContain('"availability":"https://schema.org/InStock"');
+    });
+
+    it("показывает состояние наличия из данных", () => {
+        render(
+            <ProductPage
+                data={makeData({
+                    product: {
+                        ...makeData().product,
+                        availability: "out_of_stock",
+                        maxQuantity: 0,
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByText("Нет в наличии", { selector: "p" })).toBeInTheDocument();
+        for (const button of screen.getAllByRole("button", { name: /Нет в наличии/ })) {
+            expect(button).toBeDisabled();
+        }
     });
 });

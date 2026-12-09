@@ -28,6 +28,8 @@ export async function getHomeProductCarousels(): Promise<HomeProductCarousels> {
                 maxLoadKg: true,
                 isHit: true,
                 isNew: true,
+                stock: true,
+                preorder: true,
                 variants: {
                     select: {
                         size: true,
@@ -53,6 +55,8 @@ export async function getHomeProductCarousels(): Promise<HomeProductCarousels> {
                 maxLoadKg: true,
                 isHit: true,
                 isNew: true,
+                stock: true,
+                preorder: true,
                 variants: {
                     select: {
                         size: true,

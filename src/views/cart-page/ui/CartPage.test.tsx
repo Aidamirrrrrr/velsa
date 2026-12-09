@@ -34,6 +34,7 @@ const recommended: ProductCardProduct[] = [
         href: "/product/comfort",
         name: "Матрас Комфорт",
         image: { src: "/images/catalog/comfort.jpg", alt: "Матрас Комфорт" },
+        availability: "in_stock",
         characteristics: [],
         sizes: [{ value: "80×200", label: "80×200", price: 42_000 }],
     },
