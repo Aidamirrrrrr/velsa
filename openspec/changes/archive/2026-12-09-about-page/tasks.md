@@ -22,7 +22,7 @@
 
 - [x] 4.1 Сверить страницу с макетом через Figwright на 1920 / 768 / 375.
 - [x] 4.2 Выполнить `npm run verify`, `npm run test:e2e`, `npx openspec validate about-page --strict`.
-- [ ] 4.3 Перечитать diff, открыть PR, перевести карточку #90 в `In review`, дождаться зелёного CI.
+- [x] 4.3 Перечитать diff, открыть PR, перевести карточку #90 в `In review`, дождаться зелёного CI.
 
 ## Workflow follow-up
 
