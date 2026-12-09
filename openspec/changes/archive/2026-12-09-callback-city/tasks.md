@@ -24,4 +24,4 @@
 - [x] 4.2 Проверить UI на 1920 / 768 / 375.
 - [x] 4.3 Запустить `npm run verify`, `npm run test:e2e`, `npm run format:check`.
 - [x] 4.4 Проверить `npx openspec validate callback-city --strict`.
-- [ ] 4.5 Открыть PR и обновить статус.
+- [x] 4.5 Открыть PR и обновить статус.
