@@ -23,10 +23,7 @@ export function buildCatalogHref(
     return query ? `/catalog/${slug}?${query}` : `/catalog/${slug}`;
 }
 
-/** Форматирует цену в рублях с пробелом между разрядами. */
-export function formatPrice(value: number): string {
-    return `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
-}
+export { formatPrice } from "@/shared/lib/format";
 
 /** Склоняет слово «товар» для счётчика. */
 export function pluralizeProducts(count: number): string {
