@@ -31,6 +31,14 @@ export type ProductPageData = {
         galleryImages: { src: string; alt: string }[];
         availability: ProductAvailability;
         maxQuantity: number;
+        layers: {
+            id: string;
+            name: string;
+            description: string;
+            imageUrl: string;
+            imageAlt: string;
+        }[];
+        documents: { label: string; url: string }[];
     };
     breadcrumbs: ProductBreadcrumb[];
     similar: SimilarProduct[];
@@ -50,6 +58,8 @@ type ProductRecord = Prisma.ProductGetPayload<{
     include: {
         variants: true;
         images: true;
+        layers: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] };
+        documents: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] };
         category: { include: { parent: true } };
     };
 }>;
@@ -73,6 +83,14 @@ function mapProduct(product: ProductRecord): ProductPageData["product"] {
         slug: product.slug,
         price: card.sizes[0]?.price ?? product.price,
         priceBySize,
+        layers: product.layers.map(({ id, name, description, imageUrl, imageAlt }) => ({
+            id,
+            name,
+            description,
+            imageUrl,
+            imageAlt,
+        })),
+        documents: product.documents.map(({ label, url }) => ({ label, url })),
         galleryImages: [
             card.image,
             ...product.images.map((image) => ({
@@ -124,6 +142,8 @@ export async function getProductPage(slug: string): Promise<ProductPageData | nu
         include: {
             variants: { orderBy: { sortOrder: "asc" } },
             images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+            layers: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+            documents: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
             category: { include: { parent: true } },
         },
     });

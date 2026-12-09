@@ -33,6 +33,8 @@ function product(overrides: Record<string, unknown> = {}) {
         createdAt: new Date("2026-01-01"),
         updatedAt: new Date("2026-01-01"),
         images: [],
+        layers: [],
+        documents: [],
         variants: [variant("80×200", 32_538), variant("160×200", 46_700, 1)],
         category: {
             id: "category-2",
@@ -113,6 +115,60 @@ describe("getProductPage", () => {
             expect.objectContaining({
                 include: expect.objectContaining({
                     images: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+                }),
+            }),
+        );
+    });
+
+    it("загружает слои и документы товара в порядке сортировки", async () => {
+        findUnique.mockResolvedValue(
+            product({
+                layers: [
+                    {
+                        id: "layer-1",
+                        productId: "product-1",
+                        name: "Пена",
+                        description: "Поддерживающий слой.",
+                        imageUrl: "/images/layers/foam.webp",
+                        imageAlt: "Слой пены",
+                        sortOrder: 1,
+                    },
+                    {
+                        id: "layer-2",
+                        productId: "product-1",
+                        name: "Кокосовая койра",
+                        description: "Жёсткий упругий слой.",
+                        imageUrl: "/images/layers/coconut.webp",
+                        imageAlt: "Слой кокосовой койры",
+                        sortOrder: 2,
+                    },
+                ],
+                documents: [
+                    {
+                        id: "document-1",
+                        productId: "product-1",
+                        label: "Сертификат соответствия",
+                        url: "/documents/certificate.pdf",
+                        sortOrder: 1,
+                    },
+                ],
+            }),
+        );
+
+        const data = await getProductPage("velsa-classic");
+
+        expect(data?.product.layers.map(({ name }) => name)).toEqual(["Пена", "Кокосовая койра"]);
+        expect(data?.product.documents).toEqual([
+            {
+                label: "Сертификат соответствия",
+                url: "/documents/certificate.pdf",
+            },
+        ]);
+        expect(findUnique).toHaveBeenCalledWith(
+            expect.objectContaining({
+                include: expect.objectContaining({
+                    layers: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
+                    documents: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
                 }),
             }),
         );

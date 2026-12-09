@@ -5,6 +5,7 @@ import type { ProductPageData } from "../api/product";
 import { buildProductJsonLd } from "../lib/jsonLd";
 import { JsonLd } from "./JsonLd";
 import { ProductGallery } from "./ProductGallery";
+import { ProductMaterials } from "./ProductMaterials";
 import { ProductConsultation } from "./ProductConsultation";
 import { ProductDetails } from "./ProductDetails";
 import { ProductPurchase } from "./ProductPurchase";
@@ -94,6 +95,7 @@ export function ProductPage({ data }: ProductPageProps) {
                         }))}
                         description={product.description}
                     />
+                    <ProductMaterials layers={product.layers} documents={product.documents} />
 
                     <p className={styles["product__disclaimer"]}>
                         Чтобы заказать товар, оформите заявку на сайте или свяжитесь с нашим

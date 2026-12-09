@@ -19,6 +19,8 @@ function makeData(overrides: Partial<ProductPageData> = {}): ProductPageData {
             description: "Матрас на независимом пружинном блоке.",
             image: { src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" },
             galleryImages: [{ src: "/images/catalog/mattress.jpg", alt: "Матрас Вельса" }],
+            layers: [],
+            documents: [],
             characteristics: [
                 { icon: "other-rigidity-2", label: "Жёсткость", value: "Средняя" },
                 { icon: "arrow-up-down-3", label: "Высота", value: "21 см" },
@@ -82,6 +84,61 @@ describe("ProductPage", () => {
         expect(screen.queryByText("Характеристики")).not.toBeInTheDocument();
         expect(screen.queryByText("Описание")).not.toBeInTheDocument();
         expect(screen.getByText("Доставка и оплата")).toBeInTheDocument();
+    });
+
+    it("показывает слои матраса и документы товара", () => {
+        render(
+            <ProductPage
+                data={makeData({
+                    product: {
+                        ...makeData().product,
+                        layers: [
+                            {
+                                id: "layer-1",
+                                name: "Пена",
+                                description: "Поддерживающий слой.",
+                                imageUrl: "/images/layers/foam.webp",
+                                imageAlt: "Слой пены",
+                            },
+                            {
+                                id: "layer-2",
+                                name: "Пружинный блок",
+                                description: "Независимые пружины.",
+                                imageUrl: "/images/layers/springs.webp",
+                                imageAlt: "Независимый пружинный блок",
+                            },
+                        ],
+                        documents: [
+                            {
+                                label: "Сертификат соответствия",
+                                url: "/documents/certificate.pdf",
+                            },
+                        ],
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByRole("heading", { name: "Слои матраса" })).toBeInTheDocument();
+        expect(
+            screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent),
+        ).toEqual(["Пена", "Пружинный блок"]);
+        expect(screen.getByRole("img", { name: "Слой пены" })).toBeInTheDocument();
+        expect(screen.getByText("Поддерживающий слой.")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Файлы и документы" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Сертификат соответствия" })).toHaveAttribute(
+            "href",
+            "/documents/certificate.pdf",
+        );
+    });
+
+    it("не показывает пустые секции слоёв и документов", () => {
+        render(<ProductPage data={makeData()} />);
+
+        expect(screen.queryByRole("heading", { name: "Слои матраса" })).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("heading", { name: "Файлы и документы" }),
+        ).not.toBeInTheDocument();
     });
 
     it("показывает похожие товары со ссылками", () => {
