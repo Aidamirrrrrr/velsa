@@ -67,6 +67,7 @@ model CallbackRequest {
   id        String   @id @default(cuid())
   name      String
   phone     String
+  city      String?
   consent   Boolean  @default(true)
   source    String
   dedupeKey String   @unique

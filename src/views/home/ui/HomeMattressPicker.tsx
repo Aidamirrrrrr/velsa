@@ -37,6 +37,7 @@ export function HomeMattressPicker() {
                 </div>
                 <CallbackForm
                     source="home"
+                    withCity
                     secondaryAction={
                         <a
                             className={["ui-button", styles["home__picker-call"]].join(" ")}
