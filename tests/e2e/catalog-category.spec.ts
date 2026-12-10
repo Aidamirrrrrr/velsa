@@ -132,6 +132,47 @@ test.describe("Страница категории", () => {
         );
     });
 
+    test("избранное сохраняется при переходе на товар и перезагрузке каталога", async ({
+        page,
+    }) => {
+        const hydrationErrors: string[] = [];
+        page.on("console", (message) => {
+            if (
+                message.type() === "error" &&
+                /hydration|server rendered|didn't match/iu.test(message.text())
+            ) {
+                hydrationErrors.push(message.text());
+            }
+        });
+
+        await page.goto("/catalog/mattresses");
+        const card = page.locator("article").filter({ hasText: "Вельса Классик" }).first();
+        await card.getByRole("button", { name: "Добавить в избранное" }).click();
+        await expect(card.getByRole("button", { name: "Убрать из избранного" })).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+
+        await card.getByRole("link", { name: "Вельса Классик" }).click();
+        await expect(page.getByRole("heading", { level: 1, name: "Вельса Классик" })).toBeVisible();
+        await page.goBack();
+
+        const restoredCard = page.locator("article").filter({ hasText: "Вельса Классик" }).first();
+        await expect(
+            restoredCard.getByRole("button", { name: "Убрать из избранного" }),
+        ).toHaveAttribute("aria-pressed", "true");
+
+        await page.reload();
+        await expect(
+            page
+                .locator("article")
+                .filter({ hasText: "Вельса Классик" })
+                .first()
+                .getByRole("button", { name: "Убрать из избранного" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        expect(hydrationErrors).toEqual([]);
+    });
+
     test("пустая категория показывает пустое состояние", async ({ page }) => {
         await page.goto("/catalog/pillows");
 
