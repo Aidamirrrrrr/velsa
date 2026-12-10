@@ -194,3 +194,14 @@ jobs:
                   path: .lighthouseci/
                   include-hidden-files: true
                   retention-days: 7
+
+    docker-smoke:
+        name: Docker production smoke
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Verify production container
+              run: sh scripts/docker/smoke.sh
