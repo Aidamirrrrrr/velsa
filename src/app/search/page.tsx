@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { getSearchResults, normalizeSearchQuery, SearchResultsPage } from "@/views/search-results";
+import { getProductSearchResults, normalizeSearchQuery } from "@/features/product-search";
+import { SearchResultsPage } from "@/views/search-results";
 
 type SearchPageProps = {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -32,7 +33,7 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
 /** Выполняет серверный поиск товаров и передаёт результат представлению. */
 export default async function SearchPage({ searchParams }: SearchPageProps) {
     const { q } = await searchParams;
-    const { query, products } = await getSearchResults(q);
+    const { query, products } = await getProductSearchResults(q);
 
     return <SearchResultsPage query={query} products={products} />;
 }

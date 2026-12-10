@@ -12,6 +12,14 @@ export function normalizeSearchQuery(value: string | string[] | undefined): stri
     return query || null;
 }
 
+/** Подготавливает запрос подсказок и отклоняет ввод короче двух символов. */
+export function normalizeSearchSuggestionQuery(
+    value: string | string[] | undefined,
+): string | null {
+    const query = normalizeSearchQuery(value);
+    return query && Array.from(query).length >= 2 ? query : null;
+}
+
 /** Создаёт Prisma-фильтр из текстовых полей товара и имени его категории. */
 export function buildProductSearchWhere(query: string): Prisma.ProductWhereInput {
     return {

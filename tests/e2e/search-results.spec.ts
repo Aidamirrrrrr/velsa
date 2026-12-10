@@ -7,7 +7,7 @@ test.describe("Результаты поиска", () => {
         await page.goto("/");
 
         const searchForm = page.getByRole("search").first();
-        await searchForm.getByRole("searchbox", { name: "Поиск по сайту" }).fill("Вельса Классик");
+        await searchForm.getByRole("combobox", { name: "Поиск по сайту" }).fill("Вельса Классик");
         await searchForm.getByRole("button", { name: "Найти" }).click();
 
         const url = new URL(page.url());
@@ -39,7 +39,7 @@ test.describe("Результаты поиска", () => {
                 page.getByRole("link", { name: "Вельса Классик", exact: true }),
             ).toHaveAttribute("href", "/product/velsa-classic");
             await expect(
-                page.getByRole("main").getByRole("searchbox", { name: "Поиск по сайту" }),
+                page.getByRole("main").getByRole("combobox", { name: "Поиск по сайту" }),
             ).toHaveValue(query);
         }
     });
@@ -50,7 +50,7 @@ test.describe("Результаты поиска", () => {
         expect(response?.status()).toBe(200);
         await expect(page.getByRole("status")).toHaveText("Введите запрос для поиска товаров.");
         await expect(
-            page.getByRole("main").getByRole("searchbox", { name: "Поиск по сайту" }),
+            page.getByRole("main").getByRole("combobox", { name: "Поиск по сайту" }),
         ).toHaveValue("");
     });
 
@@ -60,7 +60,7 @@ test.describe("Результаты поиска", () => {
         expect(response?.status()).toBe(200);
         await expect(page.getByRole("status")).toContainText("товары не найдены");
         await expect(
-            page.getByRole("main").getByRole("searchbox", { name: "Поиск по сайту" }),
+            page.getByRole("main").getByRole("combobox", { name: "Поиск по сайту" }),
         ).toHaveValue("несуществующий-товар-138");
     });
 
