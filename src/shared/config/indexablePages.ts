@@ -63,4 +63,12 @@ export const INDEXABLE_PAGES: readonly IndexablePage[] = [
         changeFrequency: "yearly",
         priority: 0.5,
     },
+    {
+        path: "/delivery",
+        title: "Доставка и оплата",
+        description:
+            "Как оформить заказ в Velsa, условия самовывоза со склада и правила приёма груза от транспортных компаний.",
+        changeFrequency: "yearly",
+        priority: 0.5,
+    },
 ];
