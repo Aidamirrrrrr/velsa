@@ -50,3 +50,24 @@ test.describe("Подсказки поиска", () => {
         await expect(search.getByRole("status")).toHaveText("Подсказки не найдены");
     });
 });
+
+test.describe("Резервная форма без JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("отправляет GET-запрос на серверную страницу результатов", async ({ page }) => {
+        await page.goto("/");
+        const search = page.getByRole("search").first();
+        await search.getByRole("combobox", { name: "Поиск по сайту" }).fill("Вельса Классик");
+        await search.getByRole("button", { name: "Найти" }).click();
+
+        const url = new URL(page.url());
+        expect(url.pathname).toBe("/search");
+        expect(url.searchParams.get("q")).toBe("Вельса Классик");
+        await expect(
+            page.getByRole("heading", { level: 1, name: "Результаты поиска" }),
+        ).toBeVisible();
+        await expect(
+            page.getByRole("link", { name: "Вельса Классик", exact: true }),
+        ).toHaveAttribute("href", "/product/velsa-classic");
+    });
+});
