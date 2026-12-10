@@ -52,6 +52,8 @@ const data: CatalogPageData = {
     page: 2,
     pageCount: 2,
     sort: "popular",
+    filters: { minPrice: undefined, maxPrice: undefined, firmness: [], size: [] },
+    facets: { firmness: [], size: [] },
 };
 
 describe("buildCatalogJsonLd", () => {
