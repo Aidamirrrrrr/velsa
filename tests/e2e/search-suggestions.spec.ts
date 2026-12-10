@@ -71,3 +71,39 @@ test.describe("Резервная форма без JavaScript", () => {
         ).toHaveAttribute("href", "/product/velsa-classic");
     });
 });
+
+test("подсказки остаются в пределах viewport на desktop, tablet и mobile", async ({ page }) => {
+    for (const viewport of [
+        { width: 1920, height: 1080 },
+        { width: 768, height: 1024 },
+        { width: 375, height: 812 },
+    ]) {
+        await test.step(`${viewport.width}px`, async () => {
+            await page.setViewportSize(viewport);
+            await page.goto("/");
+
+            let search = page.getByRole("search").first();
+            if (viewport.width < 1024) {
+                await page.getByRole("button", { name: "Меню" }).click();
+                search = page.getByRole("dialog", { name: "Меню" }).getByRole("search");
+            }
+
+            await search.getByRole("combobox", { name: "Поиск по сайту" }).fill("Вельса Классик");
+            const listbox = search.getByRole("listbox");
+            await expect(listbox).toBeVisible();
+            await expect(search.getByRole("option").first()).toBeVisible();
+
+            const bounds = await listbox.boundingBox();
+            if (!bounds) {
+                throw new Error("Список подсказок не имеет видимых границ.");
+            }
+            expect(bounds.x).toBeGreaterThanOrEqual(0);
+            expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width + 1);
+
+            const documentOverflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            );
+            expect(documentOverflow).toBeLessThanOrEqual(1);
+        });
+    }
+});
