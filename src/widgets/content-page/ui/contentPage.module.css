@@ -71,14 +71,62 @@
     padding-left: 1.5em;
 }
 
+/* Макет 1440: контейнер 1296 px. */
 @media (max-width: 1919px) {
     .content-page {
-        --content-gutter: 40px;
+        --content-gutter: 72px;
+    }
+
+    .content-page__container {
+        padding-bottom: 96px;
+    }
+
+    /* Макет 1440: H3 40, отступ после заголовка 76. */
+    .content-page__title--hero {
+        font-size: var(--text-heading-h3-semibold);
+        font-weight: var(--text-heading-h3-semibold--font-weight);
+        letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+        line-height: var(--text-heading-h3-semibold--line-height);
+        margin-bottom: 76px;
     }
 }
 
-/* Планшет: заголовки H5 32 и P1 SemiBold 18. */
-@media (max-width: 1023px) {
+/* Между 1440 и 1366 отступ контейнера меняется плавно: 72 → 125 px. */
+@media (min-width: 1367px) and (max-width: 1439px) {
+    .content-page {
+        --content-gutter: calc(72px + (1440px - 100vw) * 0.716216);
+    }
+}
+
+/* Макет 1366: отступ после заголовка 68, до низа страницы 88. */
+@media (max-width: 1366px) {
+    .content-page__container {
+        padding-bottom: 88px;
+    }
+
+    .content-page__title--hero {
+        margin-top: 36px;
+        margin-bottom: 68px;
+    }
+}
+
+/* Между 1366 и 1024 отступ контейнера меняется плавно: 125 → 44 px. */
+@media (min-width: 1025px) and (max-width: 1366px) {
+    .content-page {
+        --content-gutter: calc(44px + (100vw - 1024px) * 0.236842);
+    }
+}
+
+/* Планшет 1024: контейнер 936 px, отступ после заголовка 54. */
+@media (max-width: 1024px) {
+    .content-page {
+        --content-gutter: 44px;
+    }
+
+    .content-page__container {
+        padding-bottom: 76px;
+    }
+
     .content-page__title {
         font-size: var(--text-heading-h5-semibold);
         font-weight: var(--text-heading-h5-semibold--font-weight);
@@ -88,11 +136,12 @@
     }
 
     .content-page__title--hero {
-        font-size: var(--text-heading-h5-semibold);
-        font-weight: var(--text-heading-h5-semibold--font-weight);
-        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
-        line-height: var(--text-heading-h5-semibold--line-height);
-        margin-bottom: 48px;
+        font-size: var(--text-heading-h3-semibold);
+        font-weight: var(--text-heading-h3-semibold--font-weight);
+        letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+        line-height: var(--text-heading-h3-semibold--line-height);
+        margin-top: 32px;
+        margin-bottom: 54px;
     }
 
     .content-page__section-title {
@@ -100,6 +149,22 @@
         font-weight: var(--text-paragraph-p1-semibold--font-weight);
         letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
         line-height: var(--text-paragraph-p1-semibold--line-height);
+    }
+}
+
+/* Планшет 768: контейнер 696 px, H4 36 и отступ после заголовка 48. */
+@media (max-width: 900px) {
+    .content-page {
+        --content-gutter: 36px;
+    }
+
+    .content-page__title--hero {
+        font-size: var(--text-heading-h4-semibold);
+        font-weight: var(--text-heading-h4-semibold--font-weight);
+        letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+        line-height: var(--text-heading-h4-semibold--line-height);
+        margin-top: 28px;
+        margin-bottom: 48px;
     }
 }
 
@@ -122,12 +187,14 @@
         margin: 11px 0 16px;
     }
 
+    /* Макет 375: заголовок P1 SemiBold 18 / 130 %. */
     .content-page__title--hero {
-        font-size: var(--text-heading-h8-semibold);
-        font-weight: var(--text-heading-h8-semibold--font-weight);
-        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
-        line-height: var(--text-heading-h8-semibold--line-height);
-        margin-bottom: 32px;
+        font-size: var(--text-paragraph-p1-semibold);
+        font-weight: var(--text-paragraph-p1-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p1-semibold--line-height);
+        margin-top: 16px;
+        margin-bottom: 28px;
     }
 
     .content-page__section-title {
