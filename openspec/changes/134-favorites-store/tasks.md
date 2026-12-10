@@ -13,8 +13,8 @@
 
 ## 3. Интеграционная проверка
 
-- [ ] 3.1 Добавить Playwright-сценарий перехода/перезагрузки с восстановлением избранного; проверить его командой `npm run test:e2e -- tests/e2e/catalog-category.spec.ts tests/e2e/product-page.spec.ts`.
-- [ ] 3.2 Запустить `npm run format:check`, `npm run lint`, `npm run specs:validate`, `npm run typecheck`, `npm test`, `npm run test:e2e` и `npm run build`; сохранить вывод и исправить регрессии.
+- [x] 3.1 Добавить Playwright-сценарий перехода/перезагрузки с восстановлением избранного; проверить его командой `npm run test:e2e -- tests/e2e/catalog-category.spec.ts tests/e2e/product-page.spec.ts`.
+- [x] 3.2 Запустить `npm run format:check`, `npm run lint`, `npm run specs:validate`, `npm run typecheck`, `npm test`, `npm run test:e2e` и `npm run build`; сохранить вывод и исправить регрессии.
 
 ## Workflow follow-up
 
