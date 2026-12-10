@@ -1,5 +1,7 @@
 import type { ContentSection } from "@/widgets/content-page";
 
+import { PURCHASE_STEPS, PURCHASE_STEPS_TITLE } from "@/shared/config";
+
 /**
  * Текст страницы «Доставка и оплата» из макета `1800:223544` с вычиткой:
  * убраны неразрывные пробелы, исправлены пропуски слов и пунктуация.
@@ -7,18 +9,8 @@ import type { ContentSection } from "@/widgets/content-page";
  */
 export const deliverySections: readonly ContentSection[] = [
     {
-        title: "Как совершить покупку в интернет-магазине Velsa?",
-        blocks: [
-            {
-                type: "ordered-list",
-                items: [
-                    "Вы выбираете понравившиеся вам товары и оформляете заказ через корзину или форму обратной связи.",
-                    "Консультант Velsa свяжется с вами по телефону для подтверждения заказа, уточнит способ доставки и оплаты.",
-                    "Консультант отправит вам на почту квитанцию для оплаты в банке или ссылку на оплату через электронную кассу.",
-                    "Вы получаете товар удобным для вас способом, который предварительно обсуждаете с консультантом Velsa.",
-                ],
-            },
-        ],
+        title: PURCHASE_STEPS_TITLE,
+        blocks: [{ type: "ordered-list", items: PURCHASE_STEPS }],
     },
     {
         title: "Самовывоз",

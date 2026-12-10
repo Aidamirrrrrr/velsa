@@ -1,0 +1,205 @@
+/* Оформление заказа: макет 1817:38326. Карточка контактов 1152 px, колонка итога 570 px, отступ 48. */
+
+.checkout {
+    align-items: start;
+    display: grid;
+    gap: 48px;
+    grid-template-columns: minmax(0, 1152fr) minmax(0, 570fr);
+}
+
+.checkout__card,
+.checkout__result {
+    background: var(--color-shades-main-white);
+    border: 1px solid var(--color-neutral-main-300);
+    border-radius: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 30px;
+}
+
+.checkout__result {
+    gap: 16px;
+}
+
+.checkout__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkout__card-title {
+    font-size: var(--text-heading-h7-semibold);
+    font-weight: var(--text-heading-h7-semibold--font-weight);
+    letter-spacing: var(--text-heading-h7-semibold--letter-spacing);
+    line-height: var(--text-heading-h7-semibold--line-height);
+    margin: 0;
+}
+
+.checkout__text {
+    font-size: var(--text-paragraph-p2-regular);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.checkout__link {
+    color: var(--color-primary-main-500);
+    font-weight: 600;
+}
+
+.checkout__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkout__row {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.checkout__consent {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.checkout__note {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-caption-regular);
+    line-height: var(--text-caption-regular--line-height);
+    margin: 0;
+}
+
+.checkout__note a {
+    color: inherit;
+}
+
+/* Колонка итога */
+
+.checkout__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.checkout__summary {
+    background: var(--color-shades-main-white);
+    border-radius: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 30px;
+}
+
+.checkout__summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.checkout__total,
+.checkout__count {
+    align-items: flex-end;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+.checkout__total {
+    font-size: var(--text-paragraph-p1-semibold);
+    font-weight: var(--text-paragraph-p1-semibold--font-weight);
+    line-height: var(--text-paragraph-p1-semibold--line-height);
+}
+
+.checkout__count {
+    color: var(--color-neutral-main-700);
+    font-size: var(--text-paragraph-p2-regular);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+}
+
+/* Пунктирная линия между подписью и суммой. */
+.checkout__leader {
+    border-bottom: 1px dashed var(--color-neutral-main-300);
+    flex: 1;
+    margin-bottom: 0.3em;
+}
+
+.checkout__items {
+    color: var(--color-neutral-main-700);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-paragraph-p3-regular);
+    gap: 20px;
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    list-style: disc;
+    margin: 0;
+    padding-left: 1.25em;
+}
+
+.checkout__item {
+    display: list-item;
+}
+
+.checkout__item-row {
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+}
+
+.checkout__item-row > span:last-child {
+    white-space: nowrap;
+}
+
+.checkout__error {
+    color: var(--color-primary-main-500);
+    font-size: var(--text-paragraph-p3-regular);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    margin: 0;
+}
+
+.checkout__submit {
+    min-height: 46px;
+    width: 100%;
+}
+
+@media (max-width: 1023px) {
+    .checkout {
+        gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .checkout__card,
+    .checkout__result,
+    .checkout__summary {
+        border-radius: 8px;
+        gap: 20px;
+        padding: 16px;
+    }
+
+    .checkout__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .checkout__card-title {
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+    }
+
+    .checkout__text,
+    .checkout__count {
+        font-size: var(--text-paragraph-p3-regular);
+        letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+        line-height: var(--text-paragraph-p3-regular--line-height);
+    }
+}
