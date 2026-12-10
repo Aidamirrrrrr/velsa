@@ -21,6 +21,16 @@ function Block({ block }: { block: ContentBlock }) {
         );
     }
 
+    if (block.type === "ordered-list") {
+        return (
+            <ol className={styles["content-page__list"]}>
+                {block.items.map((item) => (
+                    <li key={item}>{item}</li>
+                ))}
+            </ol>
+        );
+    }
+
     return <p className={styles["content-page__paragraph"]}>{block.text}</p>;
 }
 

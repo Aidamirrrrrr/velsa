@@ -147,3 +147,40 @@ test.describe("Страница «О компании»", () => {
         });
     }
 });
+
+test.describe("Страница «Доставка и оплата»", () => {
+    test("контент, нумерованный список и крошки доступны без JavaScript", async ({ browser }) => {
+        const context = await browser.newContext({ javaScriptEnabled: false });
+        const page = await context.newPage();
+        const response = await page.goto("/delivery");
+
+        expect(response?.status()).toBe(200);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Доставка и оплата");
+        await expect(page.getByRole("heading", { level: 2, name: "Самовывоз" })).toBeVisible();
+        await expect(page.locator("main section ol > li")).toHaveCount(4);
+        await expect(
+            page.getByRole("navigation", { name: "Хлебные крошки" }).getByRole("link", {
+                name: "Главная",
+            }),
+        ).toHaveAttribute("href", "/");
+        await context.close();
+    });
+
+    test("страница есть в sitemap.xml", async ({ request }) => {
+        const body = await (await request.get("/sitemap.xml")).text();
+
+        expect(body).toMatch(/<loc>https?:\/\/[^<]+\/delivery<\/loc>/);
+    });
+
+    for (const width of [1920, 768, 375]) {
+        test(`нет горизонтальной прокрутки на ${width} px`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto("/delivery");
+
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth > window.innerWidth,
+            );
+            expect(overflow).toBe(false);
+        });
+    }
+});

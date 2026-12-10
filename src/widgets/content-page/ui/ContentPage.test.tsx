@@ -33,6 +33,33 @@ describe("Шаблон текстовой страницы", () => {
         expect(within(section).getAllByRole("listitem")).toHaveLength(2);
     });
 
+    it("рендерит нумерованный список как ol", () => {
+        render(
+            <ContentPage
+                title="Доставка и оплата"
+                path="/delivery"
+                sections={[
+                    {
+                        title: "Как совершить покупку?",
+                        blocks: [
+                            { type: "ordered-list", items: ["Выбираете товар.", "Ждёте звонка."] },
+                        ],
+                    },
+                ]}
+            />,
+        );
+
+        const section = screen.getByRole("heading", { level: 2, name: "Как совершить покупку?" })
+            .parentElement as HTMLElement;
+        const list = within(section).getByRole("list");
+        expect(list.tagName).toBe("OL");
+        expect(
+            within(list)
+                .getAllByRole("listitem")
+                .map((item) => item.textContent),
+        ).toEqual(["Выбираете товар.", "Ждёте звонка."]);
+    });
+
     it("выводит JSON-LD BreadcrumbList с абсолютными адресами", () => {
         const { container } = render(
             <ContentPage title="Гарантия" path="/warranty" sections={sections} />,
