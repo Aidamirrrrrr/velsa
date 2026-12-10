@@ -10,12 +10,19 @@ import styles from "./ProductCarousel.module.css";
 type ProductCarouselProps = {
     title: string;
     products: ProductCardProduct[];
+    variant?: "default" | "home";
     className?: string;
     onAddToCart?: (productId: string, size: string) => void;
 };
 
 /** Клиентская лента серверно переданных карточек товаров. */
-export function ProductCarousel({ title, products, className, onAddToCart }: ProductCarouselProps) {
+export function ProductCarousel({
+    title,
+    products,
+    variant = "default",
+    className,
+    onAddToCart,
+}: ProductCarouselProps) {
     const listRef = useRef<HTMLUListElement>(null);
     const listId = useId();
     const [canScrollBack, setCanScrollBack] = useState(false);
@@ -63,7 +70,13 @@ export function ProductCarousel({ title, products, className, onAddToCart }: Pro
 
     return (
         <section
-            className={[styles["product-carousel"], className].filter(Boolean).join(" ")}
+            className={[
+                styles["product-carousel"],
+                variant === "home" && styles["product-carousel--home"],
+                className,
+            ]
+                .filter(Boolean)
+                .join(" ")}
             aria-labelledby={listId}
         >
             <div className={styles["product-carousel__header"]}>
@@ -109,7 +122,7 @@ export function ProductCarousel({ title, products, className, onAddToCart }: Pro
                         <ProductCard
                             product={product}
                             headingLevel={3}
-                            priority={index === 0}
+                            priority={variant !== "home" && index === 0}
                             onAddToCart={onAddToCart}
                         />
                     </li>

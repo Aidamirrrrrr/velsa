@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ProductCardProduct } from "@/entities/product";
@@ -56,6 +57,14 @@ describe("ProductCarousel", () => {
         expect(container).toBeEmptyDOMElement();
     });
 
+    it("поддерживает главную без приоритетной загрузки первой карточки", () => {
+        render(<ProductCarousel title="Хиты продаж" products={products} variant="home" />);
+
+        const section = screen.getByRole("region", { name: "Хиты продаж" });
+        expect(within(section).getByRole("link", { name: "Матрас 1" })).toBeVisible();
+        expect(within(section).getByAltText("Матрас 1")).toHaveAttribute("loading", "lazy");
+    });
+
     it("обновляет состояние кнопок при прокрутке", () => {
         render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
 
@@ -77,6 +86,29 @@ describe("ProductCarousel", () => {
         fireEvent.scroll(list);
 
         expect(previous).toBeEnabled();
+    });
+
+    it("управляет прокруткой с клавиатуры и отключает кнопку у конца списка", async () => {
+        const user = userEvent.setup();
+        render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
+
+        const section = screen.getByRole("region", { name: "Рекомендуемые товары" });
+        const list = within(section).getByRole("list", { name: "Рекомендуемые товары" });
+        const next = within(section).getByRole("button", {
+            name: "Прокрутить «Рекомендуемые товары» вперёд",
+        });
+        mockScroll(list);
+
+        next.focus();
+        await user.keyboard("{Enter}");
+        fireEvent.scroll(list);
+        expect(next).toBeEnabled();
+
+        await user.keyboard(" ");
+        fireEvent.scroll(list);
+
+        expect(list.scrollBy).toHaveBeenCalledTimes(2);
+        expect(next).toBeDisabled();
     });
 
     it("отключает обе кнопки, если лента помещается целиком", () => {
