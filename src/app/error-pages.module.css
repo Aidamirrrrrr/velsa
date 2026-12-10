@@ -1,0 +1,72 @@
+.error-page {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-inline: auto;
+    max-width: 720px;
+    padding: 64px 24px;
+    width: 100%;
+}
+
+.error-page__title {
+    color: var(--color-ink);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.1;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.error-page__eyebrow {
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin: 0;
+}
+
+.error-page__text {
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.error-page__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.error-page__link {
+    color: var(--color-link-primary-default);
+    font-weight: 600;
+    text-underline-offset: 4px;
+}
+
+.error-page__link:hover {
+    color: var(--color-link-primary-hover);
+}
+
+.error-page__button {
+    background: var(--color-button-primary-default-bg);
+    border: 0;
+    border-radius: 8px;
+    color: var(--color-button-primary-default-text-icon);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 10px 18px;
+}
+
+.error-page__button:hover {
+    background: var(--color-button-primary-hover-bg);
+}
+
+@media (max-width: 600px) {
+    .error-page {
+        padding: 40px 20px;
+    }
+}
