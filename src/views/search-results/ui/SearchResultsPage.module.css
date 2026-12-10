@@ -1,0 +1,76 @@
+.search-results {
+    --search-results-gutter: 75px;
+
+    background: var(--color-surface);
+    color: var(--color-ink);
+}
+
+.search-results__container {
+    margin-inline: auto;
+    max-width: 1920px;
+    padding: 24px var(--search-results-gutter) 170px;
+}
+
+.search-results__header {
+    display: grid;
+    gap: 24px;
+    max-width: 1400px;
+}
+
+.search-results__title {
+    color: var(--color-neutral-main-900);
+    font-family: var(--text-heading-h3-semibold--font-family);
+    font-size: var(--text-heading-h3-semibold);
+    font-weight: var(--text-heading-h3-semibold--font-weight);
+    letter-spacing: var(--text-heading-h3-semibold--letter-spacing);
+    line-height: var(--text-heading-h3-semibold--line-height);
+    margin: 0;
+}
+
+.search-results__count,
+.search-results__empty {
+    color: var(--color-neutral-main-500);
+    font-family: var(--text-paragraph-p2-regular--font-family);
+    font-size: var(--text-paragraph-p2-regular);
+    font-weight: var(--text-paragraph-p2-regular--font-weight);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 24px 0 0;
+}
+
+.search-results__grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+}
+
+.search-results__item {
+    min-width: 0;
+}
+
+@media (max-width: 1279px) {
+    .search-results__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .search-results {
+        --search-results-gutter: 16px;
+    }
+
+    .search-results__title {
+        font-family: var(--text-heading-h5-semibold--font-family);
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .search-results__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
