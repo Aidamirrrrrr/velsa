@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
-
 import { useCartStore } from "@/entities/cart";
 import { ProductCard } from "@/entities/product";
+import { useFavoritesHydration, useFavoritesStore } from "@/features/toggle-favorite";
 
 import type { CatalogProduct } from "../api/catalog";
 import styles from "./CatalogCategoryPage.module.css";
@@ -14,26 +13,15 @@ type ProductGridProps = {
 
 /**
  * Сетка карточек товаров.
- * Корзина подключена к общему Zustand-хранилищу; избранное пока живёт
- * в состоянии страницы и будет сохранено в задаче #22.
+ * Корзина и избранное подключены к общим Zustand-хранилищам.
  */
 export function ProductGrid({ products }: ProductGridProps) {
     const addItem = useCartStore((state) => state.addItem);
-    const [favorites, setFavorites] = useState<ReadonlySet<string>>(() => new Set());
+    const favoriteIds = useFavoritesStore((state) => state.productIds);
+    const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+    useFavoritesHydration();
 
     const productsById = new Map(products.map((product) => [product.id, product]));
-
-    function handleFavoriteToggle(productId: string) {
-        setFavorites((current) => {
-            const next = new Set(current);
-            if (next.has(productId)) {
-                next.delete(productId);
-            } else {
-                next.add(productId);
-            }
-            return next;
-        });
-    }
 
     function handleAddToCart(productId: string, size: string) {
         const product = productsById.get(productId);
@@ -57,8 +45,8 @@ export function ProductGrid({ products }: ProductGridProps) {
                 <li className={styles.catalog__gridItem} key={product.id}>
                     <ProductCard
                         product={product}
-                        isFavorite={favorites.has(product.id)}
-                        onFavoriteToggle={handleFavoriteToggle}
+                        isFavorite={favoriteIds.includes(product.id)}
+                        onFavoriteToggle={toggleFavorite}
                         onAddToCart={handleAddToCart}
                     />
                 </li>
