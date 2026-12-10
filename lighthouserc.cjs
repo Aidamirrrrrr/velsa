@@ -2,7 +2,7 @@ module.exports = {
     ci: {
         collect: {
             url: ["http://localhost:3000/"],
-            numberOfRuns: 1,
+            numberOfRuns: 3,
             startServerCommand: "npm run start",
             startServerReadyPattern: "Ready in",
             startServerReadyTimeout: 60_000,
@@ -11,6 +11,7 @@ module.exports = {
             },
         },
         assert: {
+            aggregationMethod: "median-run",
             assertions: {
                 "categories:performance": ["error", { minScore: 0.95 }],
                 "categories:accessibility": ["error", { minScore: 0.95 }],
