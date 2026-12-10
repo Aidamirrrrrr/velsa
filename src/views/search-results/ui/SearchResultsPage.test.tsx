@@ -22,7 +22,7 @@ describe("SearchResultsPage", () => {
 
         expect(screen.getByRole("heading", { level: 1, name: "Результаты поиска" })).toBeVisible();
         expect(screen.getByText("Найдено товаров: 1")).toBeVisible();
-        expect(screen.getByRole("searchbox", { name: "Поиск по сайту" })).toHaveValue("Классик");
+        expect(screen.getByRole("combobox", { name: "Поиск по сайту" })).toHaveValue("Классик");
         expect(
             screen.getByRole("heading", { level: 2, name: "Вельса Классик" }).querySelector("a"),
         ).toHaveAttribute("href", "/product/velsa-classic");
@@ -34,7 +34,7 @@ describe("SearchResultsPage", () => {
         render(<SearchResultsPage query={null} products={[]} />);
 
         expect(screen.getByRole("status")).toHaveTextContent("Введите запрос для поиска товаров.");
-        expect(screen.getByRole("searchbox", { name: "Поиск по сайту" })).toHaveValue("");
+        expect(screen.getByRole("combobox", { name: "Поиск по сайту" })).toHaveValue("");
     });
 
     it("сохраняет запрос и объявляет об отсутствии совпадений", () => {
@@ -42,7 +42,7 @@ describe("SearchResultsPage", () => {
 
         expect(screen.getByRole("status")).toHaveTextContent(/товары не найдены\./i);
         expect(screen.getByRole("status")).toHaveTextContent("несуществующий товар");
-        expect(screen.getByRole("searchbox", { name: "Поиск по сайту" })).toHaveValue(
+        expect(screen.getByRole("combobox", { name: "Поиск по сайту" })).toHaveValue(
             "несуществующий товар",
         );
     });

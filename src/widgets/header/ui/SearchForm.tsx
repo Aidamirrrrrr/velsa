@@ -1,4 +1,5 @@
 import { Icon } from "@/shared/ui";
+import { SearchSuggestions } from "@/features/search-suggestions";
 
 import styles from "./header.module.css";
 
@@ -11,17 +12,10 @@ type SearchFormProps = {
 export function SearchForm({ id = "site-search", initialValue = "" }: SearchFormProps) {
     return (
         <form className={styles.header__search} role="search" action="/search" method="get">
-            <label className="u-visually-hidden" htmlFor={id}>
-                Поиск по сайту
-            </label>
-            <input
+            <SearchSuggestions
                 id={id}
-                className={styles["header__search-input"]}
-                type="search"
-                name="q"
-                placeholder="Поиск по сайту"
-                defaultValue={initialValue}
-                autoComplete="off"
+                inputClassName={styles["header__search-input"]}
+                initialValue={initialValue}
             />
             <button className={styles["header__search-button"]} type="submit" aria-label="Найти">
                 <Icon name="action-search" />

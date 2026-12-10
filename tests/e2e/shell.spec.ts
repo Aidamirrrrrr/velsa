@@ -60,7 +60,7 @@ test.describe("Оболочка сайта", () => {
         await page.goto("/");
 
         const search = page.getByRole("search").first();
-        await search.getByRole("searchbox", { name: "Поиск по сайту" }).fill("матрас");
+        await search.getByRole("combobox", { name: "Поиск по сайту" }).fill("матрас");
         await search.getByRole("button", { name: "Найти" }).click();
 
         await expect(page).toHaveURL(/\/search\?q=%D0%BC%D0%B0%D1%82%D1%80%D0%B0%D1%81$/);
@@ -81,7 +81,7 @@ test.describe("Мобильная оболочка", () => {
         const dialog = page.getByRole("dialog", { name: "Меню" });
         await expect(dialog).toBeVisible();
         await expect(button).toHaveAttribute("aria-expanded", "true");
-        await expect(dialog.getByRole("searchbox", { name: "Поиск по сайту" })).toBeVisible();
+        await expect(dialog.getByRole("combobox", { name: "Поиск по сайту" })).toBeVisible();
         await expect(dialog.getByRole("link", { name: "Вход или регистрация" })).toBeVisible();
 
         await page.keyboard.press("Escape");

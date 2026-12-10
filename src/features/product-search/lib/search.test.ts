@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { buildProductSearchWhere, normalizeSearchQuery } from "./search";
+import {
+    buildProductSearchWhere,
+    normalizeSearchQuery,
+    normalizeSearchSuggestionQuery,
+} from "./search";
 
 describe("normalizeSearchQuery", () => {
     it("обрезает пробелы по краям", () => {
@@ -48,5 +52,20 @@ describe("buildProductSearchWhere", () => {
                 { category: { is: { name: { contains: "%' OR 1=1 --" } } } },
             ],
         });
+    });
+});
+
+describe("normalizeSearchSuggestionQuery", () => {
+    it("не запускает подсказки для пустого или односимвольного ввода", () => {
+        expect(normalizeSearchSuggestionQuery).toBeTypeOf("function");
+        expect(normalizeSearchSuggestionQuery(undefined)).toBeNull();
+        expect(normalizeSearchSuggestionQuery(" м ")).toBeNull();
+    });
+
+    it("нормализует запрос по тем же правилам и принимает от двух символов", () => {
+        expect(normalizeSearchSuggestionQuery).toBeTypeOf("function");
+        expect(normalizeSearchSuggestionQuery("  матрас  ")).toBe("матрас");
+        expect(normalizeSearchSuggestionQuery("😀")).toBeNull();
+        expect(normalizeSearchSuggestionQuery("😀😀")).toBe("😀😀");
     });
 });
