@@ -317,72 +317,6 @@
     color: inherit;
 }
 
-/* Карусели товаров */
-
-.home__product-carousel {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 36px;
-}
-
-.home__product-carousel-header {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-}
-
-.home__product-carousel-controls {
-    display: flex;
-    flex: none;
-    gap: 12px;
-}
-
-.home__product-carousel-control {
-    border-radius: 50%;
-    height: 40px;
-    min-height: 40px;
-    padding: 7px;
-    width: 40px;
-}
-
-.home__product-carousel-control:focus-visible {
-    outline: 2px solid var(--color-primary-main-500);
-    outline-offset: 3px;
-}
-
-.home__product-carousel-list {
-    contain: paint;
-    display: flex;
-    gap: 30px;
-    min-width: 0;
-    margin: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-inline: contain;
-    padding: 0 0 1px;
-    scroll-behavior: smooth;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    list-style: none;
-}
-
-.home__product-carousel-list::-webkit-scrollbar {
-    display: none;
-}
-
-.home__product-carousel-item {
-    flex: 0 0 min(420px, 100%);
-    max-width: 420px;
-    min-width: 0;
-    scroll-snap-align: start;
-}
-
-.home__product-carousel-item > article {
-    height: 100%;
-}
-
 /* SEO-текст */
 
 .home__about {
@@ -551,10 +485,6 @@
         height: 260px;
     }
 
-    .home__product-carousel-list {
-        gap: 20px;
-    }
-
     .home__picker {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -582,13 +512,6 @@
         font-size: var(--text-button-normal-semibold);
         min-height: 48px;
         padding-inline: 24px;
-    }
-
-    .home__product-carousel-control {
-        height: 36px;
-        min-height: 36px;
-        padding: 5px;
-        width: 36px;
     }
 
     .home__reasons-list {
@@ -709,34 +632,6 @@
         width: 16px;
     }
 
-    .home__product-carousel {
-        gap: 24px;
-    }
-
-    .home__product-carousel-header {
-        gap: 12px;
-    }
-
-    .home__product-carousel-controls {
-        gap: 8px;
-    }
-
-    .home__product-carousel-list {
-        gap: 16px;
-    }
-
-    .home__product-carousel-control {
-        height: 32px;
-        min-height: 32px;
-        padding: 3px;
-        width: 32px;
-    }
-
-    .home__product-carousel-control > span {
-        height: 24px;
-        width: 24px;
-    }
-
     .home__picker {
         border-radius: 12px;
     }
@@ -811,9 +706,5 @@
     .home__hero-cta,
     .home__category-arrow {
         transition: none;
-    }
-
-    .home__product-carousel-list {
-        scroll-behavior: auto;
     }
 }
