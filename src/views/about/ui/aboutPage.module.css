@@ -1,4 +1,4 @@
-/* Страница «О компании»: макет 1787:202866 (1920), адаптив 768 и 375 px. */
+/* Страница «О компании»: макет 1787:202866 (1920), адаптив 1440, 1366, 1024, 768 и 375 px. */
 
 .about-page__content {
     display: flex;
@@ -294,24 +294,189 @@
     text-underline-offset: 2px;
 }
 
-/* Планшет: вступление и контакты в одну колонку, видео под постером. */
-@media (max-width: 1199px) {
-    .about-page__media {
-        grid-template-columns: 1fr;
+/* Макет 1440: медиа 1040 + 36 + 220, карточки 220 px. */
+@media (max-width: 1919px) {
+    .about-page__content {
+        gap: 96px;
     }
 
-    .about-page__poster-image {
-        height: auto;
+    .about-page__intro {
+        gap: 54px;
+    }
+
+    .about-page__intro-image {
+        aspect-ratio: 621 / 463;
+    }
+
+    .about-page__section--video {
+        gap: 36px;
+    }
+
+    .about-page__media {
+        gap: 36px;
+        grid-template-columns: minmax(0, 1fr) 220px;
+    }
+
+    .about-page__poster {
+        aspect-ratio: 1040 / 646;
+    }
+
+    .about-page__video-list {
+        gap: 20px;
+    }
+
+    .about-page__video-thumb {
+        aspect-ratio: 220 / 146;
+    }
+
+    .about-page__map {
+        aspect-ratio: 1296 / 482;
+    }
+
+    /* Макет 1440: отделы прижаты вправо блоком 636 px, колонки 380 и остаток. */
+    .about-page__departments {
+        flex: 0 0 636px;
+        gap: 0;
+        grid-template-columns: 380px minmax(0, 1fr);
+        max-width: none;
+    }
+}
+
+/* Макет 1366: постер сверху, три карточки в ряд по 261 px. */
+@media (max-width: 1366px) {
+    .about-page__content {
+        gap: 88px;
+    }
+
+    .about-page__intro {
+        gap: 48px;
+    }
+
+    .about-page__intro-image {
+        aspect-ratio: 534 / 532;
+    }
+
+    .about-page__section-title,
+    .about-page__contacts-title {
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .about-page__media {
+        gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-page__poster {
+        aspect-ratio: 1116 / 634;
     }
 
     .about-page__video-list {
         flex-direction: row;
-        gap: 30px;
+        gap: 24px;
         justify-content: flex-start;
     }
 
     .about-page__video-item {
-        flex: 1 1 0;
+        flex: 0 0 261px;
+    }
+
+    .about-page__video-thumb {
+        aspect-ratio: 261 / 172;
+    }
+
+    .about-page__map-section {
+        gap: 32px;
+    }
+
+    .about-page__map {
+        aspect-ratio: 1116 / 482;
+    }
+
+    .about-page__contacts-title {
+        padding-bottom: 32px;
+    }
+
+    /* Контакты остаются строкой: адрес 366 и две колонки по 230 px. */
+    .about-page__contacts {
+        gap: 0;
+    }
+
+    .about-page__departments {
+        display: contents;
+    }
+
+    .about-page__department {
+        flex: 0 0 230px;
+    }
+}
+
+/* Планшет 1024: фото над текстом, карточки по 216 px. */
+@media (max-width: 1024px) {
+    .about-page__content {
+        gap: 76px;
+    }
+
+    .about-page__intro {
+        gap: 48px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-page__intro-media {
+        order: -1;
+    }
+
+    .about-page__intro-image {
+        aspect-ratio: 936 / 460;
+    }
+
+    .about-page__poster {
+        aspect-ratio: 936 / 532;
+    }
+
+    .about-page__video-item {
+        flex-basis: 216px;
+    }
+
+    .about-page__video-thumb {
+        aspect-ratio: 216 / 142;
+    }
+
+    .about-page__map-section {
+        gap: 28px;
+    }
+
+    .about-page__map {
+        aspect-ratio: 936 / 482;
+    }
+
+    .about-page__contacts-title {
+        padding-bottom: 28px;
+    }
+}
+
+/* Планшет 768: контакты в колонку, карта 696×360. */
+@media (max-width: 900px) {
+    .about-page__intro-image {
+        aspect-ratio: 696 / 360;
+    }
+
+    .about-page__poster {
+        aspect-ratio: 696 / 396;
+    }
+
+    .about-page__map-section {
+        gap: 36px;
+    }
+
+    .about-page__map {
+        aspect-ratio: 696 / 360;
+    }
+
+    .about-page__contacts-title {
+        padding-bottom: 36px;
     }
 
     .about-page__contacts {
@@ -320,84 +485,51 @@
     }
 
     .about-page__address {
-        display: grid;
         flex: none;
-        gap: 44px;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        min-height: 240px;
+        width: 366px;
     }
 
     .about-page__departments {
-        gap: 60px;
+        display: flex;
+        flex-direction: column;
+        flex: none;
+        gap: 44px;
         margin-left: 0;
         max-width: none;
+        width: 100%;
+    }
+
+    .about-page__department {
+        flex: none;
+        width: 230px;
     }
 }
 
-@media (max-width: 1023px) {
-    .about-page__content {
-        gap: 80px;
-    }
-
-    .about-page__intro {
-        gap: 32px;
-        grid-template-columns: 1fr;
-    }
-
-    .about-page__intro-copy {
-        gap: 16px;
-    }
-
-    .about-page__section-title,
-    .about-page__contacts-title {
-        font-size: var(--text-paragraph-p1-semibold);
-        font-weight: var(--text-paragraph-p1-semibold--font-weight);
-        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
-        line-height: var(--text-paragraph-p1-semibold--line-height);
-    }
-
-    .about-page__department-title {
-        font-size: var(--text-paragraph-p1-semibold);
-        font-weight: var(--text-paragraph-p1-semibold--font-weight);
-        letter-spacing: var(--text-paragraph-p1-semibold--letter-spacing);
-        line-height: var(--text-paragraph-p1-semibold--line-height);
-    }
-
-    .about-page__contacts-title {
-        padding-bottom: 28px;
-    }
-
-    .about-page__contacts {
-        margin-top: 40px;
-    }
-
-    .about-page__map-section {
-        gap: 28px;
-    }
-}
-
-/* Телефон: одна колонка, компактная типографика. */
+/* Телефон 375: одна колонка, карточки видео — горизонтальная прокрутка. */
 @media (max-width: 767px) {
     .about-page__content {
         gap: 48px;
     }
 
     .about-page__intro {
-        gap: 24px;
+        gap: 32px;
     }
 
     .about-page__intro-text {
-        gap: 20px;
+        gap: 16px;
     }
 
     .about-page__intro-copy {
-        gap: 12px;
+        gap: 16px;
     }
 
     .about-page__lead {
-        font-size: var(--text-paragraph-p2-semibold);
-        font-weight: var(--text-paragraph-p2-semibold--font-weight);
-        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
-        line-height: var(--text-paragraph-p2-semibold--line-height);
+        font-size: var(--text-paragraph-p3-semibold);
+        font-weight: var(--text-paragraph-p3-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p3-semibold--line-height);
     }
 
     .about-page__text,
@@ -408,7 +540,7 @@
     }
 
     .about-page__section--video {
-        gap: 24px;
+        gap: 36px;
     }
 
     .about-page__heading-group {
@@ -424,10 +556,10 @@
 
     .about-page__section-title,
     .about-page__contacts-title {
-        font-size: var(--text-paragraph-p2-semibold);
-        font-weight: var(--text-paragraph-p2-semibold--font-weight);
-        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
-        line-height: var(--text-paragraph-p2-semibold--line-height);
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
     }
 
     .about-page__department-title {
@@ -437,8 +569,33 @@
         line-height: var(--text-paragraph-p2-semibold--line-height);
     }
 
+    .about-page__intro-image {
+        aspect-ratio: 343 / 240;
+    }
+
+    .about-page__poster {
+        aspect-ratio: 343 / 220;
+    }
+
     .about-page__video-list {
-        flex-direction: column;
+        gap: 16px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .about-page__video-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .about-page__video-item {
+        flex: 0 0 150px;
+    }
+
+    .about-page__video-thumb {
+        aspect-ratio: 150 / 98;
     }
 
     .about-page__video-title {
@@ -448,39 +605,55 @@
         line-height: var(--text-paragraph-p3-semibold--line-height);
     }
 
+    .about-page__map-section {
+        gap: 16px;
+    }
+
     .about-page__map {
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 343 / 220;
     }
 
     .about-page__contacts-title {
-        padding-bottom: 24px;
+        padding-bottom: 16px;
     }
 
     .about-page__contacts {
         gap: 32px;
-        margin-top: 32px;
+        margin-top: 16px;
     }
 
     .about-page__address {
-        gap: 32px;
-        grid-template-columns: 1fr;
+        gap: 24px;
+        min-height: 0;
+        width: 100%;
+    }
+
+    .about-page__address-group {
+        gap: 8px;
     }
 
     .about-page__departments {
         gap: 32px;
-        grid-template-columns: 1fr;
+        width: 100%;
     }
 
     .about-page__department {
         gap: 20px;
+        width: 230px;
     }
 
     .about-page__links {
         gap: 16px;
     }
 
-    .about-page__contact-link {
+    /* Ссылки отдела на телефоне — P3 SemiBold 14, как в макете 375. */
+    .about-page__links .about-page__contact-link[data-size="medium"] {
+        border: 0;
+        display: flex;
         font-size: var(--text-paragraph-p3-semibold);
+        font-weight: var(--text-paragraph-p3-semibold--font-weight);
+        justify-content: flex-start;
+        letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
         line-height: var(--text-paragraph-p3-semibold--line-height);
     }
 }
