@@ -94,25 +94,38 @@ test.describe("Избранное", () => {
     }) => {
         await addProductToFavorites(page);
 
+        await expect(page.getByRole("list", { name: "Товары в избранном" })).toBeVisible();
         const card = page.locator("article").filter({ hasText: productName }).first();
+        await expect(card).toBeVisible();
         const sizeSelect = card.getByRole("combobox", { name: "Размер" });
-        const sizes = await sizeSelect
-            .locator("option")
-            .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+        await expect(sizeSelect).toBeVisible();
+        await expect(sizeSelect.locator("option").nth(1)).toBeAttached();
+        const sizes = await sizeSelect.locator("option").evaluateAll((options) =>
+            options.map((option) => ({
+                value: (option as HTMLOptionElement).value,
+                label: option.textContent?.trim() ?? "",
+            })),
+        );
+        const selectedSizeLabel = card.locator("[class*='product-card__size-value']");
+        const cartLink = page
+            .getByRole("navigation", { name: "Действия пользователя" })
+            .getByRole("link", { name: /Корзина/ });
         expect(sizes.length).toBeGreaterThan(1);
 
-        await sizeSelect.selectOption(sizes[0]);
+        await sizeSelect.selectOption(sizes[0].value);
+        await expect(sizeSelect).toHaveValue(sizes[0].value);
+        await expect(selectedSizeLabel).toHaveText(sizes[0].label);
         await card.getByRole("button", { name: "В корзину" }).click();
+        await expect(cartLink).toHaveAccessibleName("Корзина, товаров: 1");
         await card.getByRole("button", { name: "В корзину" }).click();
-        await sizeSelect.selectOption(sizes[1]);
+        await expect(cartLink).toHaveAccessibleName("Корзина, товаров: 2");
+        await sizeSelect.selectOption(sizes[1].value);
+        await expect(sizeSelect).toHaveValue(sizes[1].value);
+        await expect(selectedSizeLabel).toHaveText(sizes[1].label);
         await card.getByRole("button", { name: "В корзину" }).click();
+        await expect(cartLink).toHaveAccessibleName("Корзина, товаров: 3");
 
-        await page
-            .getByRole("navigation", { name: "Действия пользователя" })
-            .getByRole("link", {
-                name: /Корзина, товаров: 3/,
-            })
-            .click();
+        await cartLink.click();
         await expect(page.getByRole("heading", { level: 1, name: "Корзина" })).toBeVisible();
         await expect(page.getByText("Товаров, 3 шт.")).toBeVisible();
         const productRows = page
