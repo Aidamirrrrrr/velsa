@@ -38,6 +38,7 @@ export function SearchResultsPage({ query, products }: SearchResultsPageProps) {
                                             product={product}
                                             headingLevel={2}
                                             isFavorite={false}
+                                            showActions={false}
                                             priority={index === 0}
                                         />
                                     </li>

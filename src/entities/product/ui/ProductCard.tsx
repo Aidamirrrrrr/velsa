@@ -48,6 +48,7 @@ export type ProductCardProps = {
     selectedSize?: string;
     defaultSize?: string;
     isFavorite?: boolean;
+    showActions?: boolean;
     onSizeChange?: (size: string) => void;
     onFavoriteToggle?: (productId: string) => void;
     onAddToCart?: (productId: string, size: string) => void;
@@ -61,6 +62,7 @@ export function ProductCard({
     selectedSize,
     defaultSize,
     isFavorite = true,
+    showActions = true,
     onSizeChange,
     onFavoriteToggle,
     onAddToCart,
@@ -190,54 +192,58 @@ export function ProductCard({
                             {availabilityLabel}
                         </p>
                     )}
-                    <div className={styles["product-card__actions"]}>
-                        <Button
-                            variant="secondary"
-                            size="small"
-                            iconOnly
-                            aria-label={
-                                isFavorite ? "Убрать из избранного" : "Добавить в избранное"
-                            }
-                            aria-pressed={isFavorite}
-                            className={styles["product-card__action-button"]}
-                            onClick={() => onFavoriteToggle?.(product.id)}
-                        >
-                            <Icon
-                                name={isFavorite ? "action-heart-filled" : "action-heart-outline"}
-                                size={16}
-                            />
-                        </Button>
-                        {isCompact ? (
+                    {showActions && (
+                        <div className={styles["product-card__actions"]}>
                             <Button
                                 variant="secondary"
                                 size="small"
                                 iconOnly
-                                aria-label={available ? "В корзину" : "Нет в наличии"}
+                                aria-label={
+                                    isFavorite ? "Убрать из избранного" : "Добавить в избранное"
+                                }
+                                aria-pressed={isFavorite}
                                 className={styles["product-card__action-button"]}
-                                onClick={() =>
-                                    selectedVariant &&
-                                    onAddToCart?.(product.id, selectedVariant.value)
-                                }
-                                disabled={!selectedVariant || !available}
+                                onClick={() => onFavoriteToggle?.(product.id)}
                             >
-                                <Icon name="other-shopping-cart-2" size={16} />
+                                <Icon
+                                    name={
+                                        isFavorite ? "action-heart-filled" : "action-heart-outline"
+                                    }
+                                    size={16}
+                                />
                             </Button>
-                        ) : (
-                            <Button
-                                variant="secondary"
-                                size="small"
-                                iconRight={<Icon name="other-shopping-cart-2" size={16} />}
-                                className={styles["product-card__cart-button"]}
-                                onClick={() =>
-                                    selectedVariant &&
-                                    onAddToCart?.(product.id, selectedVariant.value)
-                                }
-                                disabled={!selectedVariant || !available}
-                            >
-                                {available ? "В корзину" : "Нет в наличии"}
-                            </Button>
-                        )}
-                    </div>
+                            {isCompact ? (
+                                <Button
+                                    variant="secondary"
+                                    size="small"
+                                    iconOnly
+                                    aria-label={available ? "В корзину" : "Нет в наличии"}
+                                    className={styles["product-card__action-button"]}
+                                    onClick={() =>
+                                        selectedVariant &&
+                                        onAddToCart?.(product.id, selectedVariant.value)
+                                    }
+                                    disabled={!selectedVariant || !available}
+                                >
+                                    <Icon name="other-shopping-cart-2" size={16} />
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="secondary"
+                                    size="small"
+                                    iconRight={<Icon name="other-shopping-cart-2" size={16} />}
+                                    className={styles["product-card__cart-button"]}
+                                    onClick={() =>
+                                        selectedVariant &&
+                                        onAddToCart?.(product.id, selectedVariant.value)
+                                    }
+                                    disabled={!selectedVariant || !available}
+                                >
+                                    {available ? "В корзину" : "Нет в наличии"}
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </article>

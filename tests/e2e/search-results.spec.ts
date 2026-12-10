@@ -20,6 +20,12 @@ test.describe("Результаты поиска", () => {
         await expect(
             page.getByRole("link", { name: "Вельса Классик", exact: true }),
         ).toHaveAttribute("href", "/product/velsa-classic");
+        await expect(
+            page.getByRole("main").getByRole("button", { name: "Добавить в избранное" }),
+        ).toHaveCount(0);
+        await expect(page.getByRole("main").getByRole("button", { name: "В корзину" })).toHaveCount(
+            0,
+        );
     });
 
     test("ищет по названию категории, описанию и жёсткости", async ({ page }) => {
