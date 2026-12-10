@@ -1,3 +1,5 @@
+import { normalizePhone, validateName, validatePhone } from "@/shared/lib/contact";
+
 /** Поля заявки на обратный звонок. */
 export type CallbackInput = {
     name: string;
@@ -10,26 +12,10 @@ export type CallbackInput = {
 /** Ошибки полей заявки. */
 export type CallbackErrors = Partial<Record<"name" | "city" | "phone" | "consent", string>>;
 
-const MIN_NAME_LENGTH = 2;
-const MAX_NAME_LENGTH = 60;
 const MIN_CITY_LENGTH = 2;
 const MAX_CITY_LENGTH = 60;
-const PHONE_DIGITS = 11;
 
-/**
- * Оставляет в номере только цифры и приводит российский номер к формату `7XXXXXXXXXX`.
- * Десятизначный номер без кода страны получает префикс `7`.
- */
-export function normalizePhone(value: string): string {
-    const digits = value.replace(/\D/g, "");
-    if (digits.length === 10 && digits.startsWith("9")) {
-        return `7${digits}`;
-    }
-    if (digits.length === PHONE_DIGITS && digits.startsWith("8")) {
-        return `7${digits.slice(1)}`;
-    }
-    return digits;
-}
+export { normalizePhone };
 
 /**
  * Проверяет заявку на обратный звонок.
@@ -37,17 +23,14 @@ export function normalizePhone(value: string): string {
  */
 export function validateCallback(input: CallbackInput): CallbackErrors {
     const errors: CallbackErrors = {};
-    const name = input.name.trim();
-
-    if (name.length < MIN_NAME_LENGTH) {
-        errors.name = "Укажите имя: не меньше двух символов.";
-    } else if (name.length > MAX_NAME_LENGTH) {
-        errors.name = "Имя слишком длинное: не больше 60 символов.";
+    const nameError = validateName(input.name);
+    if (nameError) {
+        errors.name = nameError;
     }
 
-    const phone = normalizePhone(input.phone);
-    if (!/^7\d{10}$/.test(phone)) {
-        errors.phone = "Укажите российский номер телефона из 11 цифр.";
+    const phoneError = validatePhone(input.phone);
+    if (phoneError) {
+        errors.phone = phoneError;
     }
 
     const city = input.city?.trim() ?? "";
