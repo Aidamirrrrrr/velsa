@@ -22,4 +22,4 @@
 
 ## Workflow follow-up
 
-- После проверки перевести карточку #144 в In review, создать один draft PR в `main` и дождаться CI; не мержить.
+- После CI и self-review перевести карточку #144 через Testing; после прохождения Review и Testing выполнить squash merge и заархивировать change.
