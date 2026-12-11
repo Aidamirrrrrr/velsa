@@ -1,19 +1,28 @@
+import type { CallbackSource } from "./sources";
+
 /** Поля заявки на обратный звонок. */
 export type CallbackInput = {
     name: string;
     phone: string;
     /** Город необязателен: форма каталога его не собирает. */
     city?: string;
+    company?: string;
+    email?: string;
+    source?: CallbackSource;
     consent: boolean;
 };
 
 /** Ошибки полей заявки. */
-export type CallbackErrors = Partial<Record<"name" | "city" | "phone" | "consent", string>>;
+export type CallbackErrors = Partial<
+    Record<"name" | "city" | "phone" | "consent" | "company" | "email", string>
+>;
 
 const MIN_NAME_LENGTH = 2;
 const MAX_NAME_LENGTH = 60;
 const MIN_CITY_LENGTH = 2;
 const MAX_CITY_LENGTH = 60;
+const MAX_COMPANY_LENGTH = 100;
+const MAX_EMAIL_LENGTH = 254;
 const PHONE_DIGITS = 11;
 
 /**
@@ -55,6 +64,25 @@ export function validateCallback(input: CallbackInput): CallbackErrors {
         errors.city = "Укажите город: от 2 до 60 символов.";
     } else if (city.length > MAX_CITY_LENGTH) {
         errors.city = "Город слишком длинный: не больше 60 символов.";
+    }
+
+    if (input.source === "partners" || input.source === "designers") {
+        const company = input.company?.trim() ?? "";
+        const email = input.email?.trim() ?? "";
+
+        if (!company) {
+            errors.company = "Укажите название компании.";
+        } else if (company.length > MAX_COMPANY_LENGTH) {
+            errors.company = "Название компании слишком длинное.";
+        }
+
+        if (
+            !email ||
+            email.length > MAX_EMAIL_LENGTH ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ) {
+            errors.email = "Укажите корректный email.";
+        }
     }
 
     if (!input.consent) {

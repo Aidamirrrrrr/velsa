@@ -109,6 +109,8 @@ model ProductVariant {
 model CallbackRequest {
   id        String   @id @default(cuid())
   name      String
+  company   String?
+  email     String?
   phone     String
   city      String?
   consent   Boolean  @default(true)

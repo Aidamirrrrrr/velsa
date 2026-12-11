@@ -1,0 +1,39 @@
+.b2b-collaboration-page__content {
+    display: grid;
+    gap: 36px;
+    max-width: 900px;
+}
+
+.b2b-collaboration-page__section,
+.b2b-collaboration-page__form-section {
+    display: grid;
+    gap: 16px;
+}
+
+.b2b-collaboration-page__heading {
+    font-size: var(--text-heading-h8-semibold);
+    font-weight: var(--text-heading-h8-semibold--font-weight);
+    letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+    line-height: var(--text-heading-h8-semibold--line-height);
+    margin: 0;
+}
+
+.b2b-collaboration-page__text {
+    font-size: var(--text-paragraph-p2-regular);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.b2b-collaboration-page__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.b2b-collaboration-page__form-section {
+    max-width: 560px;
+}
