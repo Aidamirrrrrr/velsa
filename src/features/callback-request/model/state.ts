@@ -5,7 +5,14 @@ export type CallbackState = {
     status: "idle" | "success" | "error";
     message?: string;
     errors?: CallbackErrors;
-    values?: { name: string; phone: string; city?: string; consent?: boolean };
+    values?: {
+        name: string;
+        phone: string;
+        city?: string;
+        company?: string;
+        email?: string;
+        consent?: boolean;
+    };
 };
 
 /** Начальное состояние формы до первой отправки. */

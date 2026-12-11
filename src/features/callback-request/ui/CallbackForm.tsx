@@ -14,6 +14,8 @@ type CallbackFormProps = {
     source?: CallbackSource;
     /** Показывать необязательное поле «Город»: сейчас его собирает только главная. */
     withCity?: boolean;
+    /** Показывать обязательные корпоративные поля на B2B-страницах. */
+    withBusinessContacts?: boolean;
     /** Вторая кнопка рядом с отправкой, например звонок в магазин. */
     secondaryAction?: ReactNode;
 };
@@ -26,6 +28,7 @@ type CallbackFormProps = {
 export function CallbackForm({
     source = "catalog-category",
     withCity = false,
+    withBusinessContacts = false,
     secondaryAction,
 }: CallbackFormProps = {}) {
     const [state, formAction, isPending] = useActionState(requestCallback, initialCallbackState);
@@ -48,6 +51,27 @@ export function CallbackForm({
                 defaultValue={state.values?.name}
                 error={state.errors?.name}
             />
+            {withBusinessContacts && (
+                <>
+                    <TextField
+                        name="company"
+                        label="Компания"
+                        autoComplete="organization"
+                        required
+                        defaultValue={state.values?.company}
+                        error={state.errors?.company}
+                    />
+                    <TextField
+                        name="email"
+                        type="email"
+                        label="Email"
+                        autoComplete="email"
+                        required
+                        defaultValue={state.values?.email}
+                        error={state.errors?.email}
+                    />
+                </>
+            )}
             {withCity && (
                 <TextField
                     name="city"

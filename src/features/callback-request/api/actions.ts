@@ -45,15 +45,35 @@ export async function requestCallback(
     const name = String(formData.get("name") ?? "");
     const phoneInput = String(formData.get("phone") ?? "");
     const city = String(formData.get("city") ?? "").trim();
+    const companyInput = String(formData.get("company") ?? "");
+    const emailInput = String(formData.get("email") ?? "");
+    const company = companyInput.trim();
+    const email = emailInput.trim().toLowerCase();
     const consent = formData.get("consent") === "on";
     const source = resolveCallbackSource(formData.get("source"));
 
-    const errors = validateCallback({ name, phone: phoneInput, city, consent });
+    const values = {
+        name,
+        phone: phoneInput,
+        city,
+        company: companyInput,
+        email: emailInput,
+        consent,
+    };
+    const errors = validateCallback({
+        name,
+        phone: phoneInput,
+        city,
+        company,
+        email,
+        source,
+        consent,
+    });
     if (Object.keys(errors).length > 0) {
         return {
             status: "error",
             errors,
-            values: { name, phone: phoneInput, city, consent },
+            values,
         };
     }
 
@@ -62,13 +82,17 @@ export async function requestCallback(
         return {
             status: "error",
             message: "Слишком много заявок за короткое время. Попробуйте позже или позвоните нам.",
-            values: { name, phone: phoneInput, city, consent },
+            values,
         };
     }
 
     const phone = normalizePhone(phoneInput);
     const bucket = Math.floor(Date.now() / DEDUPE_WINDOW_MS);
-    const dedupeKey = createHash("sha256").update(`${phone}:${bucket}`).digest("hex");
+    const dedupeValue =
+        source === "partners" || source === "designers"
+            ? `${source}:${phone}:${bucket}`
+            : `${phone}:${bucket}`;
+    const dedupeKey = createHash("sha256").update(dedupeValue).digest("hex");
 
     try {
         await withSqliteBusyRetry(() =>
@@ -77,6 +101,8 @@ export async function requestCallback(
                     name: name.trim(),
                     phone,
                     city: city || null,
+                    company: source === "partners" || source === "designers" ? company : null,
+                    email: source === "partners" || source === "designers" ? email : null,
                     consent: true,
                     source,
                     dedupeKey,
