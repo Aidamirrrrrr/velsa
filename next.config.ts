@@ -10,9 +10,21 @@ const securityHeaders = [
     },
 ];
 
+const customerHeaders = [
+    { key: "Referrer-Policy", value: "no-referrer" },
+    { key: "Cache-Control", value: "private, no-store" },
+    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    {
+        key: "Content-Security-Policy",
+        value: "frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
+    },
+];
+
 const nextConfig: NextConfig = {
     output: "standalone",
     poweredByHeader: false,
+    // В dev Next по умолчанию печатает аргументы серверных действий, включая секрет входа.
+    logging: { serverFunctions: false },
     reactStrictMode: true,
     async headers() {
         return [
@@ -20,6 +32,8 @@ const nextConfig: NextConfig = {
                 source: "/:path*",
                 headers: securityHeaders,
             },
+            { source: "/login/:path*", headers: customerHeaders },
+            { source: "/account/:path*", headers: customerHeaders },
         ];
     },
 };
