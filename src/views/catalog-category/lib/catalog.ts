@@ -10,6 +10,8 @@ export type BreadcrumbItem = {
 export type CatalogFilters = {
     minPrice?: number;
     maxPrice?: number;
+    /** Только для исправления формы: не участвует в запросе, сортировке и пагинации. */
+    rejectedPriceRange?: { minPrice: number; maxPrice: number };
     firmness: string[];
     size: string[];
 };
@@ -62,8 +64,10 @@ export function parseCatalogFilters(
 ): CatalogFilters {
     let minPrice = parsePrice(firstValue(params.minPrice));
     let maxPrice = parsePrice(firstValue(params.maxPrice));
+    let rejectedPriceRange: CatalogFilters["rejectedPriceRange"];
 
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+        rejectedPriceRange = { minPrice, maxPrice };
         minPrice = undefined;
         maxPrice = undefined;
     }
@@ -71,6 +75,7 @@ export function parseCatalogFilters(
     return {
         minPrice,
         maxPrice,
+        rejectedPriceRange,
         firmness: parseFacetValues(params.firmness, facets.firmness),
         size: parseFacetValues(params.size, facets.size),
     };

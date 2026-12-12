@@ -1,0 +1,224 @@
+.discovery {
+    --discovery-arrow: 40px;
+    --discovery-heading-gap: 36px;
+    --discovery-divider-gap: 56px;
+
+    min-inline-size: 0;
+}
+
+.discovery__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-block-start: 1px solid var(--color-neutral-main-200);
+    padding-block-start: var(--discovery-divider-gap);
+    margin-block-end: var(--discovery-heading-gap);
+}
+
+.discovery__title {
+    color: var(--color-neutral-main-800);
+    font-family: var(--text-heading-h4-semibold--font-family);
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 0;
+}
+
+.discovery__controls {
+    display: flex;
+    flex: none;
+    gap: 12px;
+}
+
+.discovery__controls .discovery__arrow[data-icon-only="true"] {
+    inline-size: var(--discovery-arrow);
+    block-size: var(--discovery-arrow);
+    padding: 0;
+    border-radius: 50%;
+    border-color: transparent;
+    background: var(--color-shades-main-white);
+    color: var(--color-neutral-main-600);
+}
+
+.discovery__controls .discovery__arrow:enabled:hover {
+    background: var(--color-button-secondary-hover-bg);
+    border-color: var(--color-button-secondary-hover-stroke);
+    color: var(--color-button-secondary-hover-text-icon);
+}
+
+.discovery__controls .discovery__arrow:enabled:active {
+    background: var(--color-button-secondary-click-bg);
+    border-color: var(--color-button-secondary-click-stroke);
+    color: var(--color-button-secondary-click-text-icon);
+}
+
+.discovery__controls .discovery__arrow:disabled {
+    color: var(--color-button-disabled-text-icon);
+}
+
+.discovery__arrow:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 3px;
+}
+
+.discovery__list {
+    --discovery-columns: 4;
+    --discovery-column-gap: 30px;
+    --discovery-row-gap: 60px;
+    --discovery-card-width: calc(
+        (100% + var(--discovery-column-gap)) / var(--discovery-columns) -
+            var(--discovery-column-gap)
+    );
+
+    display: grid;
+    grid-template-columns: repeat(var(--discovery-columns), minmax(0, 1fr));
+    gap: var(--discovery-row-gap) var(--discovery-column-gap);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discovery__list--row {
+    /* Скрытые подписи полей позиционируются внутри ряда, а не всего документа. */
+    position: relative;
+    grid-template-columns: none;
+    grid-auto-columns: var(--discovery-card-width);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.discovery__item {
+    composes: control from "@/shared/ui/size-picker.module.css";
+    display: flex;
+    justify-content: center;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+}
+
+.discovery__item label:has(> select) {
+    background: var(--color-button-secondary-default-bg);
+    border-color: var(--color-button-secondary-default-stroke);
+    color: var(--color-button-secondary-default-text-icon);
+}
+
+.discovery__item label:has(> select:enabled):hover {
+    background: var(--color-button-secondary-hover-bg);
+    border-color: var(--color-button-secondary-hover-stroke);
+    color: var(--color-button-secondary-hover-text-icon);
+}
+
+.discovery__item label:has(> select:enabled):active {
+    background: var(--color-button-secondary-click-bg);
+    border-color: var(--color-button-secondary-click-stroke);
+    color: var(--color-button-secondary-click-text-icon);
+}
+
+.discovery__item label:has(> select:disabled) {
+    background: var(--color-button-disabled-bg);
+    color: var(--color-button-disabled-text-icon);
+}
+
+/* Значение уже напечатано рядом с шевроном. Невидимый текст нативной
+   кнопки не должен удлинять прокрутку за последнюю карточку. */
+.discovery__item select {
+    min-inline-size: 0;
+    padding: 0;
+    overflow: clip;
+}
+
+.discovery__item select + span {
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .discovery__item label:has(> select) {
+        transition:
+            background-color 120ms ease,
+            border-color 120ms ease,
+            color 120ms ease;
+    }
+}
+
+@media (max-width: 1439px) {
+    .discovery__list {
+        --discovery-columns: 3;
+    }
+}
+
+@media (max-width: 1023px) {
+    .discovery {
+        --discovery-heading-gap: 28px;
+        --discovery-divider-gap: 48px;
+    }
+
+    .discovery__title {
+        font-size: var(--text-heading-h5-semibold);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .discovery__list {
+        --discovery-columns: 2;
+        --discovery-column-gap: 24px;
+        --discovery-row-gap: 48px;
+    }
+}
+
+@media (max-width: 767px) {
+    .discovery {
+        --discovery-arrow: 32px;
+        --discovery-heading-gap: 16px;
+        --discovery-divider-gap: 32px;
+    }
+
+    .discovery__title {
+        font-size: var(--text-heading-h8-semibold);
+        line-height: var(--text-heading-h8-semibold--line-height);
+    }
+
+    .discovery__arrow .discovery__icon {
+        inline-size: 16px;
+        block-size: 16px;
+    }
+
+    .discovery__list {
+        --discovery-column-gap: 15px;
+        --discovery-row-gap: 16px;
+    }
+}
+
+/* Между опорными ширинами компактные карточки занимают свободные места. */
+@media (min-width: 512px) and (max-width: 767px) {
+    .discovery__list {
+        --discovery-columns: 3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .discovery__list--row {
+        scroll-behavior: auto;
+    }
+}
+
+@media (scripting: none) {
+    .discovery__controls {
+        display: none;
+    }
+
+    .discovery__list--row {
+        scrollbar-width: auto;
+    }
+}
+
+/* Без гидратации доступна исходная карточка Normal с названиями и ценами. */
+@media (scripting: none) and (max-width: 767px) {
+    .discovery__list {
+        --discovery-columns: 1;
+    }
+}

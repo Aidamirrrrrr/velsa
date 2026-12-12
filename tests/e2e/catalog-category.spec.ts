@@ -7,6 +7,16 @@ async function openSorting(page: Page, currentLabel: string) {
     await page.locator("summary").filter({ hasText: currentLabel }).click();
 }
 
+async function openFilters(page: Page) {
+    await expect(page.locator("next-route-announcer")).toBeAttached();
+    const trigger = page.locator("summary").filter({ hasText: "Все фильтры" });
+    await expect(trigger).toHaveAccessibleName("Все фильтры");
+    await expect(page.getByRole("form", { name: "Фильтры каталога" })).toBeHidden();
+    await trigger.press("Enter");
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole("form", { name: "Фильтры каталога" })).toBeVisible();
+}
+
 test.describe("Страница категории", () => {
     test("показывает заголовок, товары, сортировку и SEO-блок", async ({ page }) => {
         const response = await page.goto("/catalog/mattresses");
@@ -55,6 +65,7 @@ test.describe("Страница категории", () => {
             "page",
         );
 
+        await openFilters(page);
         await page.getByRole("checkbox", { name: "Средняя" }).check();
         await page.getByRole("checkbox", { name: "90×200" }).check();
         await page.getByLabel("Минимальная цена").fill("20000");
@@ -79,6 +90,7 @@ test.describe("Страница категории", () => {
         await page.getByRole("link", { name: "Сбросить фильтры" }).first().click();
 
         await expect(page).toHaveURL(/\/catalog\/mattresses\?sort=price-desc$/);
+        await openFilters(page);
         await expect(page.getByRole("checkbox", { name: "Средняя" })).not.toBeChecked();
         await expect(page.getByRole("checkbox", { name: "90×200" })).not.toBeChecked();
         await expect(page.getByLabel("Минимальная цена")).toHaveValue("");
@@ -89,6 +101,9 @@ test.describe("Страница категории", () => {
         await page.setViewportSize({ width: 375, height: 900 });
         await page.goto("/catalog/mattresses");
 
+        await openFilters(page);
+        await page.keyboard.press("Tab");
+        await expect(page.getByLabel("Минимальная цена")).toBeFocused();
         const firmness = page.getByRole("checkbox", { name: "Средняя" });
         await expect(firmness).toBeVisible();
         await expect(firmness).not.toBeChecked();
@@ -103,6 +118,7 @@ test.describe("Страница категории", () => {
             "/catalog/mattresses?minPrice=20000&maxPrice=50000&firmness=%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D1%8F%D1%8F&size=90%C3%97200",
         );
 
+        await expect(page.getByRole("form", { name: "Фильтры каталога" })).toBeVisible();
         await expect(page.getByRole("checkbox", { name: "90×200" })).toBeChecked();
         await expect(page.getByRole("checkbox", { name: "Средняя" })).toBeChecked();
         await expect(page.locator("article").first()).toBeVisible();
@@ -121,6 +137,7 @@ test.describe("Страница категории", () => {
     test("нулевая фильтрованная выдача предлагает сброс", async ({ page }) => {
         await page.goto("/catalog/mattresses?minPrice=999999999");
 
+        await expect(page.getByLabel("Минимальная цена")).toHaveValue("999999999");
         await expect(
             page.getByRole("heading", {
                 level: 2,

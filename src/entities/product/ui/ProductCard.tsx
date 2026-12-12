@@ -49,6 +49,8 @@ export type ProductCardProps = {
     defaultSize?: string;
     isFavorite?: boolean;
     showActions?: boolean;
+    /** Оставляет ссылку доступной, пока выбор размера и действия не готовы. */
+    controlsDisabled?: boolean;
     onSizeChange?: (size: string) => void;
     onFavoriteToggle?: (productId: string) => void;
     onAddToCart?: (productId: string, size: string) => void;
@@ -63,6 +65,7 @@ export function ProductCard({
     defaultSize,
     isFavorite = true,
     showActions = true,
+    controlsDisabled = false,
     onSizeChange,
     onFavoriteToggle,
     onAddToCart,
@@ -167,7 +170,7 @@ export function ProductCard({
                                 className={styles["product-card__select"]}
                                 value={selectedVariant?.value ?? ""}
                                 onChange={(event) => handleSizeChange(event.currentTarget.value)}
-                                disabled={product.sizes.length === 0}
+                                disabled={controlsDisabled || product.sizes.length === 0}
                             >
                                 {product.sizes.map((option) => (
                                     <option value={option.value} key={option.value}>
@@ -202,6 +205,7 @@ export function ProductCard({
                                     isFavorite ? "Убрать из избранного" : "Добавить в избранное"
                                 }
                                 aria-pressed={isFavorite}
+                                disabled={controlsDisabled}
                                 className={styles["product-card__action-button"]}
                                 onClick={() => onFavoriteToggle?.(product.id)}
                             >
@@ -223,7 +227,7 @@ export function ProductCard({
                                         selectedVariant &&
                                         onAddToCart?.(product.id, selectedVariant.value)
                                     }
-                                    disabled={!selectedVariant || !available}
+                                    disabled={controlsDisabled || !selectedVariant || !available}
                                 >
                                     <Icon name="other-shopping-cart-2" size={16} />
                                 </Button>
@@ -237,7 +241,7 @@ export function ProductCard({
                                         selectedVariant &&
                                         onAddToCart?.(product.id, selectedVariant.value)
                                     }
-                                    disabled={!selectedVariant || !available}
+                                    disabled={controlsDisabled || !selectedVariant || !available}
                                 >
                                     {available ? "В корзину" : "Нет в наличии"}
                                 </Button>
