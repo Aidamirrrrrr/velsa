@@ -1,13 +1,14 @@
 import NextLink from "next/link";
 
 import { contacts, socialLinks } from "@/shared/config/site";
-import { Icon, Logo } from "@/shared/ui";
+import { CONTACTS_PATH } from "@/shared/config/supportPath";
+import { Icon, Logo, SectionLink } from "@/shared/ui";
 
 import { footerSections, legalLinks } from "../config/navigation";
 import { FooterAccordion } from "./FooterAccordion";
 import styles from "./footer.module.css";
 
-function SocialList({ className }: { className: string }) {
+function SocialList({ className, iconSize = 24 }: { className: string; iconSize?: 16 | 24 }) {
     return (
         <ul className={className}>
             {socialLinks.map((social) => (
@@ -19,7 +20,7 @@ function SocialList({ className }: { className: string }) {
                         rel="noopener noreferrer"
                         aria-label={social.label}
                     >
-                        <Icon name={social.icon} />
+                        <Icon name={social.icon} size={iconSize} />
                     </a>
                 </li>
             ))}
@@ -42,12 +43,12 @@ export function Footer() {
                                     <ul className={styles.footer__links}>
                                         {section.links.map((link) => (
                                             <li key={link.href}>
-                                                <NextLink
+                                                <SectionLink
                                                     href={link.href}
                                                     className={styles.footer__link}
                                                 >
                                                     {link.label}
-                                                </NextLink>
+                                                </SectionLink>
                                             </li>
                                         ))}
                                     </ul>
@@ -70,8 +71,7 @@ export function Footer() {
                                 Напишите или позвоните нам
                             </p>
                             <p className={styles["footer__contact-text"]}>
-                                Консультанты Velsa готовы ответить на любой ваш вопрос.
-                                <br />
+                                Консультанты Velsa готовы ответить на любой ваш вопрос. <br />
                                 Тел.:{" "}
                                 <a
                                     href={contacts.phoneHref}
@@ -82,13 +82,17 @@ export function Footer() {
                             </p>
                         </div>
                         <SocialList
+                            iconSize={16}
                             className={`${styles.footer__socials} ${styles["footer__socials--mobile"]}`}
                         />
                         <div className={styles["footer__contact-buttons"]}>
-                            <NextLink href="/contacts" className={styles["footer__contact-button"]}>
+                            <SectionLink
+                                href={CONTACTS_PATH}
+                                className={styles["footer__contact-button"]}
+                            >
                                 Консультация
-                                <Icon name="action-phone-call" size={16} />
-                            </NextLink>
+                                <Icon name="social-max" size={16} />
+                            </SectionLink>
                             <a
                                 href={contacts.emailHref}
                                 className={styles["footer__contact-button"]}

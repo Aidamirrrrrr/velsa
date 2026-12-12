@@ -1,3 +1,5 @@
+import { CONTACTS_PATH } from "@/shared/config/supportPath";
+
 /** Ссылка навигации оболочки. */
 export type ShellLink = {
     href: string;
@@ -11,7 +13,7 @@ export const topLinks: ShellLink[] = [
     { href: "/about", label: "О компании" },
     { href: "/delivery", label: "Доставка и оплата" },
     { href: "/partners", label: "Партнерам", expandable: true },
-    { href: "/contacts", label: "Контакты" },
+    { href: CONTACTS_PATH, label: "Контакты" },
 ];
 
 /** Категории меню каталога. */
@@ -26,6 +28,6 @@ export const mobileSecondaryLinks: ShellLink[] = [
     { href: "/about", label: "О компании" },
     { href: "/delivery", label: "Доставка и оплата" },
     { href: "/partners", label: "Партнерам" },
-    { href: "/contacts", label: "Контакты" },
+    { href: CONTACTS_PATH, label: "Контакты" },
     { href: "/warranty", label: "Гарантия" },
 ];

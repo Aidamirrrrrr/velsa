@@ -5,7 +5,7 @@ export type { LinkProps } from "./link";
 export { Checkbox, Radio, Toggle } from "./controls";
 export { Select, TextArea, TextField } from "./fields";
 export type { SelectOption } from "./fields";
-export { Dropdown, Navigation, Pagination, PaginationLinks } from "./navigation";
+export { Dropdown, Navigation, Pagination, PaginationLinks, SectionLink } from "./navigation";
 export type { NavigationItem, PaginationLinksProps } from "./navigation";
 export { Modal } from "./modal";
 export { Icon, iconRegistry } from "./icon";
