@@ -1,0 +1,42 @@
+name: Migration image comparison
+
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - ".github/workflows/migration-image.yml"
+            - "scripts/docker/migration-*"
+            - "Dockerfile"
+            - ".dockerignore"
+            - "prisma/**/*.prisma"
+            - "prisma/migrations/**"
+            - "prisma.config.ts"
+            - "package.json"
+            - "package-lock.json"
+
+permissions:
+    contents: read
+
+concurrency:
+    group: migration-image-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    compare:
+        name: Compare migration images
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@v7.2.0
+              with:
+                  node-version: 24
+
+            - name: Measure both targets and verify isolated SQLite
+              env:
+                  MIGRATION_SHA: ${{ github.sha }}
+              run: node scripts/docker/migration-image.mjs
