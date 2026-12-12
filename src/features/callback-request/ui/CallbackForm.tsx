@@ -1,8 +1,9 @@
 "use client";
+import { ConsentField, usePolicyVersion } from "@/shared/ui/consent/ConsentField";
 
 import { useActionState, type ReactNode } from "react";
 
-import { Button, Checkbox, TextField } from "@/shared/ui";
+import { Button, TextField, TextArea, PhoneField } from "@/shared/ui";
 
 import { requestCallback } from "../api/actions";
 import type { CallbackSource } from "../model/sources";
@@ -12,7 +13,7 @@ import styles from "./CallbackForm.module.css";
 type CallbackFormProps = {
     /** Источник заявки, который сохраняет server action. */
     source?: CallbackSource;
-    /** Показывать необязательное поле «Город»: сейчас его собирает только главная. */
+    /** Показывать необязательное поле «Город»: на главной и в корпоративной форме. */
     withCity?: boolean;
     /** Показывать обязательные корпоративные поля на B2B-страницах. */
     withBusinessContacts?: boolean;
@@ -31,6 +32,7 @@ export function CallbackForm({
     withBusinessContacts = false,
     secondaryAction,
 }: CallbackFormProps = {}) {
+    const policyVersion=usePolicyVersion();
     const [state, formAction, isPending] = useActionState(requestCallback, initialCallbackState);
 
     if (state.status === "success") {
@@ -42,8 +44,9 @@ export function CallbackForm({
     }
 
     return (
-        <form action={formAction} className={styles["callback-form"]} noValidate>
+        <form action={formAction} aria-busy={isPending} className={[styles["callback-form"],withBusinessContacts&&styles["callback-form--business"]].filter(Boolean).join(" ")} noValidate>
             <input type="hidden" name="source" value={source} />
+            <div className={styles["callback-form__contacts"]}>
             <TextField
                 name="name"
                 label="Ваше имя"
@@ -81,9 +84,8 @@ export function CallbackForm({
                     error={state.errors?.city}
                 />
             )}
-            <TextField
+            <PhoneField
                 name="phone"
-                type="tel"
                 label="Телефон"
                 autoComplete="tel"
                 inputMode="tel"
@@ -91,12 +93,10 @@ export function CallbackForm({
                 defaultValue={state.values?.phone}
                 error={state.errors?.phone}
             />
-            <Checkbox
-                name="consent"
-                label="Согласен на обработку персональных данных"
-                defaultChecked={state.values?.consent}
-                error={state.errors?.consent}
-            />
+            </div>
+            <div className={styles["callback-form__response"]}>
+            {withBusinessContacts&&<TextArea label="Текст запроса" name="message" placeholder="Введите текст запроса" rows={6} maxLength={100} description="До 100 символов" defaultValue={state.values?.message} error={state.errors?.message}/>}
+            <ConsentField checked={state.values?.consent} error={state.errors?.consent} />
             {state.message && (
                 <p className={styles["callback-form__message"]} role="alert">
                     {state.message}
@@ -104,10 +104,10 @@ export function CallbackForm({
             )}
             <div className={styles["callback-form__actions"]}>
                 {secondaryAction}
-                <Button type="submit" size="large" disabled={isPending}>
+                <Button type="submit" size="large" disabled={isPending || !policyVersion}>
                     {isPending ? "Отправляем" : "Отправить"}
                 </Button>
             </div>
-        </form>
+        </div></form>
     );
 }

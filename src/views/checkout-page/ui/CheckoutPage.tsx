@@ -1,4 +1,4 @@
-import { CheckoutForm } from "@/features/checkout";
+import { CheckoutForm,type CheckoutOptions } from "@/features/checkout";
 import { PURCHASE_STEPS, PURCHASE_STEPS_TITLE } from "@/shared/config";
 import { Icon, Link } from "@/shared/ui";
 
@@ -21,7 +21,7 @@ function PurchaseSteps() {
 }
 
 /** Страница оформления заказа по макету `1817:38326`. */
-export function CheckoutPage() {
+export function CheckoutPage({options}:{options?:CheckoutOptions}) {
     return (
         <div className={styles["checkout-page"]}>
             <div className={styles["checkout-page__container"]}>
@@ -34,7 +34,7 @@ export function CheckoutPage() {
                     Вернуться в корзину
                 </Link>
                 <h1 className={styles["checkout-page__title"]}>Оформление заказа</h1>
-                <CheckoutForm aside={<PurchaseSteps />} />
+                <CheckoutForm options={options} aside={<PurchaseSteps />} />
             </div>
         </div>
     );

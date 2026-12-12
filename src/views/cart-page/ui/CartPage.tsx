@@ -1,9 +1,9 @@
 "use client";
 
 import NextLink from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { useCartStore, type CartItem } from "@/entities/cart";
+import { checkoutHref, useCartStore, type CartItem } from "@/entities/cart";
 import type { ProductCardProduct } from "@/entities/product";
 import { Icon } from "@/shared/ui";
 import { ProductCarousel } from "@/widgets/product-carousel";
@@ -16,12 +16,13 @@ import styles from "./CartPage.module.css";
 
 type CartPageProps = {
     recommended: ProductCardProduct[];
+    saved?:ReactNode;
 };
 
 const subscribe = () => () => {};
 
 /** Страница корзины: товары из localStorage, выбор, итог и рекомендации. */
-export function CartPage({ recommended }: CartPageProps) {
+export function CartPage({ recommended, saved }: CartPageProps) {
     const items = useCartStore((state) => state.items);
     const addItem = useCartStore((state) => state.addItem);
     const removeItem = useCartStore((state) => state.removeItem);
@@ -126,7 +127,7 @@ export function CartPage({ recommended }: CartPageProps) {
                         </noscript>
                     </div>
                 ) : items.length === 0 ? (
-                    <EmptyCart />
+                    <div className={styles.cart__rail}><EmptyCart />{saved}</div>
                 ) : (
                     <div className={styles["cart__layout"]}>
                         <div className={styles["cart__main"]}>
@@ -173,7 +174,7 @@ export function CartPage({ recommended }: CartPageProps) {
                             </ul>
                         </div>
 
-                        <CartSummary total={total} count={count} hasSelected={hasSelected} />
+                        <div className={styles.cart__rail}><CartSummary href={checkoutHref(items,selectedItems)} total={total} count={count} hasSelected={hasSelected} />{saved}</div>
                     </div>
                 )}
 

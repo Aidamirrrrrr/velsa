@@ -2,7 +2,8 @@
 
 import { createHash } from "node:crypto";
 
-import { headers } from "next/headers";
+import { getClientIp } from "@/shared/api/clientAddress";
+import { acceptedVersion } from "@/shared/api/legal";
 
 import { prisma } from "@/shared/api/prisma";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
@@ -17,12 +18,6 @@ const DEDUPE_WINDOW_MS = 60 * 1000;
 /** Код Prisma для нарушения уникального ограничения. */
 const UNIQUE_VIOLATION = "P2002";
 
-/** Возвращает адрес клиента для ограничения частоты заявок. */
-async function getClientIp(): Promise<string> {
-    const requestHeaders = await headers();
-    const forwarded = requestHeaders.get("x-forwarded-for");
-    return forwarded?.split(",")[0]?.trim() || requestHeaders.get("x-real-ip") || "local";
-}
 
 function isUniqueViolation(error: unknown): boolean {
     return (
@@ -42,11 +37,15 @@ export async function requestCallback(
     _previous: CallbackState,
     formData: FormData,
 ): Promise<CallbackState> {
+    if (!(formData instanceof FormData)) return {status:"error",message:"Обновите страницу и повторите попытку."};
+    const policyVersion=acceptedVersion(formData);
+    if(formData.get("consent")==="on"&&!policyVersion) return {status:"error",message:"Перед отправкой откройте актуальную политику и обновите страницу."};
     const name = String(formData.get("name") ?? "");
     const phoneInput = String(formData.get("phone") ?? "");
     const city = String(formData.get("city") ?? "").trim();
     const companyInput = String(formData.get("company") ?? "");
     const emailInput = String(formData.get("email") ?? "");
+    const message = String(formData.get("message")??"").trim();
     const company = companyInput.trim();
     const email = emailInput.trim().toLowerCase();
     const consent = formData.get("consent") === "on";
@@ -58,6 +57,7 @@ export async function requestCallback(
         city,
         company: companyInput,
         email: emailInput,
+        message,
         consent,
     };
     const errors = validateCallback({
@@ -66,6 +66,7 @@ export async function requestCallback(
         city,
         company,
         email,
+        message,
         source,
         consent,
     });
@@ -104,6 +105,8 @@ export async function requestCallback(
                     company: source === "partners" || source === "designers" ? company : null,
                     email: source === "partners" || source === "designers" ? email : null,
                     consent: true,
+                    policyVersion,
+                    message:source==="partners"||source==="designers"?message||null:null,
                     source,
                     dedupeKey,
                 },
@@ -116,7 +119,7 @@ export async function requestCallback(
                 message: "Заявка уже принята. Специалист Velsa перезвонит в течение рабочего дня.",
             };
         }
-        throw error;
+        return { status:"error",message:"Не удалось сохранить заявку. Повторите попытку позже.", values };
     }
 
     return {

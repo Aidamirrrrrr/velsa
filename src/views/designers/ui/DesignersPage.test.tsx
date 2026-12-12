@@ -8,11 +8,11 @@ describe("Страница для дизайнеров", () => {
         render(<DesignersPage />);
 
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Дизайнерам");
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Предлагаем партнерство дизайнерам интерьера");
         expect(
             screen.getByRole("heading", {
                 level: 2,
-                name: "Матрасы Velsa для ваших проектов",
+                name: "Преимущества работы с нами",
             }),
         ).toBeInTheDocument();
 

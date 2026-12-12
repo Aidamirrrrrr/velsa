@@ -57,6 +57,10 @@ describe("buildOrder", () => {
         });
     });
 
+    it("учитывает остаток по всем размерам одного товара",()=>{
+        const result=buildOrder([{productId:"m1",size:"80x200",quantity:2},{productId:"m1",size:"160x200",quantity:2}],[mattress]);
+        expect(result.ok).toBe(false);
+    });
     it.each([
         ["неизвестный товар", [{ productId: "x", quantity: 1 }], /нет в каталоге/],
         ["неизвестный размер", [{ productId: "m1", size: "90x190", quantity: 1 }], /Размер 90x190/],

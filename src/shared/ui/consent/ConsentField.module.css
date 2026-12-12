@@ -1,0 +1,5 @@
+.consent {display:grid;min-width:0;gap:6px;overflow-wrap:anywhere}
+.consent__text{margin:0;color:var(--color-neutral-main-700);font-size:13px;line-height:1.45}
+.consent__text a{color:inherit;text-underline-offset:3px;text-decoration:underline}
+.consent__text a:hover{color:var(--color-primary)}
+.consent__text a:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}

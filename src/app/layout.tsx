@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import {connection} from "next/server";
+import { legalDocument } from "@/shared/api/legal";
+import { PolicyContext } from "@/shared/ui/consent/ConsentField";
 import localFont from "next/font/local";
 
 import { Footer } from "@/widgets/footer";
@@ -42,11 +45,13 @@ export const metadata: Metadata = {
     },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+    await connection();
+    const version=legalDocument("privacy")?.version??null;
     return (
         <html lang="ru" className={`${inter.variable} ${onest.variable}`}>
             <body>
-                <Providers>
+                <Providers><PolicyContext value={version}>
                     <a className="app-skip-link" href="#main">
                         К содержимому
                     </a>
@@ -55,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                         {children}
                     </main>
                     <Footer />
-                </Providers>
+                </PolicyContext></Providers>
             </body>
         </html>
     );

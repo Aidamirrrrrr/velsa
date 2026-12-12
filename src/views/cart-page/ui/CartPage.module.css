@@ -536,3 +536,7 @@
         transition: none;
     }
 }
+
+.cart__rail{min-width:0;display:grid;gap:24px}
+.cart__item-tools{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.cart__item-tools button[aria-pressed=true]{color:var(--color-primary)}

@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useActionState, useState } from "react";
 import { Button, Icon, TextField } from "@/shared/ui";
 import { logout, updateName } from "../api/actions";
@@ -65,6 +66,7 @@ export function AccountPanel({ profile }: { profile: Profile }) {
                     {saving ? "Сохраняем…" : "Сохранить изменения"}
                 </Button>
             </form>
+            <NextLink className="ui-link" href="/cart">Моя корзина и сохранённая копия</NextLink>
             <form className={styles.auth__form} action={exit} aria-busy={leaving}>
                 {exitState === "unavailable" && (
                     <p role="alert" className={styles.auth__error}>

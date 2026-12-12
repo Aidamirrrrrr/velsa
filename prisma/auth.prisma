@@ -4,6 +4,9 @@ model Customer {
   name      String?
   createdAt DateTime          @default(now())
   sessions  CustomerSession[]
+  savedCart SavedCart?
+  addresses CustomerAddress[]
+  orders    Order[]
 
   @@map("customers")
 }

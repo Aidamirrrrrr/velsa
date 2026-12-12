@@ -1,0 +1,44 @@
+/// Только идентификаторы, размеры и количество. Цены не храним.
+model SavedCart {
+  customerId String   @id
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  revision   String   @unique
+  lines      String
+  savedAt    DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@map("saved_carts")
+}
+
+model CustomerAddress {
+  id            String   @id @default(cuid())
+  customerId    String
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  address       String
+  policyVersion String
+  createdAt     DateTime @default(now())
+
+  @@unique([customerId, address])
+  @@index([customerId, createdAt])
+  @@map("customer_addresses")
+}
+
+/// События изменения статуса. Никаких контактов, текста заказа, cookie и секретов.
+model StaffEvent {
+  id        String   @id @default(cuid())
+  actorId   String
+  requestId String   @unique
+  action    String
+  role      String
+  entity    String
+  entityId  String
+  previous  String
+  next      String
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entity, entityId, createdAt])
+  @@index([createdAt])
+  @@map("staff_events")
+}

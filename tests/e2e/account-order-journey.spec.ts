@@ -1,0 +1,136 @@
+import {randomUUID} from "node:crypto";
+import {expect,test,type Page} from "@playwright/test";
+import {localLogin} from "./helpers/localLogin";
+
+test.use({trace:"off"});
+
+async function addSizes(page:Page){
+    await page.goto("/product/velsa-classic");
+    for(const [index,size] of ["80×190","160×200"].entries()){
+        await page.getByLabel("Размеры").selectOption(size);
+        await page.getByRole("button",{name:"В корзину",exact:true}).first().click();
+        await expect(page.getByRole("link",{name:"Корзина, товаров: "+(index+1)})).toBeVisible();
+    }
+    await page.getByRole("link",{name:"Корзина, товаров: 2"}).click();
+    await expect(page.getByRole("checkbox",{name:/160×200/})).toBeChecked();
+}
+
+async function fits(page:Page){
+    await page.evaluate(async()=>{await document.fonts.ready});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);
+}
+
+test("Выбор размера, адрес покупателя, заказ, менеджер и сводка владельца",async({page,browser,baseURL})=>{
+    test.setTimeout(100000);
+    const hydration:string[]=[];
+    page.on("console",message=>{if(message.type()==="error"&&/hydration|didn't match|server rendered/i.test(message.text()))hydration.push(message.text())});
+    await localLogin(page,baseURL,randomUUID()+"@example.test");
+    await expect(page.getByRole("link",{name:"Рабочий кабинет"})).toHaveCount(0);
+    await page.getByText("Добавить адрес",{exact:true}).click();
+    await page.getByLabel("Адрес доставки",{exact:true}).fill("Тестовый город, дом 1");
+    await page.getByLabel("Согласен на обработку персональных данных").check();
+    await page.getByRole("button",{name:"Сохранить адрес"}).click();
+    await expect(page.getByText("Адрес сохранён",{exact:true})).toBeVisible();
+
+    await addSizes(page);
+    await page.getByRole("checkbox",{name:/160×200/}).press("Space");
+    await page.getByRole("link",{name:"Перейти к оформлению"}).press("Enter");
+    await expect(page).toHaveURL(/\/checkout#selected=/);
+    const products=page.getByRole("list",{name:"Состав заказа"});
+    await expect(products.getByRole("listitem")).toHaveCount(1);
+    await expect(products).toContainText("80×190");
+    await page.getByLabel("Адрес из личного кабинета").selectOption({label:"Тестовый город, дом 1"});
+    await page.getByLabel("Имя*").fill("Тестовый клиент");
+    await page.getByLabel("Телефон*").fill("+7 900 000-00-02");
+    await page.getByLabel("Согласен на обработку персональных данных").check();
+    await page.getByRole("button",{name:"Оформить заказ"}).click();
+    const success=page.getByRole("heading",{name:/Заказ № \d+ оформлен/});
+    await expect(success).toBeVisible();
+    const number=(await success.innerText()).match(/\d+/)?.[0];
+    if(!number)throw Error("Нет номера заказа");
+    await page.goto("/cart");
+    await expect(page.getByRole("checkbox",{name:/160×200/})).toBeChecked();
+    await expect(page.getByRole("checkbox",{name:/80×190/})).toHaveCount(0);
+    await page.goto("/account");
+    await page.getByText("Тестовый город, дом 1",{exact:true}).click();
+    await page.getByRole("button",{name:"Удалить адрес"}).click();
+    await expect(page.getByText("Адрес удалён из кабинета")).toBeVisible();
+    await page.getByText("№ "+number+" · Новый").click();
+    await expect(page.getByText("Адрес: Тестовый город, дом 1")).toBeVisible();
+    expect(hydration).toEqual([]);
+
+    const staff=await browser.newPage({baseURL});
+    try{
+       const seed=process.env.PW_VELSA_RUN;
+       if(!seed)throw Error("Нет изолированной тестовой сессии");
+       await localLogin(staff,baseURL,"manager-"+seed+"@example.test");
+       await staff.getByRole("link",{name:"Рабочий кабинет"}).click();
+       await expect(staff.getByRole("link",{name:"Журнал",exact:true})).toHaveCount(0);
+       await staff.getByLabel("Номер заказа").fill(number);
+       await staff.getByRole("button",{name:"Применить"}).click();
+       const card=staff.getByRole("article").filter({hasText:"Заказ № "+number});
+       await card.getByText(/Состав на/).click();
+       await expect(card).toContainText("80×190");
+       await expect(card).not.toContainText("160×200");
+       await card.getByRole("button",{name:"Подтвердить заказ"}).click();
+       await staff.getByRole("dialog").getByRole("button",{name:"Сохранить статус"}).click();
+       await expect(card.getByText("Подтверждён",{exact:true})).toBeVisible();
+       await staff.goto("/staff?tab=events");
+       await expect(staff.getByRole("heading",{name:"Журнал"})).toHaveCount(0);
+       await page.reload();
+       await expect(page.getByText("№ "+number+" · Подтверждён")).toBeVisible();
+
+       await staff.goto("/account");
+       await staff.getByRole("button",{name:"Выйти",exact:true}).click();
+       await expect(staff).toHaveURL(/\/login$/);
+       await localLogin(staff,baseURL,"owner-"+seed+"@example.test");
+       await staff.getByRole("link",{name:"Рабочий кабинет"}).click();
+       await staff.getByRole("link",{name:"Активность",exact:true}).click();
+       for(const width of [1920,768,375,360]){
+            await staff.setViewportSize({width,height:900});
+            await expect(staff.getByText("Смена статуса заказа · 1")).toBeVisible();
+            await fits(staff);
+       }
+       await staff.getByRole("link",{name:"Показать события"}).press("Enter");
+       await expect(staff.getByRole("article")).toHaveCount(1);
+       await expect(staff.getByRole("article")).toContainText("Новый → Подтверждён");
+       await expect(staff.getByRole("article")).not.toContainText("Тестовый клиент");
+       await fits(staff);
+    }finally{await staff.close()}
+});
+
+test("Сохранённая копия на двух устройствах: отдельный вход, подтверждение и удаление",async({page,browser,baseURL})=>{
+    test.setTimeout(140000);
+    const email=randomUUID()+"@example.test";
+    await localLogin(page,baseURL,email);
+    const firstLogin=Date.now();
+    await addSizes(page);
+    await page.getByRole("button",{name:"Сохранить корзину"}).click();
+    await expect(page.getByText("Корзина сохранена в кабинете.")).toBeVisible();
+    const second=await browser.newPage({baseURL,viewport:{width:375,height:850}});
+    try{
+       await second.goto("/cart");
+       await expect(second.getByRole("button",{name:"Восстановить"})).toHaveCount(0);
+       // Каждый браузер получает своё письмо: серверное ограничение в 60 секунд не отключаем.
+       await expect.poll(()=>Date.now()-firstLogin,{timeout:70000,intervals:[3000]}).toBeGreaterThan(60000);
+       await localLogin(second,baseURL,email);
+       await second.getByRole("link",{name:"Моя корзина и сохранённая копия"}).click();
+       await second.getByRole("button",{name:"Восстановить"}).press("Enter");
+       const dialog=second.getByRole("dialog",{name:"Проверьте состав корзины"});
+       await expect(dialog).toContainText("80×190");
+       await expect(dialog).toContainText("160×200");
+       await fits(second);
+       await second.keyboard.press("Escape");
+       await expect(dialog).toHaveCount(0);
+       await expect(second.getByRole("button",{name:"Восстановить"})).toBeFocused();
+       await second.getByRole("button",{name:"Восстановить"}).press("Enter");
+       await dialog.getByRole("button",{name:"Заменить текущую корзину"}).click();
+       await expect(second.getByRole("checkbox",{name:/80×190/})).toBeChecked();
+       await second.getByRole("button",{name:"Удалить копию"}).click();
+       await second.getByRole("button",{name:"Да, удалить копию"}).click();
+       await expect(second.getByText("Сохранённая копия удалена. Текущая корзина не изменилась.")).toBeVisible();
+       await page.reload();
+       await expect(page.getByRole("button",{name:"Восстановить"})).toHaveCount(0);
+       await expect(page.getByRole("checkbox",{name:/160×200/})).toBeChecked();
+    }finally{await second.close()}
+});

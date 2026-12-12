@@ -107,16 +107,19 @@ model ProductVariant {
 }
 
 model CallbackRequest {
-  id        String   @id @default(cuid())
-  name      String
-  company   String?
-  email     String?
-  phone     String
-  city      String?
-  consent   Boolean  @default(true)
-  source    String
-  dedupeKey String   @unique
-  createdAt DateTime @default(now())
+  id            String   @id @default(cuid())
+  name          String
+  company       String?
+  email         String?
+  phone         String
+  city          String?
+  consent       Boolean  @default(true)
+  policyVersion String?
+  message       String?
+  status        String   @default("new")
+  source        String
+  dedupeKey     String   @unique
+  createdAt     DateTime @default(now())
 
   @@index([createdAt])
   @@map("callback_requests")
@@ -126,10 +129,17 @@ model CallbackRequest {
 model Order {
   id             Int         @id @default(autoincrement())
   /// Ключ повторной отправки: одна попытка оформления создаёт не больше одного заказа.
+  submissionHash String?
   idempotencyKey String      @unique
   name           String
   phone          String
   comment        String?
+  policyVersion  String?
+  customerId     String?
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  delivery       String?
+  payment        String?
+  address        String?
   consent        Boolean     @default(true)
   /// Статус обработки менеджером: new, confirmed, cancelled, completed.
   status         String      @default("new")
@@ -141,6 +151,7 @@ model Order {
 
   @@index([createdAt])
   @@index([status])
+  @@index([customerId, createdAt])
   @@map("orders")
 }
 

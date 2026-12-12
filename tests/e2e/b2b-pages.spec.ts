@@ -5,21 +5,18 @@ const pages = [
         path: "/partners",
         source: "partners" as const,
         breadcrumb: "Партнерам",
-        heading: "Оптовым клиентам",
-        section: "Матрасы Velsa для вашего бизнеса",
+        heading: "Стать партнером",
+        section: "Преимущества работы с нами",
     },
     {
         path: "/designers",
         source: "designers" as const,
         breadcrumb: "Дизайнерам",
-        heading: "Дизайнерам",
-        section: "Матрасы Velsa для ваших проектов",
+        heading: "Предлагаем партнерство дизайнерам интерьера",
+        section: "Преимущества работы с нами",
     },
 ];
 
-function uniqueTestClientIp(): string {
-    return `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
-}
 
 for (const pageInfo of pages) {
     test.describe(`B2B-страница ${pageInfo.path}`, () => {
@@ -76,7 +73,7 @@ for (const pageInfo of pages) {
         });
 
         test("отклоняет некорректный email", async ({ page }) => {
-            await page.setExtraHTTPHeaders({ "x-forwarded-for": uniqueTestClientIp() });
+
             await page.goto(pageInfo.path);
             await page.getByRole("textbox", { name: "Ваше имя" }).fill("Анна");
             await page.getByRole("textbox", { name: "Компания" }).fill("ООО Вельса");
@@ -94,7 +91,7 @@ for (const pageInfo of pages) {
             const company = pageInfo.source === "partners" ? "ООО Оптовик" : "Студия Дизайна";
             const email =
                 pageInfo.source === "partners" ? "partner@example.ru" : "designer@example.ru";
-            await page.setExtraHTTPHeaders({ "x-forwarded-for": uniqueTestClientIp() });
+
             await page.goto(pageInfo.path);
             await page.getByRole("textbox", { name: "Ваше имя" }).fill("Анна");
             await page.getByRole("textbox", { name: "Компания" }).fill(company);
@@ -108,7 +105,7 @@ for (const pageInfo of pages) {
             await page.getByRole("button", { name: "Отправить" }).click();
 
             await expect(
-                page.getByRole("region", { name: "Оставить заявку" }).getByRole("status"),
+                page.getByRole("region", { name: /Оставьте заявку/ }).getByRole("status"),
             ).toContainText("Спасибо");
         });
 

@@ -1,0 +1,92 @@
+// @vitest-environment node
+import {beforeEach,afterEach,describe,it,expect,vi} from "vitest";
+import {storefrontDb} from "../../../../tests/support/storefrontDb";
+import {digest} from "@/shared/api/customerSession";
+import {staffRole,sessionTag} from "@/shared/api/verifiedAccount";
+import {transition,staffQueue} from "./repository";
+import {filters,staffLink} from "../model/filters";
+
+let fixture:Awaited<ReturnType<typeof storefrontDb>>;
+const manager=digest("manager"),owner=digest("owner"),buyer=digest("buyer");
+let orderId:string;
+function form(id:string,hash=manager,entity="order",previous="new",next="confirmed"){
+ const form=new FormData();
+ Object.entries({id,entity,previous,next,sessionTag:sessionTag(hash,"staff")}).forEach(([k,v])=>form.set(k,v));
+ return form;
+}
+
+beforeEach(async()=>{
+ vi.stubEnv("VELSA_STAFF_DIRECTORY",JSON.stringify([{email:"manager@example.test",role:"manager"},{email:"owner@example.test",role:"owner"}]));
+ fixture=await storefrontDb();
+ for(const role of ["manager","owner","buyer"])await fixture.session(role,role+"@example.test");
+ const {db}=fixture;
+ orderId=String((await db.order.create({data:{idempotencyKey:"secret-key",name:"Тест",phone:"79000000000",total:100}})).id);
+ await db.callbackRequest.create({data:{id:"request-a",name:"Тест",phone:"79000000001",source:"partners",dedupeKey:"secret-dedupe"}});
+});
+
+afterEach(async()=>{vi.unstubAllEnvs();await fixture.dispose()});
+
+describe("Защищённая обработка",()=>{
+ it("не доверяет самоназначению роли, старой сессии, отзыву и незаполненному списку",async()=>{
+    const {db}=fixture;
+    expect(staffRole("buyer@example.test")).toBeNull();
+    expect(staffRole("owner@example.test","{}")).toBeNull();
+    expect(staffRole("owner@example.test",'[{"role":"owner","email":"owner@example.test"},{"role":"owner","email":"owner@example.test"}]')).toBeNull();
+    for(const hash of [buyer,null,digest("bad")]){
+       expect(await staffQueue(db,hash,{})).toBeNull();
+       expect(await transition(db,hash,form(orderId,hash??""))).toBe("denied");
+    }
+    expect(await transition(db,owner,form(orderId,manager))).toBe("denied");
+    expect(await transition(db,manager,form(orderId,manager,"order","new","completed"))).toBe("denied");
+    expect(await staffQueue(db,manager,{tab:"events"})).toBeNull();
+    expect(await staffQueue(db,manager,{tab:"activity"})).toBeNull();
+    await db.customerSession.delete({where:{tokenHash:manager}});
+    expect(await transition(db,manager,form(orderId))).toBe("denied");
+    vi.stubEnv("VELSA_STAFF_DIRECTORY","");
+    expect(await staffQueue(db,owner,{})).toBeNull();
+    expect(await db.staffEvent.count()).toBe(0);
+ });
+ it("два запроса дают один переход и одно неизменяемое событие без персональных данных",async()=>{
+    const {db}=fixture;
+    const results=await Promise.all([transition(db,manager,form(orderId)),transition(db,owner,form(orderId,owner))]);
+    expect(results.sort()).toEqual(["ok","stale"]);
+    const events=await db.staffEvent.findMany();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({entity:"order",action:"order.status",entityId:orderId,previous:"new",next:"confirmed"});
+    expect(JSON.stringify(events)).not.toMatch(/secret|790000|@example|Тест/);
+    await expect(db.staffEvent.updateMany({data:{role:"manager"}})).rejects.toThrow();
+    await expect(db.staffEvent.deleteMany()).rejects.toThrow();
+    expect(await db.staffEvent.count()).toBe(1);
+ });
+ it("ошибка журнала откатывает изменение статуса",async()=>{
+    const {db}=fixture;
+    await db.$executeRawUnsafe("CREATE TRIGGER test_fail BEFORE INSERT ON staff_events BEGIN SELECT RAISE(ABORT,'test'); END");
+    await expect(transition(db,manager,form(orderId))).rejects.toThrow();
+    expect((await db.order.findFirstOrThrow()).status).toBe("new");
+    expect(await db.staffEvent.count()).toBe(0);
+ });
+ it("владелец получает сводку из тех же событий, только за заданный период и по указанным фильтрам",async()=>{
+    const {db}=fixture;
+    expect(await staffQueue(db,owner,{tab:"activity"})).toMatchObject({rows:[],more:false});
+    expect(await transition(db,manager,form(orderId))).toBe("ok");
+    expect(await transition(db,manager,form(orderId,manager,"order","confirmed","completed"))).toBe("ok");
+    expect(await transition(db,owner,form("request-a",owner,"request","new","processed"))).toBe("ok");
+    const result=await staffQueue(db,owner,{tab:"activity",entity:"order"});
+    if(result?.tab!=="activity")throw Error("Нет сводки");
+    expect(result.rows).toHaveLength(1);
+    const [row]=result.rows;
+    expect(row._count._all).toBe(2);
+    const url=new URL(staffLink(result.filters,{tab:"events",actor:row.actorId,action:row.action,page:1}),"https://example.test");
+    const data=await staffQueue(db,owner,Object.fromEntries(url.searchParams));
+    if(data?.tab!=="events")throw Error("Нет журнала");
+    expect(data.rows).toHaveLength(2);
+    expect(await staffQueue(db,owner,{tab:"activity",from:"2020-01-01",to:"2020-01-02"})).toMatchObject({rows:[]});
+    expect(await staffQueue(db,manager,{tab:"requests",status:"processed"})).toMatchObject({rows:[{id:"request-a"}]});
+    expect(await staffQueue(db,manager,{tab:"orders",status:"new"})).toMatchObject({rows:[]});
+ });
+ it("отвергает ошибочные даты, повторяющиеся поля, лишние статусы и некорректные страницы",()=>{
+   for(const input of [{page:"0"},{page:"10001"},{from:"2027-02-29"},{to:"2020-01-01",from:"2021-01-01"},{tab:["events","requests"]},{id:"-1"},{tab:"events",action:"wrong"},{status:"__proto__"}]){
+       expect(filters(input)).toBeNull();
+   }
+ });
+});

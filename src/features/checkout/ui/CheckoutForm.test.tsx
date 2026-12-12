@@ -1,10 +1,16 @@
+import {renderToString} from "react-dom/server";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCartStore } from "@/entities/cart";
 
-import { CheckoutForm } from "./CheckoutForm";
+import { PolicyContext } from "@/shared/ui/consent/ConsentField";
+import { CheckoutForm as OriginalCheckoutForm } from "./CheckoutForm";
+
+function CheckoutForm(props:React.ComponentProps<typeof OriginalCheckoutForm>){
+    return <PolicyContext value="isolated-fixture"><OriginalCheckoutForm {...props}/></PolicyContext>;
+}
 
 const { createOrder } = vi.hoisted(() => ({ createOrder: vi.fn() }));
 
@@ -25,6 +31,14 @@ describe("Форма оформления заказа", () => {
         useCartStore.setState({ items: [] });
     });
 
+    it("на сервере не создаёт ключ и не публикует поле попытки",()=>{
+        const random=vi.spyOn(crypto,"randomUUID");
+        try{
+            const html=renderToString(<CheckoutForm/>);
+            expect(html).not.toContain("idempotencyKey");
+            expect(random).not.toHaveBeenCalled();
+        }finally{random.mockRestore()}
+    });
     it("при пустой корзине предлагает перейти в каталог", () => {
         render(<CheckoutForm />);
 

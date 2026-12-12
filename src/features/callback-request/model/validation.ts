@@ -9,13 +9,14 @@ export type CallbackInput = {
     city?: string;
     company?: string;
     email?: string;
+    message?:string;
     source?: CallbackSource;
     consent: boolean;
 };
 
 /** Ошибки полей заявки. */
 export type CallbackErrors = Partial<
-    Record<"name" | "city" | "phone" | "consent" | "company" | "email", string>
+    Record<"name" | "city" | "phone" | "consent" | "company" | "email" | "message", string>
 >;
 
 const MIN_CITY_LENGTH = 2;
@@ -49,6 +50,7 @@ export function validateCallback(input: CallbackInput): CallbackErrors {
     }
 
     if (input.source === "partners" || input.source === "designers") {
+        if((input.message?.trim().length??0)>100)errors.message="Не больше 100 символов.";
         const company = input.company?.trim() ?? "";
         const email = input.email?.trim() ?? "";
 

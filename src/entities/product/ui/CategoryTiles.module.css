@@ -1,0 +1,110 @@
+/* Категории */
+
+.tiles__categories-list {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tiles__category {
+    background: var(--color-shades-main-white);
+    border-radius: 16px;
+    box-sizing: border-box;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    height: 372px;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 16px;
+    position: relative;
+    text-decoration: none;
+}
+
+.tiles__category:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.tiles__category-image {
+    height: 100%;
+    inset: 0;
+    object-fit: contain;
+    position: absolute;
+    width: 100%;
+}
+
+.tiles__category-footer {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    position: relative;
+}
+
+.tiles__category-title {
+    flex: 1;
+    font-size: var(--text-heading-h7-semibold);
+    font-weight: var(--text-heading-h7-semibold--font-weight);
+    letter-spacing: var(--text-heading-h7-semibold--letter-spacing);
+    line-height: var(--text-heading-h7-semibold--line-height);
+    margin: 0;
+}
+
+.tiles__category-arrow {
+    align-items: center;
+    background: var(--color-button-primary-default-bg);
+    border-radius: 8px;
+    box-sizing: border-box;
+    color: var(--color-button-primary-default-text-icon);
+    display: inline-flex;
+    height: 32px;
+    justify-content: center;
+    transition: background-color 120ms ease;
+    width: 32px;
+}
+
+@media (max-width:1023px){
+    .tiles__categories-list {
+        gap: 20px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tiles__category {
+        height: 260px;
+    }
+
+}
+@media (max-width:767px){
+    .tiles__categories-list {
+        gap: 16px;
+    }
+
+    .tiles__category {
+        border-radius: 8px;
+        height: 210px;
+    }
+
+    .tiles__category-title {
+        font-size: var(--text-paragraph-p2-semibold);
+        font-weight: var(--text-paragraph-p2-semibold--font-weight);
+        letter-spacing: var(--text-paragraph-p2-semibold--letter-spacing);
+        line-height: var(--text-paragraph-p2-semibold--line-height);
+    }
+
+    .tiles__category-arrow {
+        height: 24px;
+        width: 24px;
+    }
+
+    .tiles__category-arrow > span {
+        height: 16px;
+        width: 16px;
+    }
+
+}
+
+.tiles__category:hover .tiles__category-arrow{background:var(--color-primary-hover)}
+@media(prefers-reduced-motion:reduce){.tiles__category-arrow{transition:none}}

@@ -1,6 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { digest, sessionDigest, trustedRequest } from "@/shared/api/customerSession";
+import {orderPreferences} from "./preferences";
+import { getClientIp } from "@/shared/api/clientAddress";
+import { acceptedVersion } from "@/shared/api/legal";
 
 import { prisma } from "@/shared/api/prisma";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
@@ -29,17 +32,13 @@ function isUniqueViolation(error: unknown): boolean {
     );
 }
 
-async function getClientIp(): Promise<string> {
-    const requestHeaders = await headers();
-    const forwarded = requestHeaders.get("x-forwarded-for");
-    return forwarded?.split(",")[0]?.trim() || requestHeaders.get("x-real-ip") || "local";
-}
 
-async function findOrderIdByKey(idempotencyKey: string): Promise<number | null> {
+async function findOrderIdByKey(idempotencyKey: string, submissionHash:string): Promise<number | null> {
     const existing = await prisma.order.findUnique({
         where: { idempotencyKey },
-        select: { id: true },
+        select: { id: true, submissionHash:true },
     });
+    if(existing&&existing.submissionHash!==submissionHash)throw new OrderRejected("Состав попытки изменился. Проверьте уже оформленные заказы и обновите страницу.");
     return existing?.id ?? null;
 }
 
@@ -55,6 +54,9 @@ export async function createOrder(
     _previous: CheckoutState,
     formData: FormData,
 ): Promise<CheckoutState> {
+    if (!(formData instanceof FormData)) return {status:"error",message:"Обновите страницу и повторите попытку."};
+    const policyVersion=acceptedVersion(formData);
+    if(formData.get("consent")==="on"&&!policyVersion) return {status:"error",message:"Перед отправкой откройте актуальную политику и обновите страницу."};
     const values = {
         name: String(formData.get("name") ?? ""),
         phone: String(formData.get("phone") ?? ""),
@@ -77,7 +79,13 @@ export async function createOrder(
         };
     }
 
-    const alreadyCreated = await findOrderIdByKey(idempotencyKey);
+    if(!policyVersion)return {status:"error",message:"Откройте актуальную политику и обновите страницу."};
+    const expectedTotal=formData.get("expectedTotal");
+    const hash=await sessionDigest();
+    if(hash&&!(await trustedRequest()))return {status:"error",message:"Обновите страницу для проверки входа."};
+    const submissionHash=digest(JSON.stringify([hash,items,values,policyVersion,expectedTotal,formData.get("delivery"),formData.get("payment"),formData.get("addressId")]));
+    try {
+    const alreadyCreated = await findOrderIdByKey(idempotencyKey,submissionHash);
     if (alreadyCreated !== null) {
         return { status: "success", orderId: alreadyCreated };
     }
@@ -90,9 +98,10 @@ export async function createOrder(
         };
     }
 
-    try {
         const orderId = await withSqliteBusyRetry(() =>
             prisma.$transaction(async (tx) => {
+                const preferences=await orderPreferences(tx,hash,formData);
+                if(!preferences) throw new OrderRejected("Условия или аккаунт изменились. Обновите страницу и проверьте данные.");
                 const products = await tx.product.findMany({
                     where: { id: { in: items.map((item) => item.productId) } },
                     select: {
@@ -110,13 +119,15 @@ export async function createOrder(
                     throw new OrderRejected(built.message);
                 }
 
+                if(expectedTotal!==null&&String(built.total)!==expectedTotal)throw new OrderRejected("Цена изменилась. Вернитесь в корзину, проверьте актуальные цены и оформите заказ заново.");
                 const order = await tx.order.create({
                     data: {
-                        idempotencyKey,
+                        idempotencyKey,submissionHash,...preferences,
                         name: values.name.trim(),
                         phone: normalizePhone(values.phone),
                         comment: values.comment.trim() || null,
                         consent: true,
+                    policyVersion,
                         total: built.total,
                         items: { create: built.lines },
                     },
@@ -133,12 +144,12 @@ export async function createOrder(
             return { status: "error", message: error.message, values };
         }
         if (isUniqueViolation(error)) {
-            const orderId = await findOrderIdByKey(idempotencyKey);
+            const orderId = await findOrderIdByKey(idempotencyKey,submissionHash).catch(()=>null);
             if (orderId !== null) {
                 return { status: "success", orderId };
             }
         }
-        console.error("createOrder failed", error);
+
         return {
             status: "error",
             message: "Не удалось оформить заказ. Попробуйте ещё раз или позвоните нам.",

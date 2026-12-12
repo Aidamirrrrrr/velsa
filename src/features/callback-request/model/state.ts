@@ -11,6 +11,7 @@ export type CallbackState = {
         city?: string;
         company?: string;
         email?: string;
+        message?:string;
         consent?: boolean;
     };
 };

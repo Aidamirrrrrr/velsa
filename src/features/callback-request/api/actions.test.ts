@@ -25,6 +25,7 @@ function callbackForm(overrides: Record<string, string> = {}) {
     data.set("name", "Анна");
     data.set("phone", "+7 900 123-45-67");
     data.set("consent", "on");
+    data.set("policyVersion", "isolated-fixture");
 
     for (const [key, value] of Object.entries(overrides)) {
         data.set(key, value);
@@ -35,6 +36,7 @@ function callbackForm(overrides: Record<string, string> = {}) {
 
 describe("requestCallback", () => {
     beforeEach(() => {
+        vi.stubEnv("VELSA_TEST_FORMS","isolated");
         create.mockReset();
         allowRequest.mockReset();
         create.mockResolvedValue({});
