@@ -1,6 +1,6 @@
 FROM node:24-slim AS base
 WORKDIR /app
-RUN mkdir -p /data && chown node:node /data
+RUN mkdir -p /data /snapshot && chown node:node /data /snapshot
 
 FROM base AS deps
 COPY package.json package-lock.json ./
@@ -11,6 +11,7 @@ COPY . .
 ENV DATABASE_URL=file:/tmp/velsa-build.sqlite
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx prisma generate
+ARG NEXT_PUBLIC_SITE_URL
 RUN npm run build
 
 FROM deps AS migration
