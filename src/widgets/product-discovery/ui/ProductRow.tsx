@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import {
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type ReactElement,
+    type MouseEvent,
+} from "react";
 
 import { Button, Icon } from "@/shared/ui";
 
@@ -14,6 +22,7 @@ type ProductRowProps = {
 export function ProductRow({ title, children, className }: ProductRowProps) {
     const id = useId();
     const row = useRef<HTMLUListElement>(null);
+    const keyboardTrigger = useRef<HTMLButtonElement | null>(null);
     const [back, setBack] = useState(false);
     const [forward, setForward] = useState(false);
 
@@ -36,7 +45,21 @@ export function ProductRow({ title, children, className }: ProductRowProps) {
         };
     }, [children.length]);
 
-    function scroll(direction: -1 | 1) {
+    useLayoutEffect(() => {
+        const trigger = keyboardTrigger.current;
+        if (!trigger?.disabled) return;
+        keyboardTrigger.current = null;
+        // При достижении края браузер снимает фокус с disabled-кнопки.
+        // Не перехватываем его, если пользователь уже перешёл к другому элементу.
+        if (document.activeElement === document.body || document.activeElement === trigger) {
+            trigger.parentElement
+                ?.querySelector<HTMLButtonElement>("button:enabled")
+                ?.focus({ preventScroll: true });
+        }
+    }, [back, forward]);
+
+    function scroll(event: MouseEvent<HTMLButtonElement>, direction: -1 | 1) {
+        keyboardTrigger.current = event.detail === 0 ? event.currentTarget : null;
         const list = row.current;
         if (list) list.scrollBy({ left: direction * list.clientWidth });
     }
@@ -59,7 +82,7 @@ export function ProductRow({ title, children, className }: ProductRowProps) {
                         aria-label={`Прокрутить «${title}» назад`}
                         aria-controls={`${id}-list`}
                         disabled={!back}
-                        onClick={() => scroll(-1)}
+                        onClick={(event) => scroll(event, -1)}
                     >
                         <Icon name="arrow-left" size={24} className={styles["discovery__icon"]} />
                     </Button>
@@ -71,7 +94,7 @@ export function ProductRow({ title, children, className }: ProductRowProps) {
                         aria-label={`Прокрутить «${title}» вперёд`}
                         aria-controls={`${id}-list`}
                         disabled={!forward}
-                        onClick={() => scroll(1)}
+                        onClick={(event) => scroll(event, 1)}
                     >
                         <Icon name="arrow-right" size={24} className={styles["discovery__icon"]} />
                     </Button>

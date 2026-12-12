@@ -307,6 +307,10 @@
     line-height: var(--text-paragraph-p3-medium--line-height);
 }
 
+.product-card--small .product-card__title .product-card__title-link {
+    font: inherit;
+}
+
 .product-card--small .product-card__description {
     font-family: var(--text-footer-regular--font-family);
     font-size: var(--text-footer-regular);

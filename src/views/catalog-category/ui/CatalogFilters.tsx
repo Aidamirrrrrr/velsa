@@ -18,7 +18,11 @@ type CatalogFiltersProps = {
 /** Форма фильтров каталога, работающая через GET без клиентского состояния. */
 export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersProps) {
     return (
-        <details className={styles.catalog__filters} open={hasActiveCatalogFilters(filters)}>
+        <details
+            className={styles.catalog__filters}
+            name="catalog-controls"
+            open={hasActiveCatalogFilters(filters)}
+        >
             <summary className={styles.catalog__filtersSummary}>
                 <Icon name="action-sliders" size={16} />
                 <span className={styles["catalog__control-label"]}>Все фильтры</span>

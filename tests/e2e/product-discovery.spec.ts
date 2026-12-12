@@ -31,6 +31,9 @@ for (const path of [
                 width < 768 ? "small" : "normal",
             );
             await expectNoOverflow(page);
+            if (width === 375) {
+                await expect(cards.first().getByRole("link")).toHaveCSS("font-size", "14px");
+            }
             const boxes = await cards.evaluateAll((items) =>
                 items.map((item) => {
                     const { x, y, width, right, bottom } = item.getBoundingClientRect();
@@ -118,10 +121,42 @@ test("из подкатегории к похожим товарам: разме
     await next.press("Enter");
     await expect(next).toBeDisabled();
     await expect(previous).toBeEnabled();
+    await expect(previous).toBeFocused();
+    expect(await previous.evaluate((button) => button.matches(":focus-visible"))).toBe(true);
     await expect(row.getByRole("article").last()).toBeInViewport();
-    await previous.press("Space");
+    await page.keyboard.press("Space");
     await expect(previous).toBeDisabled();
+    await expect(next).toBeFocused();
+    expect(await next.evaluate((button) => button.matches(":focus-visible"))).toBe(true);
     await expect(row.getByRole("article").first()).toBeInViewport();
+    await expectNoOverflow(page);
+});
+
+test("сортировка не закрывает фокус в форме и на карточке", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto("/catalog/mattresses");
+    await expect(page.locator("next-route-announcer")).toBeAttached();
+    const sort = page.locator("summary").filter({ hasText: "По популярности" });
+    const filters = page.locator("summary").filter({ hasText: "Все фильтры" });
+    const option = page.getByRole("link", { name: "Сначала новинки" });
+    await sort.press("Space");
+    await expect(option).toBeVisible();
+    const menuBottom = await option.evaluate(
+        (link) => link.getBoundingClientRect().bottom + scrollY,
+    );
+    const cardTop = await page
+        .getByRole("article")
+        .first()
+        .evaluate((card) => card.getBoundingClientRect().top + scrollY);
+    expect(menuBottom).toBeLessThanOrEqual(cardTop);
+    await option.press("Tab");
+    await expect(filters).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(option).toBeHidden();
+    await page.keyboard.press("Tab");
+    const price = page.getByLabel("Минимальная цена");
+    await expect(price).toBeFocused();
+    await price.click({ trial: true });
     await expectNoOverflow(page);
 });
 

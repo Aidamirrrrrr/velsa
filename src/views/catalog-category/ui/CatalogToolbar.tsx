@@ -25,24 +25,26 @@ type CatalogToolbarProps = {
 export function CatalogToolbar({ slug, sort, total, filters, facets }: CatalogToolbarProps) {
     return (
         <div className={styles.catalog__toolbar}>
-            <details className={styles.catalog__sort}>
+            <details name="catalog-controls">
                 <summary className={styles.catalog__sortButton}>
                     <Icon name="arrow-up-down" size={16} />
                     <span className={styles["catalog__control-label"]}>{getSortLabel(sort)}</span>
                 </summary>
-                <ul className={styles.catalog__sortList}>
-                    {SORT_OPTIONS.map((option) => (
-                        <li key={option.value}>
-                            <a
-                                className={styles.catalog__sortLink}
-                                href={buildCatalogHref(slug, { sort: option.value, filters })}
-                                aria-current={option.value === sort ? "true" : undefined}
-                            >
-                                {option.label}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+                <div className={styles["catalog__sort-options"]}>
+                    <ul className={styles.catalog__sortList}>
+                        {SORT_OPTIONS.map((option) => (
+                            <li key={option.value}>
+                                <a
+                                    className={styles.catalog__sortLink}
+                                    href={buildCatalogHref(slug, { sort: option.value, filters })}
+                                    aria-current={option.value === sort ? "true" : undefined}
+                                >
+                                    {option.label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </details>
             <CatalogFilters facets={facets} filters={filters} slug={slug} sort={sort} />
             <p className={styles.catalog__count}>{pluralizeProducts(total)}</p>
