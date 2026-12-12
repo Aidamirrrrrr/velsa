@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import {connection} from "next/server";
-import { legalDocument } from "@/shared/api/legal";
+import { connection } from "next/server";
+import { legalDocument, parseDocument } from "@/shared/api/legal";
+import { CookieNotice } from "@/shared/ui/consent/CookieNotice";
 import { PolicyContext } from "@/shared/ui/consent/ConsentField";
 import localFont from "next/font/local";
 
@@ -47,20 +48,24 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
     await connection();
-    const version=legalDocument("privacy")?.version??null;
+    const version = legalDocument("privacy")?.version ?? null;
+    const cookieVersion = parseDocument(process.env.VELSA_COOKIES_JSON)?.version;
     return (
         <html lang="ru" className={`${inter.variable} ${onest.variable}`}>
             <body>
-                <Providers><PolicyContext value={version}>
-                    <a className="app-skip-link" href="#main">
-                        К содержимому
-                    </a>
-                    <Header />
-                    <main id="main" tabIndex={-1}>
-                        {children}
-                    </main>
-                    <Footer />
-                </PolicyContext></Providers>
+                <Providers>
+                    <PolicyContext value={version}>
+                        <a className="app-skip-link" href="#main">
+                            К содержимому
+                        </a>
+                        <Header />
+                        <main id="main" tabIndex={-1}>
+                            {children}
+                        </main>
+                        <Footer />
+                        {cookieVersion && <CookieNotice version={cookieVersion} />}
+                    </PolicyContext>
+                </Providers>
             </body>
         </html>
     );

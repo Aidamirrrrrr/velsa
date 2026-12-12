@@ -32,7 +32,7 @@ export function CallbackForm({
     withBusinessContacts = false,
     secondaryAction,
 }: CallbackFormProps = {}) {
-    const policyVersion=usePolicyVersion();
+    const policyVersion = usePolicyVersion();
     const [state, formAction, isPending] = useActionState(requestCallback, initialCallbackState);
 
     if (state.status === "success") {
@@ -44,70 +44,92 @@ export function CallbackForm({
     }
 
     return (
-        <form action={formAction} aria-busy={isPending} className={[styles["callback-form"],withBusinessContacts&&styles["callback-form--business"]].filter(Boolean).join(" ")} noValidate>
+        <form
+            action={formAction}
+            aria-busy={isPending}
+            className={[
+                styles["callback-form"],
+                withBusinessContacts && styles["callback-form--business"],
+            ]
+                .filter(Boolean)
+                .join(" ")}
+            noValidate
+        >
             <input type="hidden" name="source" value={source} />
             <div className={styles["callback-form__contacts"]}>
-            <TextField
-                name="name"
-                label="Ваше имя"
-                autoComplete="name"
-                defaultValue={state.values?.name}
-                error={state.errors?.name}
-            />
-            {withBusinessContacts && (
-                <>
-                    <TextField
-                        name="company"
-                        label="Компания"
-                        autoComplete="organization"
-                        required
-                        defaultValue={state.values?.company}
-                        error={state.errors?.company}
-                    />
-                    <TextField
-                        name="email"
-                        type="email"
-                        label="Email"
-                        autoComplete="email"
-                        required
-                        defaultValue={state.values?.email}
-                        error={state.errors?.email}
-                    />
-                </>
-            )}
-            {withCity && (
                 <TextField
-                    name="city"
-                    label="Город"
-                    autoComplete="address-level2"
-                    defaultValue={state.values?.city}
-                    error={state.errors?.city}
+                    name="name"
+                    label="Ваше имя"
+                    autoComplete="name"
+                    defaultValue={state.values?.name}
+                    error={state.errors?.name}
                 />
-            )}
-            <PhoneField
-                name="phone"
-                label="Телефон"
-                autoComplete="tel"
-                inputMode="tel"
-                placeholder="+7 (___) ___-__-__"
-                defaultValue={state.values?.phone}
-                error={state.errors?.phone}
-            />
+                {withBusinessContacts && (
+                    <>
+                        <TextField
+                            name="company"
+                            label="Компания"
+                            autoComplete="organization"
+                            required
+                            defaultValue={state.values?.company}
+                            error={state.errors?.company}
+                        />
+                        <TextField
+                            name="email"
+                            type="email"
+                            label="Email"
+                            autoComplete="email"
+                            required
+                            defaultValue={state.values?.email}
+                            error={state.errors?.email}
+                        />
+                    </>
+                )}
+                {withCity && (
+                    <TextField
+                        name="city"
+                        label="Город"
+                        autoComplete="address-level2"
+                        defaultValue={state.values?.city}
+                        error={state.errors?.city}
+                    />
+                )}
+                <PhoneField
+                    name="phone"
+                    label="Телефон"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    placeholder="+7 (___) ___-__-__"
+                    defaultValue={state.values?.phone}
+                    error={state.errors?.phone}
+                />
             </div>
             <div className={styles["callback-form__response"]}>
-            {withBusinessContacts&&<TextArea label="Текст запроса" name="message" placeholder="Введите текст запроса" rows={6} maxLength={100} description="До 100 символов" defaultValue={state.values?.message} error={state.errors?.message}/>}
-            <ConsentField checked={state.values?.consent} error={state.errors?.consent} />
-            {state.message && (
-                <p className={styles["callback-form__message"]} role="alert">
-                    {state.message}
-                </p>
-            )}
-            <div className={styles["callback-form__actions"]}>
-                {secondaryAction}
-                <Button type="submit" size="large" disabled={isPending || !policyVersion}>
-                    {isPending ? "Отправляем" : "Отправить"}
-                </Button>
+                {withBusinessContacts && (
+                    <TextArea
+                        label="Текст запроса"
+                        name="message"
+                        placeholder="Введите текст запроса"
+                        rows={6}
+                        maxLength={100}
+                        description="До 100 символов"
+                        defaultValue={state.values?.message}
+                        error={state.errors?.message}
+                    />
+                )}
+                <ConsentField checked={state.values?.consent} error={state.errors?.consent} />
+                {state.message && (
+                    <p className={styles["callback-form__message"]} role="alert">
+                        {state.message}
+                    </p>
+                )}
+                <div className={styles["callback-form__actions"]}>
+                    {secondaryAction}
+                    <Button type="submit" size="large" disabled={isPending || !policyVersion}>
+                        {isPending ? "Отправляем" : "Отправить"}
+                    </Button>
+                </div>
             </div>
-        </div></form>
+        </form>
     );
 }

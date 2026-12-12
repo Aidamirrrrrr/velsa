@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { useCartStore } from "@/entities/cart";
+import { useAddProductCard } from "@/features/add-product-card";
 import { ProductCard } from "@/entities/product";
 import { useFavoritesHydration, useFavoritesStore } from "@/features/toggle-favorite";
 import { Breadcrumbs } from "@/shared/ui";
@@ -98,7 +98,7 @@ export function FavoritesPage() {
     const productIds = useFavoritesStore((state) => state.productIds);
     const hasHydrated = useFavoritesStore((state) => state.hasHydrated);
     const removeFavorite = useFavoritesStore((state) => state.removeFavorite);
-    const addItem = useCartStore((state) => state.addItem);
+    const handleAddToCart = useAddProductCard();
     const [products, setProducts] = useState<FavoriteProduct[]>([]);
     const [loadState, setLoadState] = useState<LoadState>("idle");
     const [completedIdsKey, setCompletedIdsKey] = useState<string | null>(null);
@@ -151,23 +151,6 @@ export function FavoritesPage() {
     }, [hasHydrated, idsKey, productIds, requestNumber]);
 
     const visibleProducts = products.filter((product) => productIds.includes(product.id));
-
-    function handleAddToCart(product: FavoriteProduct, size: string) {
-        const variant = product.sizes.find((option) => option.value === size);
-        if (!variant || product.availability === "out_of_stock") {
-            return;
-        }
-
-        addItem({
-            productId: product.id,
-            slug: product.slug,
-            name: product.name,
-            price: variant.price,
-            size,
-            imageUrl: product.image.src,
-            imageAlt: product.image.alt,
-        });
-    }
 
     const isHydrating =
         !hasHydrated ||

@@ -57,8 +57,14 @@ describe("buildOrder", () => {
         });
     });
 
-    it("учитывает остаток по всем размерам одного товара",()=>{
-        const result=buildOrder([{productId:"m1",size:"80x200",quantity:2},{productId:"m1",size:"160x200",quantity:2}],[mattress]);
+    it("учитывает остаток по всем размерам одного товара", () => {
+        const result = buildOrder(
+            [
+                { productId: "m1", size: "80x200", quantity: 2 },
+                { productId: "m1", size: "160x200", quantity: 2 },
+            ],
+            [mattress],
+        );
         expect(result.ok).toBe(false);
     });
     it.each([

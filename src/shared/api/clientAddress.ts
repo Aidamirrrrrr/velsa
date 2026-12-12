@@ -8,10 +8,14 @@ import { headers } from "next/headers";
  */
 export function trustedClientAddress(incoming: Pick<Headers, "get">, trust: boolean): string {
     const real = incoming.get("x-real-ip")?.trim();
-    if (!trust || !real || !isIP(real) || incoming.get("x-forwarded-for")?.trim() !== real) return "shared";
-    return isIP(real)===6 ? new URL("http://["+real+"]").hostname : real;
+    if (!trust || !real || !isIP(real) || incoming.get("x-forwarded-for")?.trim() !== real)
+        return "shared";
+    return isIP(real) === 6 ? new URL("http://[" + real + "]").hostname : real;
 }
 
 export async function getClientIp() {
-    return trustedClientAddress(await headers(), process.env.VELSA_TRUST_EDGE === "nginx-overwrite");
+    return trustedClientAddress(
+        await headers(),
+        process.env.VELSA_TRUST_EDGE === "nginx-overwrite",
+    );
 }

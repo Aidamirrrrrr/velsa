@@ -36,7 +36,7 @@ function callbackForm(overrides: Record<string, string> = {}) {
 
 describe("requestCallback", () => {
     beforeEach(() => {
-        vi.stubEnv("VELSA_TEST_FORMS","isolated");
+        vi.stubEnv("VELSA_TEST_FORMS", "isolated");
         create.mockReset();
         allowRequest.mockReset();
         create.mockResolvedValue({});

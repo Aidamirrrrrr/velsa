@@ -1,12 +1,14 @@
-import {randomUUID} from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 // Случайные локальные адреса .test действуют только на время одного запуска.
-const seed=process.env.PW_VELSA_RUN??=randomUUID();
-export const testEnvironment={
-    VELSA_TEST_FORMS:"isolated",
-    VELSA_STAFF_DIRECTORY:JSON.stringify(["manager","owner"].map(role=>({role,email:role+"-"+seed+"@example.test"}))),
-    VELSA_CHECKOUT_OPTIONS:"",
+const seed = (process.env.PW_VELSA_RUN ??= randomUUID());
+export const testEnvironment = {
+    VELSA_TEST_FORMS: "isolated",
+    VELSA_STAFF_DIRECTORY: JSON.stringify(
+        ["manager", "owner"].map((role) => ({ role, email: role + "-" + seed + "@example.test" })),
+    ),
+    VELSA_CHECKOUT_OPTIONS: "",
 };
 
 export default defineConfig({

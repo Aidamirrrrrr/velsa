@@ -68,16 +68,25 @@ export function Footer() {
                         <hr className={styles.footer__divider} />
                         <div className={styles["footer__contact-block"]}>
                             <p className={styles["footer__contact-heading"]}>
-                                Напишите или позвоните нам
+                                {contacts.hasPhone && contacts.hasEmail
+                                    ? "Напишите или позвоните нам"
+                                    : contacts.hasPhone
+                                      ? "Позвоните нам"
+                                      : contacts.hasEmail
+                                        ? "Напишите нам"
+                                        : "Контакты"}
                             </p>
                             <p className={styles["footer__contact-text"]}>
-                                Консультанты Velsa готовы ответить на любой ваш вопрос. <br />
-                                Тел.:{" "}
+                                {contacts.hasPhone || contacts.hasEmail
+                                    ? "Консультанты Velsa готовы ответить на любой ваш вопрос."
+                                    : "Каналы связи пока не опубликованы."}{" "}
+                                <br />
+                                {contacts.hasPhone && "Тел.: "}
                                 <a
                                     href={contacts.phoneHref}
                                     className={styles["footer__contact-phone"]}
                                 >
-                                    {contacts.phone}
+                                    {contacts.hasPhone ? contacts.phone : contacts.email}
                                 </a>
                             </p>
                         </div>
@@ -93,15 +102,17 @@ export function Footer() {
                                 Консультация
                                 <Icon name="social-max" size={16} />
                             </SectionLink>
-                            <a
-                                href={contacts.emailHref}
-                                className={styles["footer__contact-button"]}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Написать письмо
-                                <Icon name="other-mail" size={16} />
-                            </a>
+                            {contacts.hasEmail && (
+                                <a
+                                    href={contacts.emailHref}
+                                    className={styles["footer__contact-button"]}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Написать письмо
+                                    <Icon name="other-mail" size={16} />
+                                </a>
+                            )}
                         </div>
                     </div>
                 </div>

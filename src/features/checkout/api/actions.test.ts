@@ -13,7 +13,7 @@ import { initialCheckoutState } from "../model/state";
 const db = vi.hoisted(() => ({ client: null as unknown }));
 
 vi.mock("next/headers", () => ({
-    cookies: async()=>({get:()=>undefined}),
+    cookies: async () => ({ get: () => undefined }),
     headers: async () => new Headers({ "x-forwarded-for": "203.0.113.20" }),
 }));
 
@@ -54,6 +54,8 @@ function orderForm(overrides: Record<string, string> = {}): FormData {
     data.set("comment", "Позвоните после обеда");
     data.set("consent", "on");
     data.set("policyVersion", "isolated-fixture");
+    data.set("offerVersion", "isolated-fixture");
+    data.set("offerConsent", "on");
     data.set("idempotencyKey", crypto.randomUUID());
     data.set(
         "items",
@@ -106,25 +108,63 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-        vi.stubEnv("VELSA_TEST_FORMS","isolated");
+    vi.stubEnv("VELSA_TEST_FORMS", "isolated");
     resetOrderRateLimit();
     await prisma.order.deleteMany();
 });
 
 describe("createOrder", () => {
-    it("не создаёт заказ при изменившихся ценах, политике или выборе чужого адреса",async()=>{
-        const invalid:Array<Record<string,string>>=[{expectedTotal:"1"},{policyVersion:"expired"},{addressId:"other"},{delivery:"Подмена"},{payment:"Неверно"}];
-        for(const patch of invalid){
-            const result=await createOrder(initialCheckoutState,orderForm(patch));
+    it("не создаёт заказ при изменившихся ценах, политике или выборе чужого адреса", async () => {
+        const invalid: Array<Record<string, string>> = [
+            { expectedTotal: "1" },
+            { policyVersion: "expired" },
+            { offerVersion: "expired" },
+            { offerVersion: "" },
+            { offerConsent: "" },
+            { addressId: "other" },
+            { delivery: "Подмена" },
+            { payment: "Неверно" },
+        ];
+        for (const patch of invalid) {
+            const result = await createOrder(initialCheckoutState, orderForm(patch));
             expect(result.status).toBe("error");
         }
         expect(await prisma.order.count()).toBe(0);
     });
-    it("повтор ключа с изменённым составом не подтверждает чужую попытку",async()=>{
-        const idempotencyKey=crypto.randomUUID();
-        expect((await createOrder(initialCheckoutState,orderForm({idempotencyKey}))).status).toBe("success");
-        expect((await createOrder(initialCheckoutState,orderForm({idempotencyKey,comment:"Другая заявка"}))).status).toBe("error");
+    it("повтор ключа с изменённым составом не подтверждает чужую попытку", async () => {
+        const idempotencyKey = crypto.randomUUID();
+        expect(
+            (await createOrder(initialCheckoutState, orderForm({ idempotencyKey }))).status,
+        ).toBe("success");
+        expect(
+            (
+                await createOrder(
+                    initialCheckoutState,
+                    orderForm({ idempotencyKey, comment: "Другая заявка" }),
+                )
+            ).status,
+        ).toBe("error");
         expect(await prisma.order.count()).toBe(1);
+    });
+    it("не резервирует товар, если при утверждённой политике нет опубликованной оферты", async () => {
+        vi.stubEnv("VELSA_TEST_FORMS", "");
+        vi.stubEnv(
+            "VELSA_PRIVACY_JSON",
+            JSON.stringify({
+                approved: true,
+                sections: [{ title: "Тест", paragraphs: ["Не для публикации."] }],
+            }),
+        );
+        vi.stubEnv("VELSA_OFFER_JSON", "");
+        const { legalDocument } = await import("@/shared/api/legal");
+        const before = (await prisma.product.findUniqueOrThrow({ where: { id: "m1" } })).stock;
+        const form = orderForm({ policyVersion: legalDocument("privacy")!.version });
+        const result = await createOrder(initialCheckoutState, form);
+        expect(result).toMatchObject({ status: "error", message: expect.stringMatching(/оферт/) });
+        expect(await prisma.order.count()).toBe(0);
+        expect((await prisma.product.findUniqueOrThrow({ where: { id: "m1" } })).stock).toBe(
+            before,
+        );
     });
     it("создаёт заказ с позициями по ценам из базы, а не из формы", async () => {
         const result = await createOrder(initialCheckoutState, orderForm());
@@ -139,6 +179,8 @@ describe("createOrder", () => {
             phone: "79001234567",
             comment: "Позвоните после обеда",
             status: "new",
+            policyVersion: "isolated-fixture",
+            offerVersion: "isolated-fixture",
             total: 52000 * 2 + 4000,
         });
         expect(order.items).toMatchObject([

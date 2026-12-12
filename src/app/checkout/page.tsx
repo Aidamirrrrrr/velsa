@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import {sessionDigest} from "@/shared/api/customerSession";
-import {prisma} from "@/shared/api/prisma";
-import {checkoutOptions} from "@/features/checkout/api/preferences";
+import { sessionDigest } from "@/shared/api/customerSession";
+import { prisma } from "@/shared/api/prisma";
+import { checkoutOptions } from "@/features/checkout/server";
 import { CheckoutPage } from "@/views/checkout-page";
 
 export const metadata: Metadata = {
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-    return <CheckoutPage options={await checkoutOptions(prisma,await sessionDigest())} />;
+    return <CheckoutPage options={await checkoutOptions(prisma, await sessionDigest())} />;
 }

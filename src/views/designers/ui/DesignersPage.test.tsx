@@ -8,7 +8,9 @@ describe("Страница для дизайнеров", () => {
         render(<DesignersPage />);
 
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Предлагаем партнерство дизайнерам интерьера");
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+            "Предлагаем партнерство дизайнерам интерьера",
+        );
         expect(
             screen.getByRole("heading", {
                 level: 2,

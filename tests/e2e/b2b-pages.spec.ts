@@ -17,7 +17,6 @@ const pages = [
     },
 ];
 
-
 for (const pageInfo of pages) {
     test.describe(`B2B-страница ${pageInfo.path}`, () => {
         test("открывается по ссылке в подвале", async ({ page }) => {
@@ -73,7 +72,6 @@ for (const pageInfo of pages) {
         });
 
         test("отклоняет некорректный email", async ({ page }) => {
-
             await page.goto(pageInfo.path);
             await page.getByRole("textbox", { name: "Ваше имя" }).fill("Анна");
             await page.getByRole("textbox", { name: "Компания" }).fill("ООО Вельса");

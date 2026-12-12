@@ -1,5 +1,5 @@
 import "server-only";
-import {randomBytes} from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
 
@@ -12,8 +12,8 @@ export function createSecret() {
     return randomBytes(32).toString("base64url");
 }
 
-export {isSecret,digest} from "@/shared/api/customerSession";
-import {isSecret,digest} from "@/shared/api/customerSession";
+export { isSecret, digest } from "@/shared/api/customerSession";
+import { isSecret, digest } from "@/shared/api/customerSession";
 
 /** Ограничение для всех процессов магазина работает в одной транзакции с выдачей ссылки. */
 export async function issueLink(

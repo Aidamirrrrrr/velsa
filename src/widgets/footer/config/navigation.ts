@@ -50,5 +50,6 @@ export const legalLinks: FooterLink[] = [
         label: "Политика конфиденциальности и согласие на обработку персональных данных",
     },
     { href: "/offer", label: "Оферта" },
+    { href: "/legal", label: "Документы и реквизиты" },
     { href: "/sitemap.xml", label: "Карта сайта" },
 ];

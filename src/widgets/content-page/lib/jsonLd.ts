@@ -1,1 +1,5 @@
-export {buildBreadcrumbJsonLd,serializeJsonLd,type BreadcrumbLink} from "@/shared/lib/breadcrumbJsonLd";
+export {
+    buildBreadcrumbJsonLd,
+    serializeJsonLd,
+    type BreadcrumbLink,
+} from "@/shared/lib/breadcrumbJsonLd";

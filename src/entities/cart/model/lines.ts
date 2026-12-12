@@ -65,7 +65,7 @@ export function parseCheckoutItems(raw: unknown): CheckoutItemInput[] | null {
         }
 
         const normalizedSize = typeof size === "string" ? size : undefined;
-        const key = JSON.stringify([productId,normalizedSize]);
+        const key = JSON.stringify([productId, normalizedSize]);
         if (seen.has(key)) {
             return null;
         }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {readLetter} from "./helpers/localLogin";
+import { readLetter } from "./helpers/localLogin";
 
 import { expect, test, type Page } from "@playwright/test";
 

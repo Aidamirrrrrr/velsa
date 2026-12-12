@@ -10,7 +10,10 @@
     border-radius: 12px;
     box-shadow: 0 16px 40px rgb(26 26 26 / 12%);
     left: 0;
-    min-width: 100%;
+    width: 100%;
+    max-height: min(65vh, 420px);
+    overflow: auto;
+    overflow-wrap: anywhere;
     position: absolute;
     top: calc(100% + 8px);
     z-index: 30;

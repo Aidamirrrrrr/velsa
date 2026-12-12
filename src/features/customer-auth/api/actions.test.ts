@@ -51,6 +51,28 @@ describe("Границы серверных действий кабинета", 
         expect(cookieJar).not.toHaveBeenCalled();
     });
 
+    it("не отправляет рабочее письмо при отсутствующей или устаревшей политике", async () => {
+        vi.stubEnv("NODE_ENV", "production");
+        vi.stubEnv("CI", "");
+        vi.stubEnv("VELSA_AUTH_ORIGIN", "https://example.test");
+        vi.stubEnv("VELSA_SMTP_USER", "test@example.test");
+        vi.stubEnv("VELSA_SMTP_APP_PASSWORD", "test-only");
+        vi.stubEnv("VELSA_PRIVACY_JSON", "");
+        requestHeaders.mockResolvedValue(new Headers({ origin: "https://example.test" }));
+        const { requestLogin } = await import("./actions");
+        const form = new FormData();
+        form.set("email", "buyer@example.test");
+        form.set("consent", "on");
+        form.set("policyVersion", "old");
+        expect(await requestLogin("idle", form)).toBe("consent");
+        vi.stubEnv(
+            "VELSA_PRIVACY_JSON",
+            JSON.stringify({ approved: true, sections: [{ title: "Тест", paragraphs: ["Тест"] }] }),
+        );
+        expect(await requestLogin("idle", form)).toBe("consent");
+        expect(cookieJar).not.toHaveBeenCalled();
+    });
+
     it("ограничивает production-cookie текущим HTTPS-хостом и запрещает чтение скриптом", async () => {
         vi.stubEnv("NODE_ENV", "production");
         const { cookieOptions, SESSION_COOKIE, BROWSER_COOKIE } = await import("./identity");

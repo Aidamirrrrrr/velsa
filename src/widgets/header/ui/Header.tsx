@@ -37,13 +37,21 @@ export function Header() {
                         </ul>
                     </nav>
                     <div className={styles.header__contacts}>
-                        <a href={contacts.emailHref} className={styles.header__contact}>
-                            {contacts.email}
-                        </a>
-                        <span className={styles.header__divider} aria-hidden="true" />
-                        <a href={contacts.phoneHref} className={styles.header__contact}>
-                            {contacts.phone}
-                        </a>
+                        {(contacts.hasEmail || !contacts.hasPhone) && (
+                            <a href={contacts.emailHref} className={styles.header__contact}>
+                                {contacts.email}
+                            </a>
+                        )}
+                        {contacts.hasPhone && (
+                            <>
+                                {contacts.hasEmail && (
+                                    <span className={styles.header__divider} aria-hidden="true" />
+                                )}
+                                <a href={contacts.phoneHref} className={styles.header__contact}>
+                                    {contacts.phone}
+                                </a>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

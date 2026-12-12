@@ -66,7 +66,9 @@ export function AccountPanel({ profile }: { profile: Profile }) {
                     {saving ? "Сохраняем…" : "Сохранить изменения"}
                 </Button>
             </form>
-            <NextLink className="ui-link" href="/cart">Моя корзина и сохранённая копия</NextLink>
+            <NextLink className="ui-link" href="/cart">
+                Моя корзина и сохранённая копия
+            </NextLink>
             <form className={styles.auth__form} action={exit} aria-busy={leaving}>
                 {exitState === "unavailable" && (
                     <p role="alert" className={styles.auth__error}>

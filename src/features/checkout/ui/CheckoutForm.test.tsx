@@ -1,4 +1,4 @@
-import {renderToString} from "react-dom/server";
+import { renderToString } from "react-dom/server";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +8,21 @@ import { useCartStore } from "@/entities/cart";
 import { PolicyContext } from "@/shared/ui/consent/ConsentField";
 import { CheckoutForm as OriginalCheckoutForm } from "./CheckoutForm";
 
-function CheckoutForm(props:React.ComponentProps<typeof OriginalCheckoutForm>){
-    return <PolicyContext value="isolated-fixture"><OriginalCheckoutForm {...props}/></PolicyContext>;
+function CheckoutForm(props: React.ComponentProps<typeof OriginalCheckoutForm>) {
+    return (
+        <PolicyContext value="isolated-fixture">
+            <OriginalCheckoutForm
+                options={{
+                    sessionTag: "",
+                    addresses: [],
+                    delivery: [],
+                    payment: [],
+                    offerVersion: "isolated-fixture",
+                }}
+                {...props}
+            />
+        </PolicyContext>
+    );
 }
 
 const { createOrder } = vi.hoisted(() => ({ createOrder: vi.fn() }));
@@ -31,13 +44,15 @@ describe("Форма оформления заказа", () => {
         useCartStore.setState({ items: [] });
     });
 
-    it("на сервере не создаёт ключ и не публикует поле попытки",()=>{
-        const random=vi.spyOn(crypto,"randomUUID");
-        try{
-            const html=renderToString(<CheckoutForm/>);
+    it("на сервере не создаёт ключ и не публикует поле попытки", () => {
+        const random = vi.spyOn(crypto, "randomUUID");
+        try {
+            const html = renderToString(<CheckoutForm />);
             expect(html).not.toContain("idempotencyKey");
             expect(random).not.toHaveBeenCalled();
-        }finally{random.mockRestore()}
+        } finally {
+            random.mockRestore();
+        }
     });
     it("при пустой корзине предлагает перейти в каталог", () => {
         render(<CheckoutForm />);
@@ -65,6 +80,18 @@ describe("Форма оформления заказа", () => {
         expect(key?.value).toMatch(/^[0-9a-f-]{36}$/);
     });
 
+    it("не принимает заказ без утверждённой оферты и оставляет ссылку на документ", () => {
+        useCartStore.setState({ items: [item] });
+        render(<CheckoutForm options={undefined} />);
+        expect(screen.getByRole("link", { name: "Публичная оферта" })).toHaveAttribute(
+            "href",
+            "/offer",
+        );
+        expect(
+            screen.getByRole("checkbox", { name: "Принимаю условия публичной оферты" }),
+        ).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Оформить заказ" })).toBeDisabled();
+    });
     it("после успешного заказа показывает номер и очищает корзину", async () => {
         const user = userEvent.setup();
         useCartStore.setState({ items: [item] });

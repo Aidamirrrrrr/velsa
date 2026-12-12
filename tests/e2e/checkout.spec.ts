@@ -43,6 +43,7 @@ test.describe("Оформление заказа", () => {
         await page.getByLabel("Имя*").fill("Анна Тестовая");
         await page.getByLabel("Телефон*").fill("+7 900 000-00-01");
         await page.getByLabel("Комментарий к заказу").fill("e2e");
+        await page.getByLabel("Принимаю условия публичной оферты").check();
         await page.getByLabel("Согласен на обработку персональных данных").check();
         await page.getByRole("button", { name: "Оформить заказ" }).click();
 

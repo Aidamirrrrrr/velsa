@@ -1,7 +1,7 @@
-import {createHash} from "node:crypto";
-import {readFile,unlink} from "node:fs/promises";
-import {join} from "node:path";
-import {expect,type Page} from "@playwright/test";
+import { createHash } from "node:crypto";
+import { readFile, unlink } from "node:fs/promises";
+import { join } from "node:path";
+import { expect, type Page } from "@playwright/test";
 
 export async function readLetter(email: string, baseURL: string | undefined) {
     const hash = createHash("sha256").update(email).digest("hex");
@@ -18,17 +18,17 @@ export async function readLetter(email: string, baseURL: string | undefined) {
     return link;
 }
 
-
-export async function localLogin(page:Page,baseURL:string|undefined,email:string){
- const url=new URL(baseURL??"");
- if(!["localhost","127.0.0.1"].includes(url.hostname)||!email.endsWith("@example.test"))throw Error("Только локальная проверка");
- await page.goto("/login");
- const input=page.getByRole("textbox",{name:"Электронная почта"});
- await input.fill(email);
- await input.press("Enter");
- await expect(page.getByRole("heading",{name:"Проверьте почту"})).toBeVisible();
- const link=await readLetter(email,baseURL);
- await page.goto(link.href);
- await page.getByRole("button",{name:"Подтвердить вход"}).press("Enter");
- await expect(page).toHaveURL(/\/account$/);
+export async function localLogin(page: Page, baseURL: string | undefined, email: string) {
+    const url = new URL(baseURL ?? "");
+    if (!["localhost", "127.0.0.1"].includes(url.hostname) || !email.endsWith("@example.test"))
+        throw Error("Только локальная проверка");
+    await page.goto("/login");
+    const input = page.getByRole("textbox", { name: "Электронная почта" });
+    await input.fill(email);
+    await input.press("Enter");
+    await expect(page.getByRole("heading", { name: "Проверьте почту" })).toBeVisible();
+    const link = await readLetter(email, baseURL);
+    await page.goto(link.href);
+    await page.getByRole("button", { name: "Подтвердить вход" }).press("Enter");
+    await expect(page).toHaveURL(/\/account$/);
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import {Workspace} from "@/features/customer-workspace";
+import { Workspace } from "@/features/customer-workspace";
 import { AuthShell, currentCustomer, AccountPanel } from "@/features/customer-auth";
 
 const title = "Личный кабинет";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     referrer: "no-referrer",
 };
 
-export default async function AccountRoute({searchParams}:PageProps<"/account">) {
+export default async function AccountRoute({ searchParams }: PageProps<"/account">) {
     await connection();
     const profile = await currentCustomer();
     if (!profile) redirect("/login");

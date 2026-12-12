@@ -1,0 +1,33 @@
+.guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.guide__grid,
+.guide__controls {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+}
+.guide__grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    align-items: start;
+}
+.guide__grid > * {
+    min-width: 0;
+}
+.guide details {
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--color-surface);
+}
+.guide summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+.guide a {
+    color: var(--color-primary-main-700);
+}

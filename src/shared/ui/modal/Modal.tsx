@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, type ReactNode,type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 
 export function Modal({
     open,
     title,
     onClose,
     children,
-    closeLabel = "Закрыть",returnFocusRef,
+    closeLabel = "Закрыть",
+    returnFocusRef,
 }: {
     open: boolean;
     title: string;
@@ -15,15 +16,16 @@ export function Modal({
     children: ReactNode;
     closeLabel?: string;
     /** Для диалогов, открывающихся после асинхронного запроса. */
-    returnFocusRef?:RefObject<HTMLElement|null>;
+    returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
     const dialogRef = useRef<HTMLDivElement>(null);
-    const dismiss=useEffectEvent(()=>onClose());
+    const dismiss = useEffectEvent(() => onClose());
 
     useEffect(() => {
         if (!open) return;
         const previousFocus =
-            returnFocusRef?.current??(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+            returnFocusRef?.current ??
+            (document.activeElement instanceof HTMLElement ? document.activeElement : null);
         const dialog = dialogRef.current;
         const focusable = dialog?.querySelector<HTMLElement>(
             "button:not(:disabled), a[href], input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']):not(:disabled)",

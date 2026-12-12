@@ -1,1 +1,1 @@
-export {Workspace} from "./ui/Workspace";
+export { Workspace } from "./ui/Workspace";

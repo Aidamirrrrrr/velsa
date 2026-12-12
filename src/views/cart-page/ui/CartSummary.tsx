@@ -5,7 +5,7 @@ import { formatPrice } from "@/shared/lib/format";
 import styles from "./CartPage.module.css";
 
 type CartSummaryProps = {
-    href:string;
+    href: string;
     total: number;
     count: number;
     hasSelected: boolean;

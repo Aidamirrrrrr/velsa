@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { ProductCard, type ProductCardProduct } from "@/entities/product";
-import { Button, Icon } from "@/shared/ui";
+import { useFavoritesStore, useFavoritesHydration } from "@/features/toggle-favorite";
+import { useAddProductCard } from "@/features/add-product-card";
+import { Button, Icon, Notice } from "@/shared/ui";
 
 import styles from "./ProductCarousel.module.css";
 
@@ -23,6 +25,11 @@ export function ProductCarousel({
     className,
     onAddToCart,
 }: ProductCarouselProps) {
+    const favoriteIds = useFavoritesStore((s) => s.productIds);
+    const toggle = useFavoritesStore((s) => s.toggleFavorite);
+    const add = useAddProductCard();
+    const [feedback, setFeedback] = useState("");
+    useFavoritesHydration();
     const listRef = useRef<HTMLUListElement>(null);
     const listId = useId();
     const [canScrollBack, setCanScrollBack] = useState(false);
@@ -123,11 +130,24 @@ export function ProductCarousel({
                             product={product}
                             headingLevel={3}
                             priority={variant !== "home" && index === 0}
-                            onAddToCart={onAddToCart}
+                            isFavorite={favoriteIds.includes(product.id)}
+                            onFavoriteToggle={toggle}
+                            onAddToCart={
+                                onAddToCart ??
+                                ((_, size) => {
+                                    const count = add(product, size);
+                                    setFeedback(
+                                        count
+                                            ? "В корзине: " + product.name + ", " + size
+                                            : "Проверьте размер или количество в корзине.",
+                                    );
+                                })
+                            }
                         />
                     </li>
                 ))}
             </ul>
+            {feedback && <Notice>{feedback}</Notice>}
         </section>
     );
 }

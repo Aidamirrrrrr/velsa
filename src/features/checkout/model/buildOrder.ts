@@ -34,7 +34,7 @@ export function buildOrder(
 ): BuiltOrder {
     const byId = new Map(products.map((product) => [product.id, product]));
     const lines: OrderLine[] = [];
-    const ordered=new Map<string,number>();
+    const ordered = new Map<string, number>();
 
     for (const item of items) {
         const product = byId.get(item.productId);
@@ -63,9 +63,9 @@ export function buildOrder(
         }
 
         const max = getMaxPurchasableQuantity(product);
-        const accumulated=(ordered.get(item.productId)??0)+item.quantity;
-        ordered.set(item.productId,accumulated);
-        if (item.quantity > max || (product.stock>0 && accumulated>product.stock)) {
+        const accumulated = (ordered.get(item.productId) ?? 0) + item.quantity;
+        ordered.set(item.productId, accumulated);
+        if (item.quantity > max || (product.stock > 0 && accumulated > product.stock)) {
             return {
                 ok: false,
                 message: `«${product.name}» доступно не больше ${max} шт. Измените количество в корзине.`,
@@ -83,6 +83,7 @@ export function buildOrder(
     }
 
     const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    if(!Number.isSafeInteger(total)||total<=0||total>2147483647) return {ok:false,message:"Проверьте сумму и количество товаров."};
+    if (!Number.isSafeInteger(total) || total <= 0 || total > 2147483647)
+        return { ok: false, message: "Проверьте сумму и количество товаров." };
     return { ok: true, lines, total };
 }

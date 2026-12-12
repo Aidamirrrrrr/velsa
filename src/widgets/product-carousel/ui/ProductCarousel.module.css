@@ -13,6 +13,8 @@
 }
 
 .product-carousel__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-neutral-main-900);
     font-family: var(--text-heading-h4-semibold--font-family);
     font-size: var(--text-heading-h4-semibold);
@@ -87,6 +89,10 @@
         font-weight: var(--text-heading-h5-semibold--font-weight);
         letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
         line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .product-carousel__header {
+        gap: 12px;
     }
 
     .product-carousel__list {

@@ -1,6 +1,7 @@
 export type CheckoutOptions = {
-  sessionTag:string;
-  addresses:Array<{id:string;address:string}>;
-  delivery:string[];
-  payment:string[];
+    sessionTag: string;
+    offerVersion: string | null;
+    addresses: Array<{ id: string; address: string }>;
+    delivery: string[];
+    payment: string[];
 };

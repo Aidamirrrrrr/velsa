@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
-import base,{testEnvironment} from "./playwright.config";
+import base, { testEnvironment } from "./playwright.config";
 
 const port = Number(process.env.PORT);
 const baseURL = `http://127.0.0.1:${port}`;

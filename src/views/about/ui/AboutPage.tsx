@@ -62,13 +62,17 @@ export function AboutPage() {
                         </summary>
                         <p className={styles["about-page__certificates-hint"]}>
                             {quality.certificates.hint}{" "}
-                            <Link
-                                className={styles["about-page__certificates-link"]}
-                                href={quality.certificates.emailHref}
-                                size="medium"
-                            >
-                                {quality.certificates.emailLabel}
-                            </Link>
+                            {quality.certificates.hasEmail ? (
+                                <Link
+                                    className={styles["about-page__certificates-link"]}
+                                    href={quality.certificates.emailHref}
+                                    size="medium"
+                                >
+                                    {quality.certificates.emailLabel}
+                                </Link>
+                            ) : (
+                                "Контакты для запроса пока не опубликованы."
+                            )}
                         </p>
                     </details>
                 </section>
@@ -160,6 +164,9 @@ export function AboutPage() {
                                     <h3 className={styles["about-page__department-title"]}>
                                         {department.title}
                                     </h3>
+                                    {!department.links.length && (
+                                        <p>Контакты отдела пока не опубликованы.</p>
+                                    )}
                                     <ul className={styles["about-page__links"]}>
                                         {department.links.map((link) => (
                                             <li key={`${link.href}-${link.label}`}>

@@ -1,4 +1,4 @@
-export {parseCheckoutItems,MAX_ORDER_ITEMS,type CheckoutItemInput} from "@/entities/cart";
+export { parseCheckoutItems, MAX_ORDER_ITEMS, type CheckoutItemInput } from "@/entities/cart";
 import { validateName, validatePhone } from "@/shared/lib/contact";
 /** Контактные данные формы оформления. */
 export type CheckoutContactInput = {
@@ -8,7 +8,9 @@ export type CheckoutContactInput = {
     consent: boolean;
 };
 
-export type CheckoutErrors = Partial<Record<"name" | "phone" | "comment" | "consent", string>>;
+export type CheckoutErrors = Partial<
+    Record<"name" | "phone" | "comment" | "consent" | "offerConsent", string>
+>;
 
 export const MAX_COMMENT_LENGTH = 1000;
 const IDEMPOTENCY_KEY = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;

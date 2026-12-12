@@ -2,12 +2,19 @@
 import { ConsentField, usePolicyVersion } from "@/shared/ui/consent/ConsentField";
 
 import NextLink from "next/link";
-import { useActionState, useEffect, useState, useRef, useSyncExternalStore, type ReactNode } from "react";
+import {
+    useActionState,
+    useEffect,
+    useState,
+    useRef,
+    useSyncExternalStore,
+    type ReactNode,
+} from "react";
 
 import { useCartStore, checkoutSelection, remainingCart, type CartItem } from "@/entities/cart";
 import { formatPrice } from "@/shared/lib/format";
-import type {CheckoutOptions} from "../model/options";
-import { Button, Select, TextArea, TextField, PhoneField } from "@/shared/ui";
+import type { CheckoutOptions } from "../model/options";
+import { Button, Select, TextArea, TextField, PhoneField, Checkbox } from "@/shared/ui";
 
 import { createOrder } from "../api/actions";
 import { initialCheckoutState } from "../model/state";
@@ -16,7 +23,8 @@ import styles from "./checkoutForm.module.css";
 
 type CheckoutFormProps = {
     /** Дополнительный блок под итогом, например порядок покупки. */
-    aside?: ReactNode;options?:CheckoutOptions;
+    aside?: ReactNode;
+    options?: CheckoutOptions;
 };
 
 const subscribe = () => () => {};
@@ -30,37 +38,41 @@ function createAttemptKey(): string {
  * Итог из браузера нужен только для обнаружения смены цены. Сумму считает сервер.
  * Ключ попытки защищает от двойной отправки: повтор вернёт тот же заказ.
  */
-export function CheckoutForm({ aside,options }: CheckoutFormProps) {
-
+export function CheckoutForm({ aside, options }: CheckoutFormProps) {
     const mounted = useSyncExternalStore(
         subscribe,
         () => true,
         () => false,
     );
-    if(!mounted)return <p className={styles.checkout__text} role="status">Загружаем корзину…</p>;
-    return <ReadyCheckout aside={aside} options={options}/>;
+    if (!mounted)
+        return (
+            <p className={styles.checkout__text} role="status">
+                Загружаем корзину…
+            </p>
+        );
+    return <ReadyCheckout aside={aside} options={options} />;
 }
 
-function onSelectionChange(notify:()=>void){
-    window.addEventListener("hashchange",notify);
-    return ()=>window.removeEventListener("hashchange",notify)
+function onSelectionChange(notify: () => void) {
+    window.addEventListener("hashchange", notify);
+    return () => window.removeEventListener("hashchange", notify);
 }
 
 // Этот компонент создаётся только после гидратации, поэтому ключ не генерируется при SSR.
-function ReadyCheckout({aside,options}:CheckoutFormProps){
-    const fragment=useSyncExternalStore(onSelectionChange,()=>window.location.hash);
-    const cart=useCartStore((state)=>state.items);
-    const selected=checkoutSelection(cart,fragment);
-    const submitted=useRef<CartItem[]|null>(null);
+function ReadyCheckout({ aside, options }: CheckoutFormProps) {
+    const fragment = useSyncExternalStore(onSelectionChange, () => window.location.hash);
+    const cart = useCartStore((state) => state.items);
+    const selected = checkoutSelection(cart, fragment);
+    const submitted = useRef<CartItem[] | null>(null);
     const [attemptKey] = useState(createAttemptKey);
-    const policyVersion=usePolicyVersion();
+    const policyVersion = usePolicyVersion();
     const [state, formAction, isPending] = useActionState(createOrder, initialCheckoutState);
 
     useEffect(() => {
         if (state.status === "success" && submitted.current) {
-            const ordered=submitted.current;
-            submitted.current=null;
-            useCartStore.setState(({items})=>({items:remainingCart(items,ordered)}));
+            const ordered = submitted.current;
+            submitted.current = null;
+            useCartStore.setState(({ items }) => ({ items: remainingCart(items, ordered) }));
         }
     }, [state.status]);
 
@@ -79,12 +91,17 @@ function ReadyCheckout({aside,options}:CheckoutFormProps){
         );
     }
 
-    if(!selected)return <section className={styles.checkout__result}>
-        <h2 className={styles["checkout__card-title"]}>Состав корзины изменился</h2>
-        <p>Проверьте товары и заново выберите позиции для заказа.</p>
-        <NextLink className={styles.checkout__link} href="/cart">Проверить корзину</NextLink>
-    </section>;
-    const items=selected;
+    if (!selected)
+        return (
+            <section className={styles.checkout__result}>
+                <h2 className={styles["checkout__card-title"]}>Состав корзины изменился</h2>
+                <p>Проверьте товары и заново выберите позиции для заказа.</p>
+                <NextLink className={styles.checkout__link} href="/cart">
+                    Проверить корзину
+                </NextLink>
+            </section>
+        );
+    const items = selected;
 
     if (items.length === 0) {
         return (
@@ -111,11 +128,18 @@ function ReadyCheckout({aside,options}:CheckoutFormProps){
     );
 
     return (
-        <form onSubmit={()=>{submitted.current=items}} action={formAction} className={styles.checkout} noValidate>
+        <form
+            onSubmit={() => {
+                submitted.current = items;
+            }}
+            action={formAction}
+            className={styles.checkout}
+            noValidate
+        >
             <input type="hidden" name="idempotencyKey" value={attemptKey} />
             <input type="hidden" name="items" value={payload} />
-            <input type="hidden" name="expectedTotal" value={total}/>
-            <input type="hidden" name="sessionTag" value={options?.sessionTag??""}/>
+            <input type="hidden" name="expectedTotal" value={total} />
+            <input type="hidden" name="sessionTag" value={options?.sessionTag ?? ""} />
 
             <section className={styles["checkout__card"]} aria-labelledby="checkout-contacts">
                 <div className={styles["checkout__intro"]}>
@@ -149,9 +173,35 @@ function ReadyCheckout({aside,options}:CheckoutFormProps){
                             error={state.errors?.phone}
                         />
                     </div>
-                    {options&&options.addresses.length>0&&<Select label="Адрес из личного кабинета" name="addressId" placeholder="Уточню при звонке" options={options.addresses.map(({id,address})=>({value:id,label:address}))}/>}
-                    {options&&options.delivery.length>0&&<Select label="Предпочтительный способ доставки" name="delivery" placeholder="Обсудить с консультантом" options={options.delivery.map(label=>({label,value:label}))} description="Стоимость доставки в сумму товаров не входит."/>}
-                    {options&&options.payment.length>0&&<Select label="Предпочтительный способ оплаты" name="payment" placeholder="Обсудить с консультантом" options={options.payment.map(label=>({label,value:label}))} description="Оплата на сайте не списывается."/>}
+                    {options && options.addresses.length > 0 && (
+                        <Select
+                            label="Адрес из личного кабинета"
+                            name="addressId"
+                            placeholder="Уточню при звонке"
+                            options={options.addresses.map(({ id, address }) => ({
+                                value: id,
+                                label: address,
+                            }))}
+                        />
+                    )}
+                    {options && options.delivery.length > 0 && (
+                        <Select
+                            label="Предпочтительный способ доставки"
+                            name="delivery"
+                            placeholder="Обсудить с консультантом"
+                            options={options.delivery.map((label) => ({ label, value: label }))}
+                            description="Стоимость доставки в сумму товаров не входит."
+                        />
+                    )}
+                    {options && options.payment.length > 0 && (
+                        <Select
+                            label="Предпочтительный способ оплаты"
+                            name="payment"
+                            placeholder="Обсудить с консультантом"
+                            options={options.payment.map((label) => ({ label, value: label }))}
+                            description="Оплата на сайте не списывается."
+                        />
+                    )}
                     <TextArea
                         name="comment"
                         label="Комментарий к заказу"
@@ -161,8 +211,33 @@ function ReadyCheckout({aside,options}:CheckoutFormProps){
                         error={state.errors?.comment}
                     />
                     <div className={styles["checkout__consent"]}>
-                        <ConsentField checked={state.values?.consent} error={state.errors?.consent} />
-
+                        <ConsentField
+                            checked={state.values?.consent}
+                            error={state.errors?.consent}
+                        />
+                        <input
+                            type="hidden"
+                            name="offerVersion"
+                            value={options?.offerVersion ?? ""}
+                        />
+                        <Checkbox
+                            key={options?.offerVersion}
+                            name="offerConsent"
+                            label="Принимаю условия публичной оферты"
+                            disabled={!options?.offerVersion}
+                            error={state.errors?.offerConsent}
+                        />
+                        <p className={styles.checkout__text}>
+                            {!options?.offerVersion && "Оформление временно недоступно. "}
+                            <NextLink
+                                className={styles.checkout__link}
+                                href="/offer"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Публичная оферта
+                            </NextLink>
+                        </p>
                     </div>
                 </div>
             </section>
@@ -206,7 +281,9 @@ function ReadyCheckout({aside,options}:CheckoutFormProps){
                     <Button
                         type="submit"
                         className={styles["checkout__submit"]}
-                        disabled={isPending || !policyVersion || !attemptKey}
+                        disabled={
+                            isPending || !policyVersion || !options?.offerVersion || !attemptKey
+                        }
                     >
                         {isPending ? "Оформляем…" : "Оформить заказ"}
                     </Button>

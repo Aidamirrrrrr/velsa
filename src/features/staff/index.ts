@@ -1,1 +1,1 @@
-export {Staff} from "./ui/Staff";
+export { Staff } from "./ui/Staff";

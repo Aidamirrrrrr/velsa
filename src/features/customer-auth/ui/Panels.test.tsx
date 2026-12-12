@@ -26,6 +26,11 @@ describe("Личный кабинет", () => {
         expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     });
 
+    it("не включает рабочий канал без утверждённой политики", () => {
+        render(<LoginPanel mode="yandex" />);
+        expect(screen.getByText("Вход временно недоступен")).toBeVisible();
+        expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    });
     it("объясняет ошибки, блокирует частую повторную отправку и даёт исправить адрес", async () => {
         const user = userEvent.setup();
         vi.mocked(requestLogin)

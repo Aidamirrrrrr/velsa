@@ -135,6 +135,8 @@ model Order {
   phone          String
   comment        String?
   policyVersion  String?
+  offerVersion   String?
+  stockApplied   Boolean     @default(false)
   customerId     String?
   customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   delivery       String?

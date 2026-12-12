@@ -38,6 +38,8 @@ ALTER TABLE "callback_requests" ADD COLUMN "message" TEXT;
 ALTER TABLE "callback_requests" ADD COLUMN "status" TEXT NOT NULL DEFAULT 'new';
 
 ALTER TABLE "orders" ADD COLUMN "policyVersion" TEXT;
+ALTER TABLE "orders" ADD COLUMN "offerVersion" TEXT;
+ALTER TABLE "orders" ADD COLUMN "stockApplied" BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE "orders" ADD COLUMN "customerId" TEXT REFERENCES "customers" ("id") ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE "orders" ADD COLUMN "submissionHash" TEXT;
 ALTER TABLE "orders" ADD COLUMN "delivery" TEXT;
