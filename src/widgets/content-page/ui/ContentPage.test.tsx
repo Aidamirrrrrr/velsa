@@ -1,8 +1,17 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { buildBreadcrumbJsonLd, serializeJsonLd } from "../lib/jsonLd";
 import { ContentPage } from "./ContentPage";
+
+// SITE_URL вычисляется при импорте компонента.
+vi.hoisted(() => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
+});
+
+afterAll(() => {
+    vi.unstubAllEnvs();
+});
 
 const sections = [
     {
