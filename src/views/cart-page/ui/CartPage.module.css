@@ -520,6 +520,14 @@
     .cart__recommended {
         margin-block-start: 56px;
     }
+
+    .cart__recommended h2 {
+        font-family: var(--text-heading-h8-semibold--font-family);
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
