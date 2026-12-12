@@ -192,20 +192,98 @@
 }
 
 .purchase__select-wrap {
+    composes: control from "@/shared/ui/size-picker.module.css";
+    --size-chip-height: 28px;
+    --size-chip-width: 85px;
+    --size-chip-padding: 12px;
+    --size-chevron: 24px;
+    --size-chevron-space: calc(var(--size-chevron) + 8px);
+
+    position: relative;
     align-items: center;
     display: inline-flex;
-    gap: 8px;
+    min-inline-size: 0;
+    color: var(--color-neutral-main-600);
+}
+
+.purchase__select-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-end: var(--size-chevron-space);
+    border-radius: 30px;
+    background: var(--color-shades-main-white);
+    pointer-events: none;
+}
+
+.purchase__select-wrap:has(select:enabled):hover::before {
+    background: var(--color-neutral-main-50);
+    box-shadow: inset 0 0 0 1px var(--color-neutral-main-300);
+}
+
+.purchase__select-wrap:has(select:disabled) {
+    color: var(--color-neutral-main-500);
+}
+
+.purchase__select-wrap:has(select:disabled)::before {
+    background: var(--color-button-disabled-bg);
+}
+
+.purchase__select-wrap > span {
+    position: absolute;
+    inset-inline-end: 0;
+    inline-size: var(--size-chevron);
+    block-size: var(--size-chevron);
+    pointer-events: none;
 }
 
 .purchase__select {
+    position: relative;
     appearance: none;
     background: transparent;
     border: 0;
-    color: var(--color-neutral-main-900);
+    border-radius: 30px;
+    color: inherit;
     cursor: pointer;
-    font: inherit;
-    padding-inline-end: 4px;
-    text-align: end;
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    font-weight: var(--text-paragraph-p3-regular--font-weight);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    min-inline-size: min(100%, calc(var(--size-chip-width) + var(--size-chevron-space)));
+    max-inline-size: 100%;
+    block-size: var(--size-chip-height);
+    padding-block: 0;
+    padding-inline: var(--size-chip-padding)
+        calc(var(--size-chip-padding) + var(--size-chevron-space));
+    text-align: center;
+    justify-content: center;
+}
+
+.purchase__select:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .purchase__select-wrap::before {
+        transition:
+            background-color 120ms ease,
+            box-shadow 120ms ease;
+    }
+}
+
+@media (max-width: 767px) {
+    .purchase__select-wrap {
+        --size-chip-height: 24px;
+        --size-chip-width: 67px;
+        --size-chip-padding: 8px;
+        --size-chevron: 16px;
+    }
+
+    .purchase__select {
+        font-size: var(--text-caption-regular);
+        line-height: var(--text-caption-regular--line-height);
+    }
 }
 
 .purchase__status {

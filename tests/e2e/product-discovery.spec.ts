@@ -49,6 +49,12 @@ for (const path of [
             expect(firstRow[columns - 1].right + firstRow[0].x).toBeCloseTo(width, 0);
 
             if (related) {
+                const picker = page.getByRole("combobox", { name: "Размеры", exact: true });
+                await expect(picker).toHaveCSS("height", width === 375 ? "24px" : "28px");
+                const chevronWidth = await picker.evaluate(
+                    (select) => select.nextElementSibling?.getBoundingClientRect().width,
+                );
+                expect(chevronWidth).toBe(width === 375 ? 16 : 24);
                 expect(boxes[boxes.length - 1].y).toBe(firstRow[0].y);
                 const next = page.getByRole("button", {
                     name: "Прокрутить «Похожие товары» вперёд",
@@ -118,6 +124,18 @@ test("из подкатегории к похожим товарам: разме
     await expect(section.getByRole("link", { name: "Вельса Классик" })).toHaveCount(0);
     await expect(previous).toBeDisabled();
     await expect(next).toBeEnabled();
+    await next.hover();
+    await expect
+        .poll(() =>
+            next.evaluate((button) => {
+                const style = getComputedStyle(button);
+                return (
+                    style.backgroundColor !== style.color &&
+                    parseFloat(style.transitionDuration) < 0.001
+                );
+            }),
+        )
+        .toBe(true);
     await next.press("Enter");
     await expect(next).toBeDisabled();
     await expect(previous).toBeEnabled();
@@ -157,6 +175,47 @@ test("сортировка не закрывает фокус в форме и �
     const price = page.getByLabel("Минимальная цена");
     await expect(price).toBeFocused();
     await price.click({ trial: true });
+    await price.fill("-2");
+    await price.press("Tab");
+    const hint = page.getByText("Введите целую цену от 0 до 1 000 000 000 ₽.");
+    await expect(hint).toBeVisible();
+    await price.fill("20000");
+    await expect(hint).toBeHidden();
+    await expectNoOverflow(page);
+});
+
+test("единое оформление размеров сохраняет нативный выбор и клавиатуру", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto("/product/velsa-classic");
+    await expect(page.locator("next-route-announcer")).toBeAttached();
+    const purchase = page.getByRole("combobox", { name: "Размеры", exact: true });
+    const related = page
+        .getByRole("article")
+        .first()
+        .getByRole("combobox", { name: "Размер", exact: true });
+    const styled = await page.evaluate(
+        () =>
+            CSS.supports("appearance", "base-select") && CSS.supports("selector(::picker(select))"),
+    );
+    for (const select of [purchase, related]) {
+        const value = await select.evaluate(
+            (element: HTMLSelectElement) => element.options[1].value,
+        );
+        await expect(select).toBeEnabled();
+        if (styled) {
+            await expect(select).toHaveCSS("appearance", "base-select");
+            await select.press("Space");
+            const option = select.locator("option").nth(1);
+            await expect(option).toBeVisible();
+            await expect(option).toHaveCSS("min-height", "46px");
+            await page.keyboard.press("ArrowDown");
+            await page.keyboard.press("Enter");
+            await expect(select).toBeFocused();
+        } else {
+            await select.selectOption({ index: 1 });
+        }
+        await expect(select).toHaveValue(value);
+    }
     await expectNoOverflow(page);
 });
 

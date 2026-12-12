@@ -41,6 +41,7 @@ export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersPr
                         <label className={styles.catalog__priceField}>
                             <span>Минимальная цена</span>
                             <input
+                                aria-describedby="catalog-price-help"
                                 autoComplete="off"
                                 inputMode="numeric"
                                 max="1000000000"
@@ -53,6 +54,7 @@ export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersPr
                         <label className={styles.catalog__priceField}>
                             <span>Максимальная цена</span>
                             <input
+                                aria-describedby="catalog-price-help"
                                 autoComplete="off"
                                 inputMode="numeric"
                                 max="1000000000"
@@ -63,6 +65,9 @@ export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersPr
                             />
                         </label>
                     </div>
+                    <p className={styles["catalog__price-help"]} id="catalog-price-help">
+                        Введите целую цену от 0 до 1 000 000 000 ₽.
+                    </p>
                 </fieldset>
 
                 <fieldset className={styles.catalog__filterGroup}>
