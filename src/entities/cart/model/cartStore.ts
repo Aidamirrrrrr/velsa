@@ -52,15 +52,13 @@ export const useCartStore = create<CartState>()(
                 }
 
                 // Читаем актуальные позиции после серверной проверки, не до запроса.
-                const { items } = get();
+                const state = get();
+                const { items } = state;
                 const existing = items.find((row) => isSameItem(row, item.productId, item.size));
                 let added = Math.min(quantity, MAX_ITEM_QUANTITY - (existing?.quantity ?? 0));
 
                 if (stockLimit !== undefined) {
-                    const inCart = items.reduce(
-                        (sum, row) => (row.productId === item.productId ? sum + row.quantity : sum),
-                        0,
-                    );
+                    const inCart = selectProductQuantity(state, item.productId);
                     added = Math.min(added, stockLimit - inCart);
                 }
 
@@ -110,6 +108,10 @@ export const useCartStore = create<CartState>()(
         { name: "velsa-cart" },
     ),
 );
+
+/** Количество одного товара во всех размерах, включая старые позиции без размера. */
+export const selectProductQuantity = (state: CartState, productId: string): number =>
+    state.items.reduce((sum, row) => (row.productId === productId ? sum + row.quantity : sum), 0);
 
 /** Общее количество товаров в корзине. */
 export const selectCartCount = (state: CartState): number =>

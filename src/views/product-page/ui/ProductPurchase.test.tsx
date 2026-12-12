@@ -189,6 +189,61 @@ describe("ProductPurchase", () => {
         expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([4, 2]);
     });
 
+    it("отличает предел одной позиции от остатка 120 единиц для двух размеров", async () => {
+        const user = userEvent.setup();
+        const props = makeProps();
+        render(<ProductPurchase {...props} />);
+        const quantity = screen.getByLabelText("Количество");
+        const buy = screen.getAllByRole("button", { name: "В корзину" })[0];
+        await user.clear(quantity);
+        await user.type(quantity, "99");
+        await user.click(buy);
+        validatePurchase.mockResolvedValue({
+            availability: "in_stock",
+            maxQuantity: 99,
+            maxAdditional: 21,
+        });
+        await user.click(buy);
+        expect(screen.getByRole("status")).toHaveTextContent(/не более 99/i);
+        expect(screen.getByRole("status")).not.toHaveTextContent(/остаток уже в корзине/i);
+
+        await user.selectOptions(screen.getByLabelText("Размеры"), "160×200");
+        await user.click(buy);
+        expect(validatePurchase).toHaveBeenLastCalledWith({
+            productId: props.productId,
+            size: "160×200",
+            quantity: 99,
+            inCart: 99,
+        });
+        expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([99, 21]);
+        expect(screen.getByRole("status")).toHaveTextContent("Добавили в корзину: 160×200, 21 шт.");
+        expect(screen.getByRole("status")).not.toHaveTextContent("В наличии 99");
+        validatePurchase.mockResolvedValue({
+            availability: "in_stock",
+            maxQuantity: 99,
+            maxAdditional: 0,
+        });
+        await user.click(buy);
+        expect(screen.getByRole("status")).toHaveTextContent(/остаток уже в корзине/i);
+        expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([99, 21]);
+    });
+
+    it("не расходует рассчитанную прибавку, если корзина поменялась во время запроса", async () => {
+        const user = userEvent.setup();
+        const props = makeProps();
+        const { productId, slug, name, price } = props;
+        const earlier = { productId, slug, name, price, size: "160×200" };
+        useCartStore.getState().addItem(earlier, 99);
+        validatePurchase.mockImplementationOnce(async () => {
+            useCartStore.getState().setQuantity(productId, 50, earlier.size);
+            return { availability: "in_stock", maxQuantity: 99, maxAdditional: 0 };
+        });
+        render(<ProductPurchase {...props} />);
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+        expect(screen.getByRole("status")).toHaveTextContent(/корзина изменилась/i);
+        expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([50]);
+    });
+
     it("при повторном предзаказе показывает добавленное количество и предел размера", async () => {
         const user = userEvent.setup();
         const props = makeProps({ availability: "preorder" });

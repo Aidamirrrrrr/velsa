@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-import { useCartStore } from "@/entities/cart";
+import { selectProductQuantity, useCartStore } from "@/entities/cart";
 import {
     PRODUCT_AVAILABILITY_LABELS,
     isPurchasable,
@@ -99,10 +99,12 @@ export function ProductPurchase({
 
         setPending(true);
         try {
+            const inCart = selectProductQuantity(useCartStore.getState(), productId);
             const check = await validatePurchase({
                 productId,
                 size: selectedSize.value,
                 quantity,
+                ...(inCart > 0 ? { inCart } : {}),
             });
 
             if (!check) {
@@ -119,6 +121,19 @@ export function ProductPurchase({
             }
 
             const inStock = check.availability === "in_stock";
+            // Для большого запаса прибавка привязана к количеству до запроса.
+            if (
+                inStock &&
+                check.maxQuantity === MAX_ITEM_QUANTITY &&
+                inCart !== selectProductQuantity(useCartStore.getState(), productId)
+            ) {
+                setStatus("Корзина изменилась. Повторите добавление.");
+                return;
+            }
+            const stockLimit =
+                check.maxAdditional === undefined
+                    ? check.maxQuantity
+                    : inCart + check.maxAdditional;
             const added = addItem(
                 {
                     productId,
@@ -130,24 +145,31 @@ export function ProductPurchase({
                     imageAlt: image.alt,
                 },
                 quantity,
-                inStock ? check.maxQuantity : undefined,
+                inStock ? stockLimit : undefined,
             );
 
-            if (added === 0) {
-                setStatus(
-                    inStock
-                        ? "Весь доступный остаток уже в корзине."
-                        : `В корзине может быть не более ${MAX_ITEM_QUANTITY} шт. одного размера.`,
-                );
-                return;
-            }
-
             if (added < quantity) {
+                const sizeAtLimit = useCartStore
+                    .getState()
+                    .items.some(
+                        (item) =>
+                            item.productId === productId &&
+                            item.size === selectedSize.value &&
+                            item.quantity >= MAX_ITEM_QUANTITY,
+                    );
+                const sizeLimit = `В корзине может быть не более ${MAX_ITEM_QUANTITY} шт. одного размера.`;
+                if (added === 0) {
+                    setStatus(sizeAtLimit ? sizeLimit : "Весь доступный остаток уже в корзине.");
+                    return;
+                }
+
                 setQuantity(added);
                 setQuantityText(String(added));
-                const limit = inStock
-                    ? `В наличии ${check.maxQuantity} шт.`
-                    : `На один размер не более ${MAX_ITEM_QUANTITY} шт.`;
+                const limit = sizeAtLimit
+                    ? sizeLimit
+                    : check.maxQuantity < MAX_ITEM_QUANTITY
+                      ? `В наличии ${check.maxQuantity} шт.`
+                      : "Доступно меньше, чем запрошено.";
                 setStatus(`${limit} Добавили в корзину: ${selectedSize.label}, ${added} шт.`);
                 return;
             }
