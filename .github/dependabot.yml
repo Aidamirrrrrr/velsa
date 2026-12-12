@@ -4,6 +4,7 @@ updates:
       directory: /
       schedule:
           interval: weekly
+      versioning-strategy: increase
       open-pull-requests-limit: 5
       ignore:
           # @prisma/adapter-better-sqlite3 поддерживает только better-sqlite3 ^12.
