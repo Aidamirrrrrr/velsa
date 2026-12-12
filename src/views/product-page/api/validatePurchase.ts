@@ -13,13 +13,17 @@ import { MAX_ITEM_QUANTITY } from "@/shared/config";
 /** Результат серверной проверки наличия товара. */
 export type PurchaseCheck = {
     availability: ProductAvailability;
+    /** Предел одного размера, не полный складской запас. */
     maxQuantity: number;
+    /** Допустимая прибавка при повторной покупке и большом остатке, до 99. */
+    maxAdditional?: number;
 };
 
 type PurchaseInput = {
     productId: string;
     size?: string;
     quantity: number;
+    inCart: number;
 };
 
 const MAX_PRODUCT_ID_LENGTH = 64;
@@ -30,7 +34,7 @@ function parseInput(input: unknown): PurchaseInput | null {
         return null;
     }
 
-    const { productId, size, quantity } = input as Record<string, unknown>;
+    const { productId, size, quantity, inCart = 0 } = input as Record<string, unknown>;
 
     if (
         typeof productId !== "string" ||
@@ -56,7 +60,11 @@ function parseInput(input: unknown): PurchaseInput | null {
         return null;
     }
 
-    return { productId, size, quantity };
+    if (typeof inCart !== "number" || !Number.isSafeInteger(inCart) || inCart < 0) {
+        return null;
+    }
+
+    return { productId, size, quantity, inCart };
 }
 
 /**
@@ -90,8 +98,19 @@ export async function validatePurchase(input: unknown): Promise<PurchaseCheck | 
         return null;
     }
 
-    return {
+    const result: PurchaseCheck = {
         availability: getProductAvailability(product),
         maxQuantity: getMaxPurchasableQuantity(product),
     };
+
+    // Предел строки не показывает, сколько ещё доступно в других размерах.
+    // Возвращаем только ограниченную прибавку, а не полный остаток склада.
+    if (product.stock >= MAX_ITEM_QUANTITY && parsed.inCart > 0) {
+        result.maxAdditional = Math.min(
+            parsed.quantity,
+            Math.max(0, product.stock - parsed.inCart),
+        );
+    }
+
+    return result;
 }

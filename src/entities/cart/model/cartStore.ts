@@ -3,6 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { MAX_ITEM_QUANTITY } from "@/shared/config";
+
 /** Позиция корзины. */
 export type CartItem = {
     productId: string;
@@ -19,7 +21,8 @@ export type CartItem = {
 
 type CartState = {
     items: CartItem[];
-    addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+    /** Возвращает фактическую прибавку. Подтверждённый остаток общий для всех размеров. */
+    addItem: (item: Omit<CartItem, "quantity">, quantity?: number, stockLimit?: number) => number;
     /**
      * Удаляет позицию. `undefined` удаляет все размеры товара,
      * `null` — только позицию без размера.
@@ -40,27 +43,38 @@ function isSameItem(item: CartItem, productId: string, size?: string): boolean {
  */
 export const useCartStore = create<CartState>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             items: [],
 
-            addItem: (item, quantity = 1) =>
-                set((state) => {
-                    const existing = state.items.find((cartItem) =>
-                        isSameItem(cartItem, item.productId, item.size),
-                    );
+            addItem: (item, quantity = 1, stockLimit) => {
+                if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+                    return 0;
+                }
 
-                    if (existing) {
-                        return {
-                            items: state.items.map((cartItem) =>
-                                isSameItem(cartItem, item.productId, item.size)
-                                    ? { ...cartItem, quantity: cartItem.quantity + quantity }
-                                    : cartItem,
-                            ),
-                        };
-                    }
+                // Читаем актуальные позиции после серверной проверки, не до запроса.
+                const state = get();
+                const { items } = state;
+                const existing = items.find((row) => isSameItem(row, item.productId, item.size));
+                let added = Math.min(quantity, MAX_ITEM_QUANTITY - (existing?.quantity ?? 0));
 
-                    return { items: [...state.items, { ...item, quantity }] };
-                }),
+                if (stockLimit !== undefined) {
+                    const inCart = selectProductQuantity(state, item.productId);
+                    added = Math.min(added, stockLimit - inCart);
+                }
+
+                if (!Number.isSafeInteger(added) || added <= 0) {
+                    return 0;
+                }
+
+                set({
+                    items: existing
+                        ? items.map((row) =>
+                              row === existing ? { ...row, quantity: row.quantity + added } : row,
+                          )
+                        : [...items, { ...item, quantity: added }],
+                });
+                return added;
+            },
 
             removeItem: (productId, size) =>
                 set((state) => ({
@@ -75,20 +89,29 @@ export const useCartStore = create<CartState>()(
                     }),
                 })),
 
-            setQuantity: (productId, quantity, size) =>
+            setQuantity: (productId, quantity, size) => {
+                if (!Number.isSafeInteger(quantity)) {
+                    return;
+                }
+                const next = Math.min(quantity, MAX_ITEM_QUANTITY);
                 set((state) => ({
                     items: state.items
                         .map((item) =>
-                            isSameItem(item, productId, size) ? { ...item, quantity } : item,
+                            isSameItem(item, productId, size) ? { ...item, quantity: next } : item,
                         )
                         .filter((item) => item.quantity > 0),
-                })),
+                }));
+            },
 
             clear: () => set({ items: [] }),
         }),
         { name: "velsa-cart" },
     ),
 );
+
+/** Количество одного товара во всех размерах, включая старые позиции без размера. */
+export const selectProductQuantity = (state: CartState, productId: string): number =>
+    state.items.reduce((sum, row) => (row.productId === productId ? sum + row.quantity : sum), 0);
 
 /** Общее количество товаров в корзине. */
 export const selectCartCount = (state: CartState): number =>

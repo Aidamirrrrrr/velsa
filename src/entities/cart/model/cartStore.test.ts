@@ -32,6 +32,44 @@ describe("cartStore", () => {
         expect(useCartStore.getState().items[0].quantity).toBe(3);
     });
 
+    it("ограничивает повторные добавления одной позиции, но не соседний размер", () => {
+        const { addItem, setQuantity } = useCartStore.getState();
+        const small = { ...product, size: "80×200" };
+        const large = { ...product, size: "160×200" };
+
+        addItem(small, 98);
+        expect(addItem(small, 3)).toBe(1);
+        expect(addItem(small)).toBe(0);
+        expect(addItem(large)).toBe(1);
+        expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([99, 1]);
+
+        setQuantity(product.productId, 120, large.size);
+        expect(useCartStore.getState().items[1].quantity).toBe(99);
+    });
+
+    it("учитывает все размеры и старую позицию только этого товара в общем остатке", () => {
+        const { addItem } = useCartStore.getState();
+        addItem(product, 2);
+        addItem({ ...product, size: "80×200" }, 3);
+        addItem({ ...product, productId: "other" }, 10);
+
+        const large = { ...product, size: "160×200" };
+        expect(addItem(large, 4, 6)).toBe(1);
+        expect(addItem(large, 1, 6)).toBe(0);
+        expect(addItem({ ...product, size: "180×200" }, 1, 4)).toBe(0);
+        expect(useCartStore.getState().items.map((item) => item.quantity)).toEqual([2, 3, 10, 1]);
+    });
+
+    it("не создаёт нулевую строку и ограничивает первое добавление", () => {
+        const { addItem } = useCartStore.getState();
+        expect(addItem(product, 1, 0)).toBe(0);
+        expect(addItem(product, 0)).toBe(0);
+        expect(addItem(product, 1.5)).toBe(0);
+        expect(useCartStore.getState().items).toHaveLength(0);
+        expect(addItem(product, 120)).toBe(99);
+        expect(useCartStore.getState().items[0].quantity).toBe(99);
+    });
+
     it("удаляет товар при количестве 0", () => {
         useCartStore.getState().addItem(product);
         useCartStore.getState().setQuantity(product.productId, 0);
