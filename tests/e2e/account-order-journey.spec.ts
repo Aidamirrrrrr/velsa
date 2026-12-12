@@ -98,11 +98,17 @@ test("Выбор размера, адрес покупателя, заказ, м
         await expect(staff.getByRole("link", { name: "Журнал", exact: true })).toHaveCount(0);
         await staff.getByLabel("Номер заказа").fill(number);
         await staff.getByRole("button", { name: "Применить" }).click();
+        await expect(staff).toHaveURL(
+            (url) => url.pathname === "/staff" && url.searchParams.get("id") === number,
+        );
         const card = staff.getByRole("article").filter({ hasText: "Заказ № " + number });
         await card.getByText(/Состав на/).click();
         await expect(card).toContainText("80×190");
         await expect(card).not.toContainText("160×200");
-        await card.getByRole("button", { name: "Подтвердить заказ" }).click();
+        const confirmOrder = card.getByRole("button", { name: "Подтвердить заказ" });
+        await expect(confirmOrder).toBeEnabled();
+        await confirmOrder.click();
+        await expect(staff.getByRole("dialog", { name: "Изменить статус?" })).toBeVisible();
         await staff.getByRole("dialog").getByRole("button", { name: "Сохранить статус" }).click();
         await expect(card.getByText("Подтверждён", { exact: true })).toBeVisible();
         await card.getByText("Заметки сотрудников").click();
@@ -129,6 +135,9 @@ test("Выбор размера, адрес покупателя, заказ, м
             .click();
         await staff.getByLabel("Адрес или ID товара").fill("velsa-night");
         await staff.getByRole("button", { name: "Применить" }).click();
+        await expect(staff).toHaveURL(
+            (url) => url.pathname === "/staff" && url.searchParams.get("id") === "velsa-night",
+        );
         await expect(staff.getByRole("article")).toHaveCount(2);
         await staff.getByText("Создать товар", { exact: true }).click();
         await expect(staff.getByRole("button", { name: "Опубликовать товар" })).toBeVisible();

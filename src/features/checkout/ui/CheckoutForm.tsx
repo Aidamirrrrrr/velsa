@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/shared/lib/useHydrated";
 import { ConsentField, usePolicyVersion } from "@/shared/ui/consent/ConsentField";
 
 import NextLink from "next/link";
@@ -27,8 +28,6 @@ type CheckoutFormProps = {
     options?: CheckoutOptions;
 };
 
-const subscribe = () => () => {};
-
 function createAttemptKey(): string {
     return crypto.randomUUID();
 }
@@ -39,11 +38,7 @@ function createAttemptKey(): string {
  * Ключ попытки защищает от двойной отправки: повтор вернёт тот же заказ.
  */
 export function CheckoutForm({ aside, options }: CheckoutFormProps) {
-    const mounted = useSyncExternalStore(
-        subscribe,
-        () => true,
-        () => false,
-    );
+    const mounted = useHydrated();
     if (!mounted)
         return (
             <p className={styles.checkout__text} role="status">

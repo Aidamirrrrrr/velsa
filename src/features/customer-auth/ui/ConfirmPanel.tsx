@@ -1,11 +1,10 @@
 "use client";
+import { useHydrated } from "@/shared/lib/useHydrated";
 
-import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Icon, Link } from "@/shared/ui";
 import { confirmLogin } from "../api/actions";
 import styles from "./Auth.module.css";
-
-const subscribe = () => () => {};
 
 export function ConfirmPanel() {
     const formRef = useRef<HTMLFormElement>(null);
@@ -13,11 +12,7 @@ export function ConfirmPanel() {
     const [token] = useState(() =>
         typeof window === "undefined" ? "" : window.location.hash.slice(1),
     );
-    const ready = useSyncExternalStore(
-        subscribe,
-        () => true,
-        () => false,
-    );
+    const ready = useHydrated();
     useEffect(() => {
         // Фрагмент не уходит на сервер с GET. После открытия не оставляем его в адресной строке.
         const hash = window.location.hash;

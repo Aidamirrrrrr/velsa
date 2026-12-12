@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/shared/lib/useHydrated";
 import { useActionState, useState } from "react";
 import { nextStatuses, statusText, type EntryKind } from "@/shared/lib/orderStatus";
 import { Button, Modal } from "@/shared/ui";
@@ -24,6 +25,7 @@ export function Transition({
     id: string;
     status: string;
 }) {
+    const ready = useHydrated();
     const options = nextStatuses(entity, status);
     const [next, setNext] = useState("");
     const [state, submit, pending] = useActionState(changeStatus, "idle");
@@ -34,7 +36,7 @@ export function Transition({
                     key={value}
                     variant={value === "cancelled" ? "tertiary" : "secondary"}
                     size="small"
-                    disabled={pending}
+                    disabled={!ready || pending}
                     onClick={() => setNext(value)}
                 >
                     {value === "processed"
@@ -69,7 +71,7 @@ export function Transition({
                         <p>На склад вернутся только позиции, ранее списанные при подтверждении.</p>
                     )}
                     <div className={styles.staff__actions}>
-                        <Button type="submit" disabled={pending}>
+                        <Button type="submit" disabled={!ready || pending}>
                             Сохранить статус
                         </Button>
                         <Button variant="tertiary" onClick={() => setNext("")}>

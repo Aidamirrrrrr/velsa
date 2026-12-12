@@ -1,4 +1,5 @@
 "use client";
+import { useHydrated } from "@/shared/lib/useHydrated";
 import { startTransition, useActionState, type FormEvent } from "react";
 import { Button, Checkbox, Notice, Select, TextArea, TextField } from "@/shared/ui";
 import { saveStaffRecord } from "../api/actions";
@@ -125,6 +126,7 @@ function ProductFields({ product, categories }: Extract<Props, { kind: "product"
 }
 
 export function RecordEditor(props: Props) {
+    const ready = useHydrated();
     const [state, save, pending] = useActionState(saveStaffRecord, "idle");
     const isNote = props.kind === "note";
     const label = isNote
@@ -134,7 +136,7 @@ export function RecordEditor(props: Props) {
           : "Опубликовать товар";
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (pending) return;
+        if (!ready || pending) return;
         // Не сбрасываем введённый текст и размерный ряд при ошибке валидации.
         const form = new FormData(e.currentTarget);
         startTransition(() => save(form));
@@ -151,7 +153,7 @@ export function RecordEditor(props: Props) {
             <input type="hidden" name="requestId" value={props.requestId} />
             <fieldset
                 key={isNote || !props.product ? props.requestId : props.product.revision}
-                disabled={pending}
+                disabled={!ready || pending}
             >
                 {isNote ? (
                     <>
@@ -169,7 +171,7 @@ export function RecordEditor(props: Props) {
                 ) : (
                     <ProductFields {...props} />
                 )}
-                <Button type="submit" disabled={pending}>
+                <Button type="submit" disabled={!ready || pending}>
                     {pending ? "Сохраняем…" : label}
                 </Button>
             </fieldset>

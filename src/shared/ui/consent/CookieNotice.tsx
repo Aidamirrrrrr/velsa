@@ -24,8 +24,8 @@ export function CookieNotice({ version }: { version: string }) {
     return (
         <aside className={styles.notice} aria-label="Использование cookie">
             <p>
-                Технические cookie нужны для входа в аккаунт. Корзина и избранное сохраняются в
-                браузере. <NextLink href="/legal#cookies">Подробнее</NextLink>
+                Технические cookie нужны для входа в аккаунт. Корзина, избранное и список сравнения
+                сохраняются в браузере. <NextLink href="/legal#cookies">Подробнее</NextLink>
             </p>
             <Button
                 size="small"
