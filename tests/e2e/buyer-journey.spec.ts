@@ -62,6 +62,25 @@ test("предзаказ ограничен 99 единицами на разм�
     await expect(itemQuantity(page, large, "Вельса Комфорт")).toHaveValue("1");
 });
 
+test("ошибка количества возвращает фокус и не повторяет предыдущую покупку", async ({ page }) => {
+    await page.goto("/product/velsa-classic");
+    await order(page, small, 3);
+    await expect(cartLink(page, 3)).toBeVisible();
+
+    const quantity = page.getByRole("spinbutton", { name: "Количество", exact: true });
+    const buy = page.getByRole("button", { name: "В корзину", exact: true }).first();
+    await quantity.fill("0");
+    await buy.press("Enter");
+    await expect(quantity).toBeFocused();
+    await expect(quantity).toHaveAccessibleDescription(/целое количество от 1 до 12/i);
+    await expect(cartLink(page, 3)).toBeVisible();
+
+    await quantity.fill("2");
+    await buy.press("Enter");
+    await expect(cartLink(page, 5)).toBeVisible();
+    await expect(buy).toBeFocused();
+});
+
 async function expectTotal(page: Page, count: number, price: string) {
     const summary = page.getByRole("complementary", { name: "Итого" });
     await expect(summary.getByText(`Товаров, ${count} шт.`)).toBeVisible();

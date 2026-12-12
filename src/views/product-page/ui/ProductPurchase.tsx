@@ -52,7 +52,6 @@ export function ProductPurchase({
     maxQuantity,
 }: ProductPurchaseProps) {
     const [size, setSize] = useState(sizes[0]?.value ?? "");
-    const [quantity, setQuantity] = useState(1);
     const [quantityText, setQuantityText] = useState("1");
     const [status, setStatus] = useState("");
     const [currentAvailability, setCurrentAvailability] = useState(availability);
@@ -61,6 +60,8 @@ export function ProductPurchase({
     const [stickyHidden, setStickyHidden] = useState(true);
     const sizeId = useId();
     const quantityId = useId();
+    const statusId = useId();
+    const quantityRef = useRef<HTMLInputElement>(null);
     const addItem = useCartStore((state) => state.addItem);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -89,11 +90,23 @@ export function ProductPurchase({
     const currentPrice = selectedSize?.price ?? price;
     const purchasable = isPurchasable(currentAvailability);
     const quantityMax = Math.max(1, Math.min(MAX_ITEM_QUANTITY, quantityLimit));
+    const quantity = Number(quantityText);
+    const validQuantity = /^\d+$/.test(quantityText) && quantity >= 1 && quantity <= quantityMax;
     const canBuy = Boolean(selectedSize) && purchasable;
-    const label = buttonLabel(currentAvailability);
+    const label = pending ? "Проверяем…" : buttonLabel(currentAvailability);
+    const feedback = pending
+        ? "Проверяем наличие…"
+        : canBuy && !validQuantity
+          ? `Укажите целое количество от 1 до ${quantityMax}.`
+          : status;
 
     async function addToCart() {
         if (!selectedSize || !canBuy || pending) {
+            return;
+        }
+
+        if (!validQuantity) {
+            quantityRef.current?.focus();
             return;
         }
 
@@ -120,6 +133,9 @@ export function ProductPurchase({
                 return;
             }
 
+            if (quantity > check.maxQuantity) {
+                setQuantityText(String(check.maxQuantity));
+            }
             const inStock = check.availability === "in_stock";
             // Для большого запаса прибавка привязана к количеству до запроса.
             if (
@@ -163,7 +179,6 @@ export function ProductPurchase({
                     return;
                 }
 
-                setQuantity(added);
                 setQuantityText(String(added));
                 const limit = sizeAtLimit
                     ? sizeLimit
@@ -182,19 +197,20 @@ export function ProductPurchase({
         }
     }
 
-    function changeQuantity(next: number) {
-        const clamped = Math.min(quantityMax, Math.max(1, next));
-        setQuantity(clamped);
-        setQuantityText(String(clamped));
+    function changeQuantity(value: string) {
+        const tooMany = /^\d+$/.test(value) && Number(value) > quantityMax;
+        setQuantityText(tooMany ? String(quantityMax) : value);
+        setStatus(tooMany ? `Количество ограничено: ${quantityMax} шт.` : "");
     }
 
-    function handleQuantityInput(value: string) {
-        setQuantityText(value);
-        const parsed = Number(value);
-        if (value !== "" && Number.isFinite(parsed) && parsed >= 1) {
-            setQuantity(Math.min(quantityMax, Math.trunc(parsed)));
-        }
-    }
+    // Не снимаем фокус с нажатой кнопки, пока запрос в пути.
+    const buyButtonProps = {
+        onClick: addToCart,
+        disabled: !canBuy,
+        "aria-busy": pending || undefined,
+        "aria-disabled": pending || undefined,
+        "aria-describedby": statusId,
+    };
 
     return (
         <div className={styles["purchase"]} ref={containerRef}>
@@ -223,7 +239,7 @@ export function ProductPurchase({
             </div>
 
             <div className={styles["purchase__actions"]}>
-                <Button size="large" onClick={addToCart} disabled={!canBuy || pending}>
+                <Button size="large" {...buyButtonProps}>
                     {label}
                 </Button>
                 <a className={styles["purchase__consultation"]} href="#consultation">
@@ -241,28 +257,35 @@ export function ProductPurchase({
                             type="button"
                             className={styles["purchase__step"]}
                             aria-label="Уменьшить количество"
-                            onClick={() => changeQuantity(quantity - 1)}
-                            disabled={!purchasable || quantity <= 1}
+                            onClick={() => changeQuantity(String(quantity - 1))}
+                            disabled={!purchasable || pending || !validQuantity || quantity <= 1}
                         >
                             −
                         </button>
                         <input
+                            ref={quantityRef}
                             id={quantityId}
+                            inputMode="numeric"
+                            aria-invalid={!validQuantity || undefined}
+                            aria-describedby={!validQuantity ? statusId : undefined}
                             className={styles["purchase__quantity"]}
                             type="number"
                             min={1}
                             max={quantityMax}
                             value={quantityText}
-                            onChange={(event) => handleQuantityInput(event.currentTarget.value)}
-                            onBlur={() => setQuantityText(String(quantity))}
-                            disabled={!purchasable}
+                            onChange={(event) => changeQuantity(event.currentTarget.value)}
+                            disabled={!purchasable || pending}
                         />
                         <button
                             type="button"
                             className={styles["purchase__step"]}
                             aria-label="Увеличить количество"
-                            onClick={() => changeQuantity(quantity + 1)}
-                            disabled={!purchasable || quantity >= quantityMax}
+                            onClick={() => changeQuantity(String(validQuantity ? quantity + 1 : 1))}
+                            disabled={
+                                !purchasable ||
+                                pending ||
+                                (validQuantity && quantity >= quantityMax)
+                            }
                         >
                             +
                         </button>
@@ -278,8 +301,11 @@ export function ProductPurchase({
                             id={sizeId}
                             className={styles["purchase__select"]}
                             value={size}
-                            onChange={(event) => setSize(event.currentTarget.value)}
-                            disabled={sizes.length === 0}
+                            onChange={(event) => {
+                                setSize(event.currentTarget.value);
+                                setStatus("");
+                            }}
+                            disabled={pending || sizes.length === 0}
                         >
                             {sizes.length === 0 && <option value="">Нет размеров</option>}
                             {sizes.map((option) => (
@@ -293,8 +319,13 @@ export function ProductPurchase({
                 </div>
             </div>
 
-            <p className={styles["purchase__status"]} role="status" aria-live="polite">
-                {status}
+            <p
+                id={statusId}
+                className={styles["purchase__status"]}
+                role="status"
+                aria-live="polite"
+            >
+                {feedback}
             </p>
 
             <div
@@ -318,11 +349,7 @@ export function ProductPurchase({
                         {formatPrice(currentPrice)}
                     </span>
                 </span>
-                <Button
-                    onClick={addToCart}
-                    disabled={!canBuy || pending}
-                    aria-label={`${label}, быстрая покупка`}
-                >
+                <Button {...buyButtonProps} aria-label={`${label}, быстрая покупка`}>
                     {label}
                 </Button>
             </div>

@@ -85,6 +85,92 @@ describe("ProductPurchase", () => {
         expect(screen.getByRole("status")).toHaveTextContent("Товар добавлен в корзину");
     });
 
+    it.each(["", "0", "-2", "1.5"])(
+        "не покупает прежнее количество при вводе «%s»",
+        async (value) => {
+            const user = userEvent.setup();
+            render(<ProductPurchase {...makeProps()} />);
+            const quantity = screen.getByLabelText("Количество");
+            const buy = screen.getAllByRole("button", { name: "В корзину" })[0];
+            await user.clear(quantity);
+            await user.type(quantity, "5");
+            await user.clear(quantity);
+            if (value) await user.type(quantity, value);
+            await user.click(buy);
+
+            expect(validatePurchase).not.toHaveBeenCalled();
+            expect(useCartStore.getState().items).toHaveLength(0);
+            expect(quantity).toHaveFocus();
+            expect(quantity).toHaveAttribute("aria-invalid", "true");
+            expect(quantity).toHaveAccessibleDescription(/целое количество от 1 до 99/i);
+            await user.clear(quantity);
+            await user.type(quantity, "2");
+            expect(quantity).not.toHaveAttribute("aria-invalid", "true");
+            await user.click(buy);
+            expect(useCartStore.getState().items[0].quantity).toBe(2);
+        },
+    );
+
+    it("объясняет ограничение количества и убирает старый результат при правке", async () => {
+        const user = userEvent.setup();
+        render(<ProductPurchase {...makeProps({ maxQuantity: 12 })} />);
+        const quantity = screen.getByLabelText("Количество");
+        const status = screen.getByRole("status");
+        await user.clear(quantity);
+        await user.type(quantity, "20");
+        expect(quantity).toHaveValue(12);
+        expect(status).toHaveTextContent(/ограничено.*12/i);
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+        expect(status).toHaveTextContent("Товар добавлен");
+        await user.selectOptions(screen.getByLabelText("Размеры"), "160×200");
+        expect(status).toBeEmptyDOMElement();
+        await user.click(screen.getAllByRole("button", { name: "В корзину" })[0]);
+        await user.click(screen.getByRole("button", { name: "Уменьшить количество" }));
+        expect(status).toBeEmptyDOMElement();
+    });
+
+    it("сохраняет фокус, блокирует правку и повтор при ожидании, допускает повтор после ошибки", async () => {
+        const user = userEvent.setup();
+        render(<ProductPurchase {...makeProps()} />);
+        const buy = screen.getAllByRole("button", { name: "В корзину" })[0];
+        const sticky = screen.getByRole("button", { name: /быстрая покупка/ });
+        const status = screen.getByRole("status");
+        await user.click(screen.getByRole("button", { name: "Увеличить количество" }));
+        await user.click(buy);
+        expect(status).toHaveTextContent("Товар добавлен");
+
+        let rejectRequest!: (error: Error) => void;
+        validatePurchase.mockImplementationOnce(
+            () =>
+                new Promise((_resolve, reject) => {
+                    rejectRequest = reject;
+                }),
+        );
+        await user.keyboard("{Enter}");
+        expect(status).toHaveTextContent(/проверяем наличие/i);
+        expect(buy).toHaveFocus();
+        for (const button of [buy, sticky]) {
+            expect(button).toHaveAttribute("aria-busy", "true");
+            expect(button).toHaveAttribute("aria-disabled", "true");
+        }
+        expect(screen.getByLabelText("Размеры")).toBeDisabled();
+        expect(screen.getByLabelText("Количество")).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Увеличить количество" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Уменьшить количество" })).toBeDisabled();
+
+        await user.keyboard("{Enter}");
+        expect(validatePurchase).toHaveBeenCalledTimes(2);
+        rejectRequest(new Error("internal details"));
+        await waitFor(() => expect(status).toHaveTextContent(/не удалось проверить наличие/i));
+        expect(status).not.toHaveTextContent("internal details");
+        expect(buy).toHaveFocus();
+        expect(screen.getByLabelText("Размеры")).toBeEnabled();
+        expect(useCartStore.getState().items[0].quantity).toBe(2);
+        await user.keyboard("{Enter}");
+        expect(status).toHaveTextContent("Товар добавлен");
+        expect(useCartStore.getState().items[0].quantity).toBe(4);
+    });
+
     it("не добавляет товар без размеров", () => {
         render(<ProductPurchase {...makeProps({ sizes: [] })} />);
 
