@@ -417,42 +417,14 @@
 /* Похожие товары */
 
 .similar {
-    display: grid;
-    gap: 32px;
-}
-
-.similar__title {
-    color: var(--color-neutral-main-900);
-    font-family: var(--text-heading-h4-semibold--font-family);
-    font-size: var(--text-heading-h4-semibold);
-    font-weight: var(--text-heading-h4-semibold--font-weight);
-    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
-    line-height: var(--text-heading-h4-semibold--line-height);
-    margin: 0;
-}
-
-.similar__grid {
-    display: grid;
-    gap: 24px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.similar__item {
-    min-inline-size: 0;
+    background: var(--color-neutral-main-50);
+    margin-inline: calc(-1 * var(--product-gutter));
+    padding-inline: var(--product-gutter);
 }
 
 @media (max-width: 1919px) {
     .product {
         --product-gutter: 40px;
-    }
-}
-
-@media (max-width: 1439px) {
-    .similar__grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -462,8 +434,9 @@
         grid-template-columns: 1fr;
     }
 
-    .similar__grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* На планшете отступ у ряда 36 пикселей, у основной части страницы — 40. */
+    .similar {
+        padding-inline: 36px;
     }
 
     .purchase__sticky {
@@ -568,8 +541,8 @@
         padding: 24px;
     }
 
-    .similar__grid {
-        grid-template-columns: 1fr;
+    .similar {
+        padding-inline: var(--product-gutter);
     }
 }
 

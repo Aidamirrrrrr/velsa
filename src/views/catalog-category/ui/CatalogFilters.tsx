@@ -1,3 +1,5 @@
+import { Icon } from "@/shared/ui";
+
 import type { CatalogSort } from "../config/catalog";
 import {
     buildCatalogHref,
@@ -16,8 +18,11 @@ type CatalogFiltersProps = {
 /** Форма фильтров каталога, работающая через GET без клиентского состояния. */
 export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersProps) {
     return (
-        <details className={styles.catalog__filters} open>
-            <summary className={styles.catalog__filtersSummary}>Фильтры</summary>
+        <details className={styles.catalog__filters} open={hasActiveCatalogFilters(filters)}>
+            <summary className={styles.catalog__filtersSummary}>
+                <Icon name="action-sliders" size={16} />
+                <span className={styles["catalog__control-label"]}>Все фильтры</span>
+            </summary>
             <form
                 action={`/catalog/${slug}`}
                 aria-label="Фильтры каталога"
