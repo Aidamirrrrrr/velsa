@@ -32,10 +32,6 @@ export const metadata: Metadata = {
     description:
         "Матрасы, топперы и подушки собственного производства. Ортопедические матрасы стандартных и нестандартных размеров.",
     applicationName: "Velsa",
-    robots: {
-        index: true,
-        follow: true,
-    },
     openGraph: {
         type: "website",
         locale: "ru_RU",
