@@ -1,4 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+function readRobotsDirectives(page: Page) {
+    return page
+        .locator('meta[name="robots"]')
+        .evaluateAll((tags) =>
+            tags.flatMap((tag) =>
+                (tag.getAttribute("content") ?? "").toLowerCase().split(/[,\s]+/),
+            ),
+        );
+}
 
 test.describe("страница 404", () => {
     test("неизвестный маршрут возвращает 404 и безопасную навигацию", async ({ page }) => {
@@ -16,10 +26,9 @@ test.describe("страница 404", () => {
             "href",
             "/catalog/mattresses",
         );
-        const robotsDirectives = await page
-            .locator('meta[name="robots"]')
-            .evaluateAll((elements) => elements.map((element) => element.getAttribute("content")));
-        expect(robotsDirectives.some((directive) => directive?.includes("noindex"))).toBe(true);
+        const robotsDirectives = await readRobotsDirectives(page);
+        expect(robotsDirectives).toContain("noindex");
+        expect(robotsDirectives).not.toContain("index");
         await expect(page.getByRole("banner")).toBeVisible();
         await expect(page.getByRole("contentinfo")).toBeVisible();
 
@@ -28,6 +37,24 @@ test.describe("страница 404", () => {
         await expect(homeLink).toBeFocused();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL("/");
+    });
+
+    test("переход с клавиатуры не переносит noindex в каталог", async ({ page }) => {
+        await page.goto("/this-route-does-not-exist");
+
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "К содержимому" })).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(page.getByRole("main")).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "На главную", exact: true })).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "Каталог матрасов" })).toBeFocused();
+        await page.keyboard.press("Enter");
+
+        await expect(page).toHaveURL("/catalog/mattresses");
+        await expect(page.getByRole("heading", { name: "Матрасы", level: 1 })).toBeVisible();
+        await expect.poll(() => readRobotsDirectives(page)).not.toContain("noindex");
     });
 
     for (const width of [1920, 768, 375]) {

@@ -183,6 +183,7 @@ SQLite работает в режиме WAL, для соединения зад�
 - Один `h1`, корректная иерархия заголовков.
 - Семантическая разметка и осмысленные URL.
 - `sitemap.xml` и `robots.txt` (`src/app/sitemap.ts`, `src/app/robots.ts`); абсолютные ссылки и `metadataBase` строятся от `NEXT_PUBLIC_SITE_URL` (`src/shared/config/siteUrl.ts`).
+- Корневой layout не задаёт `index, follow`: иначе системные страницы 404 и 500 наследуют разрешение вместе с `noindex`. Ограничения для поиска, корзины и избранного задаются на самих страницах.
 - Индексируемые страницы перечислены в реестре `src/shared/config/indexablePages.ts`; новая страница добавляется в него в той же задаче.
 - JSON-LD: `Organization`, `BreadcrumbList`, `Product` с ценой и доступностью.
 - SSR/ISR для индексируемого контента.
