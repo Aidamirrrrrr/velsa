@@ -14,10 +14,38 @@ RUN npx prisma generate
 ARG NEXT_PUBLIC_SITE_URL
 RUN npm run build
 
-FROM deps AS migration
+FROM deps AS migration-full
 COPY . .
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+USER node
+CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]
+
+FROM deps AS migration-deps
+RUN --network=none <<'SH'
+set -eu
+node --input-type=commonjs <<'JS'
+const fs = require("node:fs");
+const pkg = require("./package.json");
+const { dotenv, "better-sqlite3": sqlite } = pkg.dependencies;
+const { prisma } = pkg.devDependencies;
+if (!prisma || !sqlite || !dotenv) throw new Error("Missing migration dependency");
+pkg.dependencies = { prisma, dotenv, "better-sqlite3": sqlite };
+delete pkg.devDependencies;
+delete pkg.scripts;
+fs.writeFileSync("package.json", JSON.stringify(pkg));
+JS
+npm prune --offline --no-save --ignore-scripts --no-fund --no-audit
+SH
+
+FROM base AS migration
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY --from=migration-deps /app/package.json /app/package.json
+COPY --from=migration-deps /app/node_modules /app/node_modules
+COPY prisma.config.ts ./
+COPY prisma/*.prisma ./prisma/
+COPY prisma/migrations/ ./prisma/migrations/
 USER node
 CMD ["./node_modules/.bin/prisma", "migrate", "deploy"]
 
