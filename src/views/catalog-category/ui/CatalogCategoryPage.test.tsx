@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { CatalogPageData } from "../api/catalog";
@@ -51,6 +52,20 @@ function makeData(overrides: Partial<CatalogPageData> = {}): CatalogPageData {
 }
 
 describe("CatalogCategoryPage", () => {
+    it("по умолчанию скрывает фильтры и позволяет перейти в открытую форму клавишей Tab", async () => {
+        const user = userEvent.setup();
+        render(<CatalogCategoryPage data={makeData()} />);
+
+        const filters = screen.getByText("Все фильтры").closest("summary")!;
+        const form = screen.getByRole("form", { name: "Фильтры каталога" });
+        expect(filters).toHaveAccessibleName("Все фильтры");
+        expect(form).not.toBeVisible();
+        await user.click(filters);
+        expect(form).toBeVisible();
+        await user.tab();
+        expect(screen.getByLabelText("Минимальная цена")).toHaveFocus();
+    });
+
     it("показывает заголовок, табы, товары и SEO-блок", () => {
         render(<CatalogCategoryPage data={makeData()} />);
 

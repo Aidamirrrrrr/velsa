@@ -105,6 +105,15 @@ describe("parseCatalogFilters", () => {
         );
         expect(parseCatalogFilters({ minPrice: "1000000001" }, facets).minPrice).toBeUndefined();
     });
+
+    it("сохраняет обратный диапазон только для исправления, а не для запросов и ссылок", () => {
+        const filters = parseCatalogFilters({ minPrice: "40000", maxPrice: "10000" }, facets);
+        expect(filters.rejectedPriceRange).toEqual({ minPrice: 40000, maxPrice: 10000 });
+        expect(hasActiveCatalogFilters(filters)).toBe(false);
+        expect(buildCatalogHref("mattresses", { filters, page: 2 })).toBe(
+            "/catalog/mattresses?page=2",
+        );
+    });
 });
 
 describe("hasActiveCatalogFilters", () => {
