@@ -1,0 +1,55 @@
+name: Release rehearsal
+
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: [main]
+        paths:
+            - ".github/workflows/release-rehearsal.yml"
+            - "scripts/release/**"
+            - "Dockerfile"
+            - ".dockerignore"
+            - "prisma/migrations/**"
+            - "prisma/schema.prisma"
+            - "prisma.config.ts"
+            - "next.config.ts"
+
+permissions:
+    contents: read
+
+concurrency:
+    group: rehearsal-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    rehearsal:
+        name: Rehearse release and SQLite rollback
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  fetch-depth: 2
+                  persist-credentials: false
+
+            - uses: actions/setup-node@v7.2.0
+              with:
+                  node-version: 24
+
+            - name: Test the exact checkout and its first parent
+              id: rehearse
+              env:
+                  RELEASE_SHA: ${{ github.sha }}
+                  NEXT_PUBLIC_SITE_URL: https://velsa.example
+                  DATABASE_URL: file:/data/velsa.sqlite
+              run: |
+                  manifest="$(node scripts/release/rehearse.mjs)"
+                  printf 'manifest=%s\n' "$manifest" >> "$GITHUB_OUTPUT"
+
+            - name: Keep verification report only
+              uses: actions/upload-artifact@v7.0.2
+              with:
+                  name: rehearsal-${{ github.sha }}
+                  path: ${{ steps.rehearse.outputs.manifest }}
+                  if-no-files-found: error
+                  retention-days: 7
