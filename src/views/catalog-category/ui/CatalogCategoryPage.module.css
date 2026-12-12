@@ -330,6 +330,7 @@
     border-color: var(--color-neutral-main-500);
 }
 
+.catalog__priceField input[aria-invalid="true"],
 .catalog__priceField input:user-invalid {
     border-color: var(--color-error-main-700);
     background: var(--color-error-main-50);
@@ -337,6 +338,10 @@
 
 .catalog__price-help {
     display: none;
+}
+
+.catalog__price-help,
+.catalog__price-error {
     color: var(--color-error-main-700);
     font-size: var(--text-fields-text-description);
     line-height: var(--text-fields-text-description--line-height);

@@ -17,12 +17,12 @@ type CatalogFiltersProps = {
 
 /** Форма фильтров каталога, работающая через GET без клиентского состояния. */
 export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersProps) {
+    const invalidRange = Boolean(filters.rejectedPriceRange);
+    const prices = filters.rejectedPriceRange ?? filters;
+    const showFilters = hasActiveCatalogFilters(filters) || invalidRange;
+    const priceDescription = invalidRange ? "catalog-price-error" : "catalog-price-help";
     return (
-        <details
-            className={styles.catalog__filters}
-            name="catalog-controls"
-            open={hasActiveCatalogFilters(filters)}
-        >
+        <details className={styles.catalog__filters} name="catalog-controls" open={showFilters}>
             <summary className={styles.catalog__filtersSummary}>
                 <Icon name="action-sliders" size={16} />
                 <span className={styles["catalog__control-label"]}>Все фильтры</span>
@@ -41,33 +41,44 @@ export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersPr
                         <label className={styles.catalog__priceField}>
                             <span>Минимальная цена</span>
                             <input
-                                aria-describedby="catalog-price-help"
+                                aria-describedby={priceDescription}
+                                aria-invalid={invalidRange || undefined}
                                 autoComplete="off"
                                 inputMode="numeric"
                                 max="1000000000"
                                 min="0"
                                 name="minPrice"
                                 type="number"
-                                defaultValue={filters.minPrice ?? ""}
+                                defaultValue={prices.minPrice ?? ""}
                             />
                         </label>
                         <label className={styles.catalog__priceField}>
                             <span>Максимальная цена</span>
                             <input
-                                aria-describedby="catalog-price-help"
+                                aria-describedby={priceDescription}
+                                aria-invalid={invalidRange || undefined}
                                 autoComplete="off"
                                 inputMode="numeric"
                                 max="1000000000"
                                 min="0"
                                 name="maxPrice"
                                 type="number"
-                                defaultValue={filters.maxPrice ?? ""}
+                                defaultValue={prices.maxPrice ?? ""}
                             />
                         </label>
                     </div>
                     <p className={styles["catalog__price-help"]} id="catalog-price-help">
                         Введите целую цену от 0 до 1 000 000 000 ₽.
                     </p>
+                    {invalidRange && (
+                        <p
+                            className={styles["catalog__price-error"]}
+                            id="catalog-price-error"
+                            role="alert"
+                        >
+                            Диапазон не применён. Минимальная цена не может быть выше максимальной.
+                        </p>
+                    )}
                 </fieldset>
 
                 <fieldset className={styles.catalog__filterGroup}>
@@ -110,7 +121,7 @@ export function CatalogFilters({ slug, sort, filters, facets }: CatalogFiltersPr
                     <button className={styles.catalog__filterSubmit} type="submit">
                         Применить фильтры
                     </button>
-                    {hasActiveCatalogFilters(filters) && (
+                    {showFilters && (
                         <a
                             className={styles.catalog__filterReset}
                             href={buildCatalogHref(slug, { sort })}

@@ -202,7 +202,7 @@
     position: relative;
     align-items: center;
     display: inline-flex;
-    min-inline-size: 0;
+    min-inline-size: min(100%, calc(var(--size-chip-width) + var(--size-chevron-space)));
     color: var(--color-neutral-main-600);
 }
 
@@ -249,7 +249,7 @@
     font-size: var(--text-paragraph-p3-regular);
     font-weight: var(--text-paragraph-p3-regular--font-weight);
     line-height: var(--text-paragraph-p3-regular--line-height);
-    min-inline-size: min(100%, calc(var(--size-chip-width) + var(--size-chevron-space)));
+    min-inline-size: 100%;
     max-inline-size: 100%;
     block-size: var(--size-chip-height);
     padding-block: 0;

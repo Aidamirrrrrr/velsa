@@ -55,7 +55,14 @@ for (const path of [
                     (select) => select.nextElementSibling?.getBoundingClientRect().width,
                 );
                 expect(chevronWidth).toBe(width === 375 ? 16 : 24);
+                const chipWidth = await picker.evaluate((select) =>
+                    parseFloat(getComputedStyle(select.parentElement!, "::before").width),
+                );
+                expect(chipWidth).toBeGreaterThanOrEqual(width === 375 ? 67 : 85);
                 expect(boxes[boxes.length - 1].y).toBe(firstRow[0].y);
+                const row = page.getByRole("list", { name: "Похожие товары" });
+                const rowWidth = await row.evaluate((list) => list.scrollWidth);
+                expect(rowWidth).toBeCloseTo(boxes.length * (card + gap) - gap, 0);
                 const next = page.getByRole("button", {
                     name: "Прокрутить «Похожие товары» вперёд",
                 });
@@ -221,6 +228,38 @@ test("единое оформление размеров сохраняет на
 
 test.describe("без JavaScript", () => {
     test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 900 } });
+
+    test("обратный диапазон цен можно исправить с клавиатуры без потери значений", async ({
+        page,
+    }) => {
+        await page.goto("/catalog/mattresses?sort=price-asc");
+        await page.locator("summary").filter({ hasText: "Все фильтры" }).press("Enter");
+        const min = page.getByLabel("Минимальная цена");
+        const max = page.getByLabel("Максимальная цена");
+        await min.fill("40000");
+        await min.press("Tab");
+        await expect(max).toBeFocused();
+        await max.fill("10000");
+        await max.press("Enter");
+        const message = "Диапазон не применён. Минимальная цена не может быть выше максимальной.";
+        await expect(page.getByText(message)).toBeVisible();
+        await expect(min).toHaveValue("40000");
+        await expect(max).toHaveValue("10000");
+        await expect(min).toHaveAccessibleDescription(message);
+        await expect(max).toHaveAttribute("aria-invalid", "true");
+        await expect(page.getByRole("article")).toHaveCount(20);
+        await expect(page.getByRole("link", { name: "Сбросить фильтры" })).toHaveAttribute(
+            "href",
+            "/catalog/mattresses?sort=price-asc",
+        );
+        await min.fill("5000");
+        await min.press("Enter");
+        await expect(page).toHaveURL(/minPrice=5000/);
+        await expect(page.getByText(message)).toHaveCount(0);
+        await expect(max).toHaveValue("10000");
+        await expect(max).not.toHaveAttribute("aria-invalid", "true");
+        await expectNoOverflow(page);
+    });
 
     test("каталог отдаёт карточки, ссылки сортировки и GET-форму на сервере", async ({ page }) => {
         await page.goto("/catalog/mattresses");

@@ -125,6 +125,14 @@
     color: var(--color-button-disabled-text-icon);
 }
 
+/* Значение уже напечатано рядом с шевроном. Невидимый текст нативной
+   кнопки не должен удлинять прокрутку за последнюю карточку. */
+.discovery__item select {
+    min-inline-size: 0;
+    padding: 0;
+    overflow: clip;
+}
+
 .discovery__item select + span {
     pointer-events: none;
 }
