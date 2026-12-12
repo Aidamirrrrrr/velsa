@@ -1,7 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { AboutPage } from "./AboutPage";
+
+// SITE_URL вычисляется при импорте компонента.
+vi.hoisted(() => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://VELSA.test:8443/");
+});
+
+afterAll(() => {
+    vi.unstubAllEnvs();
+});
 
 describe("Страница «О компании»", () => {
     it("рендерит единственный h1, крошки и смысловые разделы", () => {
@@ -75,12 +84,12 @@ describe("Страница «О компании»", () => {
 
         expect(data["@type"]).toBe("BreadcrumbList");
         expect(data.itemListElement).toEqual([
-            { "@type": "ListItem", position: 1, name: "Главная", item: "http://localhost:3000/" },
+            { "@type": "ListItem", position: 1, name: "Главная", item: "https://velsa.test:8443/" },
             {
                 "@type": "ListItem",
                 position: 2,
                 name: "О компании",
-                item: "http://localhost:3000/about",
+                item: "https://velsa.test:8443/about",
             },
         ]);
     });
