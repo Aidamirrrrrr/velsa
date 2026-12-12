@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { act, type ComponentProps } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -134,7 +134,8 @@ describe("карточки в каталоге и похожих товарах"
         );
     });
 
-    it("восстанавливает избранное после гидратации без предупреждения о разметке", async () => {
+    it("включает действия только после перехода на Small и восстанавливает избранное без ошибок гидратации", async () => {
+        vi.stubGlobal("matchMedia", () => Object.assign(new EventTarget(), { matches: true }));
         localStorage.setItem(
             "velsa-favorites",
             JSON.stringify({ state: { productIds: [product.id] }, version: 1 }),
@@ -146,6 +147,12 @@ describe("карточки в каталоге и похожих товарах"
 
         const container = document.createElement("div");
         container.innerHTML = serverMarkup;
+        const card = container.querySelector("article");
+        expect(card).toHaveAttribute("data-size", "normal");
+        expect(card?.querySelector("a")).toHaveAttribute("href", product.href);
+        expect(card?.querySelector("select")).toBeDisabled();
+        expect(card?.querySelector("button[aria-pressed]")).toBeDisabled();
+        expect(within(container).getByRole("button", { name: "В корзину" })).toBeDisabled();
         document.body.append(container);
         vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
         const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -162,6 +169,10 @@ describe("карточки в каталоге и похожих товарах"
                 ).toHaveAttribute("aria-pressed", "true");
             });
 
+            expect(card).toHaveAttribute("data-size", "small");
+            expect(card?.querySelector("select")).toBeEnabled();
+            expect(card?.querySelector("button[aria-pressed]")).toBeEnabled();
+            expect(within(container).getByRole("button", { name: "В корзину" })).toBeEnabled();
             expect(consoleError).not.toHaveBeenCalled();
         } finally {
             await act(async () => root?.unmount());

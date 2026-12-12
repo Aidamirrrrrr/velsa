@@ -32,10 +32,11 @@ function subscribeToWidth(update: () => void) {
 
 /** Один список сохраняет выбор размера при смене раскладки и не дублирует товары в HTML. */
 export function ProductDiscovery({ products, rowTitle, className }: ProductDiscoveryProps) {
-    const isCompact = useSyncExternalStore(
+    // Пока ширина неизвестна, активная кнопка может сдвинуться между pointerdown и click.
+    const isCompact = useSyncExternalStore<boolean | null>(
         subscribeToWidth,
         () => compactCards()?.matches ?? false,
-        () => false,
+        () => null,
     );
     const addItem = useCartStore((state) => state.addItem);
     const favoriteIds = useFavoritesStore((state) => state.productIds);
@@ -61,6 +62,7 @@ export function ProductDiscovery({ products, rowTitle, className }: ProductDisco
             <ProductCard
                 product={product}
                 size={isCompact ? "small" : "normal"}
+                controlsDisabled={isCompact === null}
                 headingLevel={rowTitle ? 3 : 2}
                 priority={!rowTitle && index === 0}
                 isFavorite={favoriteIds.includes(product.id)}

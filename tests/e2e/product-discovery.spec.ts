@@ -266,6 +266,10 @@ test.describe("без JavaScript", () => {
         const cards = page.getByRole("article");
         await expect(cards).toHaveCount(20);
         await expect(cards.first()).toContainText("₽");
+        await expect(cards.first().getByRole("link")).toBeEnabled();
+        await expect(
+            cards.first().getByRole("button", { name: "Добавить в избранное" }),
+        ).toBeDisabled();
         await expectNoOverflow(page);
 
         await page.locator("summary").filter({ hasText: "По популярности" }).press("Enter");
