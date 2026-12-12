@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change cart-page. Update Purpose after archive.
+На странице `/cart` покупатель проверяет состав корзины, меняет количество товаров и удаляет ненужные позиции. Перед переходом к оформлению заказа он видит итоговую стоимость выбранных товаров.
 
 ## Requirements
 
