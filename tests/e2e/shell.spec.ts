@@ -9,7 +9,13 @@ test.describe("Оболочка сайта", () => {
         await expect(page.getByRole("contentinfo")).toBeVisible();
         await expect(page.getByRole("link", { name: "Velsa — на главную" }).first()).toBeVisible();
         await expect(page.getByRole("link", { name: "Доставка и оплата" }).first()).toBeVisible();
-        await expect(page.getByRole("link", { name: /Политика конфиденциальности/ })).toBeVisible();
+        for (const landmark of ["main", "contentinfo"] as const) {
+            const policy = page
+                .getByRole(landmark)
+                .getByRole("link", { name: /Политика конфиденциальности/ });
+            await expect(policy).toBeVisible();
+            await expect(policy).toHaveAttribute("href", "/privacy");
+        }
         await expect(page.getByRole("link", { name: "К содержимому" })).toBeAttached();
     });
 

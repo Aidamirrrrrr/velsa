@@ -4,8 +4,12 @@ import { localLogin } from "./helpers/localLogin";
 
 test.use({ trace: "off" });
 
-async function addSizes(page: Page) {
-    await page.goto("/product/velsa-classic");
+async function addSizes(page: Page, slug = "velsa-classic") {
+    await page.goto("/product/" + slug);
+    const available = Number(
+        await page.getByRole("spinbutton", { name: "Количество", exact: true }).getAttribute("max"),
+    );
+    expect(available).toBeGreaterThan(1);
     for (const [index, size] of ["80×190", "160×200"].entries()) {
         await page.getByLabel("Размеры").selectOption(size);
         await page.getByRole("button", { name: "В корзину", exact: true }).first().click();
@@ -15,6 +19,7 @@ async function addSizes(page: Page) {
     }
     await page.getByRole("link", { name: "Корзина, товаров: 2" }).click();
     await expect(page.getByRole("checkbox", { name: /160×200/ })).toBeChecked();
+    return available;
 }
 
 async function fits(page: Page) {
@@ -48,7 +53,9 @@ test("Выбор размера, адрес покупателя, заказ, м
     await page.getByRole("button", { name: "Сохранить адрес" }).click();
     await expect(page.getByText("Адрес сохранён", { exact: true })).toBeVisible();
 
-    await addSizes(page);
+    // Только этот сценарий изменяет остаток «Вельса Ночь». Другие проверки
+    // читают «Вельса Классик» с фиксированным остатком и выполняются параллельно.
+    const available = await addSizes(page, "velsa-night");
     await page.getByRole("checkbox", { name: /160×200/ }).press("Space");
     await page.getByRole("link", { name: "Перейти к оформлению" }).press("Enter");
     await expect(page).toHaveURL(/\/checkout#selected=/);
@@ -98,6 +105,11 @@ test("Выбор размера, адрес покупателя, заказ, м
         await expect(staff.getByRole("heading", { name: "Журнал" })).toHaveCount(0);
         await page.reload();
         await expect(page.getByText("№ " + number + " · Подтверждён")).toBeVisible();
+
+        await page.goto("/product/velsa-night");
+        await expect(
+            page.getByRole("spinbutton", { name: "Количество", exact: true }),
+        ).toHaveAttribute("max", String(available - 1));
 
         await staff.goto("/account");
         await staff.getByRole("button", { name: "Выйти", exact: true }).click();
