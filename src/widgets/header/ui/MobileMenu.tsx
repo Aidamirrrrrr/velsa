@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { contacts, socialLinks } from "@/shared/config/site";
-import { Icon, Modal } from "@/shared/ui";
+import { Icon, Modal, SectionLink } from "@/shared/ui";
 
 import { catalogCategories, mobileSecondaryLinks } from "../config/navigation";
 import { SearchForm } from "./SearchForm";
@@ -58,13 +58,13 @@ export function MobileMenu() {
                     <ul className={styles["header__mobile-list"]}>
                         {mobileSecondaryLinks.map((link) => (
                             <li key={link.href}>
-                                <NextLink
+                                <SectionLink
                                     href={link.href}
                                     className={styles["header__mobile-link"]}
                                     onClick={close}
                                 >
                                     {link.label}
-                                </NextLink>
+                                </SectionLink>
                             </li>
                         ))}
                     </ul>

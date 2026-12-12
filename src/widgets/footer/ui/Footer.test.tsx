@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -20,25 +20,31 @@ describe("Футер", () => {
         );
     });
 
-    it("раскрывает и сворачивает раздел в аккордеоне", async () => {
+    it("связывает нативное раскрытие раздела с доступным состоянием", async () => {
         const user = userEvent.setup();
         render(<Footer />);
 
         const button = screen.getByRole("button", { name: "О компании" });
-        const panelId = button.getAttribute("aria-controls");
-        const panel = panelId ? document.getElementById(panelId) : null;
+        const panel = document.getElementById(button.getAttribute("aria-controls") ?? "");
+        if (!panel) throw new Error("Нет связанной панели раздела");
+        const group = button.closest("details");
 
+        expect(group).toContainElement(panel);
         expect(button).toHaveAttribute("aria-expanded", "false");
-        expect(panel).toHaveAttribute("hidden");
+        expect(group).not.toHaveAttribute("open");
 
         await user.click(button);
 
-        expect(button).toHaveAttribute("aria-expanded", "true");
-        expect(panel).not.toHaveAttribute("hidden");
+        await waitFor(() => expect(button).toHaveAttribute("aria-expanded", "true"));
+        expect(group).toHaveAttribute("open");
+        expect(within(panel).getByRole("link", { name: "Контакты" })).toHaveAttribute(
+            "href",
+            "/about#about-contacts",
+        );
 
         await user.click(button);
 
-        expect(button).toHaveAttribute("aria-expanded", "false");
-        expect(panel).toHaveAttribute("hidden");
+        await waitFor(() => expect(button).toHaveAttribute("aria-expanded", "false"));
+        expect(group).not.toHaveAttribute("open");
     });
 });

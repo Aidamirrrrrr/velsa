@@ -1,3 +1,5 @@
+import { CONTACTS_PATH } from "@/shared/config/supportPath";
+
 export type FooterLink = {
     href: string;
     label: string;
@@ -14,7 +16,7 @@ export const footerSections: FooterSection[] = [
         title: "О компании",
         links: [
             { href: "/about", label: "О компании" },
-            { href: "/contacts", label: "Контакты" },
+            { href: CONTACTS_PATH, label: "Контакты" },
         ],
     },
     {

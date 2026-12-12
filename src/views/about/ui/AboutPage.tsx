@@ -121,7 +121,11 @@ export function AboutPage() {
                     className={styles["about-page__contacts-section"]}
                     aria-labelledby="about-contacts"
                 >
-                    <h2 className={styles["about-page__contacts-title"]} id="about-contacts">
+                    <h2
+                        className={styles["about-page__contacts-title"]}
+                        id="about-contacts"
+                        tabIndex={-1}
+                    >
                         {contacts.title}
                     </h2>
                     <div className={styles["about-page__contacts"]}>
