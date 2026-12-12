@@ -8,9 +8,9 @@ describe("Страница для оптовых клиентов", () => {
         render(<PartnersPage />);
 
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Оптовым клиентам");
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Стать партнером");
         expect(
-            screen.getByRole("heading", { level: 2, name: "Матрасы Velsa для вашего бизнеса" }),
+            screen.getByRole("heading", { level: 2, name: "Преимущества работы с нами" }),
         ).toBeInTheDocument();
 
         const breadcrumbs = screen.getByRole("navigation", { name: "Хлебные крошки" });
@@ -23,7 +23,9 @@ describe("Страница для оптовых клиентов", () => {
             "page",
         );
 
-        expect(screen.getByText(/стандартных и нестандартных размеров/)).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { level: 3, name: "Нестандартные размеры" }),
+        ).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "8 800 000-00-00" })).toHaveAttribute(
             "href",
             "tel:+78000000000",

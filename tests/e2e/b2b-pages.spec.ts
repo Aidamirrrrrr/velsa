@@ -5,15 +5,15 @@ const pages = [
         path: "/partners",
         source: "partners" as const,
         breadcrumb: "Партнерам",
-        heading: "Оптовым клиентам",
-        section: "Матрасы Velsa для вашего бизнеса",
+        heading: "Стать партнером",
+        section: "Как мы работаем",
     },
     {
         path: "/designers",
         source: "designers" as const,
         breadcrumb: "Дизайнерам",
-        heading: "Дизайнерам",
-        section: "Матрасы Velsa для ваших проектов",
+        heading: "Предлагаем партнерство дизайнерам интерьера",
+        section: "Связаться с нами",
     },
 ];
 
@@ -108,7 +108,9 @@ for (const pageInfo of pages) {
             await page.getByRole("button", { name: "Отправить" }).click();
 
             await expect(
-                page.getByRole("region", { name: "Оставить заявку" }).getByRole("status"),
+                page
+                    .getByRole("region", { name: "Оставьте заявку заполнив форму обратной связи" })
+                    .getByRole("status"),
             ).toContainText("Спасибо");
         });
 

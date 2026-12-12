@@ -13,6 +13,8 @@ export type ContentPageLayoutProps = {
     heading: string;
     /** `hero` включает крупный заголовок сюжетной страницы вместо обычного. */
     headingSize?: "page" | "hero";
+    /** Центрирует заголовок (страницы с первым экраном, например B2B). */
+    centered?: boolean;
     children: ReactNode;
 };
 
@@ -25,11 +27,13 @@ export function ContentPageLayout({
     breadcrumbs,
     heading,
     headingSize = "page",
+    centered = false,
     children,
 }: ContentPageLayoutProps) {
     const titleClassName = [
         styles["content-page__title"],
         headingSize === "hero" ? styles["content-page__title--hero"] : null,
+        centered ? styles["content-page__title--centered"] : null,
     ]
         .filter(Boolean)
         .join(" ");

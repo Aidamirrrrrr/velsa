@@ -1,16 +1,78 @@
-.b2b-collaboration-page__content {
+/* Страницы «Оптовым клиентам» 1792:212596 и «Дизайнерам» 1800:219531 (1920 px). */
+
+.b2b-collaboration-page {
     display: grid;
-    gap: 36px;
-    max-width: 900px;
+    gap: 80px;
 }
 
-.b2b-collaboration-page__section,
-.b2b-collaboration-page__form-section {
+.b2b-collaboration-page__hero {
+    align-items: center;
     display: grid;
-    gap: 16px;
+    gap: 24px;
+    justify-items: center;
+    margin: 0 auto;
+    max-width: 1000px;
+    text-align: center;
 }
 
-.b2b-collaboration-page__heading {
+.b2b-collaboration-page__lead {
+    display: grid;
+    font-size: var(--text-heading-h7-medium);
+    font-weight: var(--text-heading-h7-medium--font-weight);
+    letter-spacing: var(--text-heading-h7-medium--letter-spacing);
+    line-height: var(--text-heading-h7-medium--line-height);
+    margin: 0;
+}
+
+.b2b-collaboration-page__intro {
+    font-size: var(--text-paragraph-p2-regular);
+    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
+    line-height: var(--text-paragraph-p2-regular--line-height);
+    margin: 0;
+}
+
+.b2b-collaboration-page__section {
+    display: grid;
+    gap: 40px;
+}
+
+.b2b-collaboration-page__section-title {
+    font-size: var(--text-heading-h5-semibold);
+    font-weight: var(--text-heading-h5-semibold--font-weight);
+    letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+    line-height: var(--text-heading-h5-semibold--line-height);
+    margin: 0;
+    text-align: center;
+}
+
+.b2b-collaboration-page__advantages {
+    display: grid;
+    gap: 40px 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.b2b-collaboration-page__advantage {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    text-align: center;
+}
+
+.b2b-collaboration-page__badge {
+    align-items: center;
+    background: var(--color-primary-main-500);
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    height: 48px;
+    justify-content: center;
+    width: 48px;
+}
+
+.b2b-collaboration-page__item-title {
     font-size: var(--text-heading-h8-semibold);
     font-weight: var(--text-heading-h8-semibold--font-weight);
     letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
@@ -18,22 +80,176 @@
     margin: 0;
 }
 
-.b2b-collaboration-page__text {
-    font-size: var(--text-paragraph-p2-regular);
-    letter-spacing: var(--text-paragraph-p2-regular--letter-spacing);
-    line-height: var(--text-paragraph-p2-regular--line-height);
+.b2b-collaboration-page__item-text {
+    font-size: var(--text-paragraph-p3-regular);
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
     margin: 0;
 }
 
-.b2b-collaboration-page__contacts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
+.b2b-collaboration-page__categories,
+.b2b-collaboration-page__steps {
+    display: grid;
+    gap: 24px;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.b2b-collaboration-page__form-section {
+.b2b-collaboration-page__categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.b2b-collaboration-page__category {
+    background: #fff;
+    border-radius: 12px;
+    color: inherit;
+    display: grid;
+    gap: 8px;
+    padding: 0 16px 16px;
+    position: relative;
+    text-decoration: none;
+}
+
+.b2b-collaboration-page__category-image {
+    height: auto;
+    object-fit: contain;
+    width: 100%;
+}
+
+.b2b-collaboration-page__category-arrow {
+    align-items: center;
+    background: var(--color-primary-main-500);
+    border-radius: 6px;
+    color: #fff;
+    display: inline-flex;
+    height: 24px;
+    justify-content: center;
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 24px;
+}
+
+.b2b-collaboration-page__category-title {
+    font-size: var(--text-heading-h7-semibold);
+    font-weight: var(--text-heading-h7-semibold--font-weight);
+    letter-spacing: var(--text-heading-h7-semibold--letter-spacing);
+    line-height: var(--text-heading-h7-semibold--line-height);
+}
+
+.b2b-collaboration-page__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.b2b-collaboration-page__step {
+    background: #fff;
+    border-radius: 12px;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+.b2b-collaboration-page__form {
+    background: #fff;
+    border-radius: 12px;
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    padding: 40px 24px 48px;
+    scroll-margin-top: 24px;
+}
+
+.b2b-collaboration-page__form-note {
+    margin: 0;
+}
+
+.b2b-collaboration-page__form-body {
+    margin-top: 16px;
     max-width: 560px;
+    width: 100%;
+}
+
+.b2b-collaboration-page__contact-section {
+    display: grid;
+    gap: 24px;
+}
+
+.b2b-collaboration-page__contacts-title {
+    font-size: var(--text-heading-h5-semibold);
+    font-weight: var(--text-heading-h5-semibold--font-weight);
+    letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+    line-height: var(--text-heading-h5-semibold--line-height);
+    margin: 0;
+}
+
+.b2b-collaboration-page__contacts-layout {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+.b2b-collaboration-page__contact-card {
+    background: #fff;
+    border-radius: 12px;
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    align-content: start;
+}
+
+.b2b-collaboration-page__contact-card p,
+.b2b-collaboration-page__description p {
+    margin: 0;
+}
+
+.b2b-collaboration-page__description {
+    display: grid;
+    gap: 20px;
+}
+
+.b2b-collaboration-page__contact-list {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.b2b-collaboration-page__contacts-line {
+    margin: 0;
+    text-align: center;
+}
+
+@media (max-width: 1023px) {
+    .b2b-collaboration-page {
+        gap: 56px;
+    }
+
+    .b2b-collaboration-page__advantages,
+    .b2b-collaboration-page__steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .b2b-collaboration-page__contacts-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767px) {
+    .b2b-collaboration-page {
+        gap: 40px;
+    }
+
+    .b2b-collaboration-page__advantages,
+    .b2b-collaboration-page__categories,
+    .b2b-collaboration-page__steps {
+        grid-template-columns: 1fr;
+    }
+
+    .b2b-collaboration-page__form {
+        padding: 24px 16px 32px;
+    }
 }

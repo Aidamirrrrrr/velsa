@@ -8,11 +8,13 @@ describe("Страница для дизайнеров", () => {
         render(<DesignersPage />);
 
         expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Дизайнерам");
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+            "Предлагаем партнерство дизайнерам интерьера",
+        );
         expect(
             screen.getByRole("heading", {
                 level: 2,
-                name: "Матрасы Velsa для ваших проектов",
+                name: "Связаться с нами",
             }),
         ).toBeInTheDocument();
 
@@ -26,7 +28,7 @@ describe("Страница для дизайнеров", () => {
             "page",
         );
 
-        expect(screen.getByText(/анатомическим и ортопедическим эффектом/)).toBeInTheDocument();
+        expect(screen.getByText(/архитекторов и студии/)).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Компания" })).toBeRequired();
         expect(screen.getByRole("textbox", { name: "Email" })).toBeRequired();
     });

@@ -32,6 +32,12 @@
     margin-bottom: 84px;
 }
 
+.content-page__title--centered {
+    color: var(--color-primary-main-500);
+    margin-bottom: 40px;
+    text-align: center;
+}
+
 .content-page__sections {
     display: flex;
     flex-direction: column;
