@@ -1,4 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function openSorting(page: Page, currentLabel: string) {
+    // Маршрутизатор добавляет область объявлений после монтирования. Если открыть
+    // нативный details раньше, React увидит лишний атрибут open при гидратации.
+    await expect(page.locator("next-route-announcer")).toBeAttached();
+    await page.locator("summary").filter({ hasText: currentLabel }).click();
+}
 
 test.describe("Страница категории", () => {
     test("показывает заголовок, товары, сортировку и SEO-блок", async ({ page }) => {
@@ -15,63 +22,78 @@ test.describe("Страница категории", () => {
 
     test("пагинация ведёт на вторую страницу и сохраняет сортировку", async ({ page }) => {
         await page.goto("/catalog/mattresses");
-        await page.waitForLoadState("networkidle");
+        const cards = page.getByRole("article");
+        const secondPage = page.getByRole("link", { name: "2", exact: true });
+        await expect(cards).toHaveCount(20);
 
-        await page.getByRole("link", { name: "2", exact: true }).click();
+        await secondPage.click();
 
         await expect(page).toHaveURL(/\/catalog\/mattresses\?page=2$/);
-        await expect(page.locator("article")).toHaveCount(2);
-        await expect(page.getByRole("link", { name: "2", exact: true })).toHaveAttribute(
-            "aria-current",
-            "page",
-        );
-        await page.waitForLoadState("networkidle");
+        await expect(cards).toHaveCount(2);
+        await expect(secondPage).toHaveAttribute("aria-current", "page");
 
-        await page.locator("summary").filter({ hasText: "По популярности" }).click();
+        await openSorting(page, "По популярности");
         await page.getByRole("link", { name: "Сначала дешевле" }).click();
 
         await expect(page).toHaveURL(/sort=price-asc/);
         await expect(page.locator("summary").filter({ hasText: "Сначала дешевле" })).toBeVisible();
+        await expect(cards).toHaveCount(20);
+
+        await secondPage.click();
+        await expect(page).toHaveURL(/page=2/);
+        await expect(page).toHaveURL(/sort=price-asc/);
+        await expect(secondPage).toHaveAttribute("aria-current", "page");
+        await expect(cards).toHaveCount(2);
     });
 
     test("применение фильтров сохраняет сортировку и сбрасывает страницу", async ({ page }) => {
         await page.goto("/catalog/mattresses?page=2&sort=price-asc");
-        await page.waitForLoadState("networkidle");
+        const cards = page.getByRole("article");
+        await expect(cards).toHaveCount(2);
+        await expect(page.getByRole("link", { name: "2", exact: true })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
 
         await page.getByRole("checkbox", { name: "Средняя" }).check();
         await page.getByRole("checkbox", { name: "90×200" }).check();
         await page.getByLabel("Минимальная цена").fill("20000");
         await page.getByRole("button", { name: "Применить фильтры" }).click();
 
-        await expect(page).toHaveURL(/sort=price-asc/);
-        await expect(page).toHaveURL(/minPrice=20000/);
-        await expect(page).toHaveURL(/firmness=/);
-        await expect(page).toHaveURL(/size=/);
+        const filters = { minPrice: "20000", firmness: "Средняя", size: "90×200" };
+        const query = () => Object.fromEntries(new URL(page.url()).searchParams);
+        await expect.poll(query).toMatchObject({ ...filters, sort: "price-asc" });
         await expect(page).not.toHaveURL(/page=/);
         await expect(page.getByRole("checkbox", { name: "Средняя" })).toBeChecked();
         await expect(page.getByRole("checkbox", { name: "90×200" })).toBeChecked();
-        await page.waitForLoadState("networkidle");
+        await expect(page.getByLabel("Минимальная цена")).toHaveValue("20000");
+        await expect(cards).toHaveCount(9);
+        await expect(cards.first()).toContainText("Вельса Классик");
 
-        await page.locator("summary").filter({ hasText: "Сначала дешевле" }).click();
+        await openSorting(page, "Сначала дешевле");
         await page.getByRole("link", { name: "Сначала дороже" }).click();
-        await expect(page).toHaveURL(/sort=price-desc/);
-        await expect(page).toHaveURL(/minPrice=20000/);
-        await expect(page).toHaveURL(/firmness=/);
-        await expect(page).toHaveURL(/size=/);
+        await expect.poll(query).toMatchObject({ ...filters, sort: "price-desc" });
+        await expect(cards).toHaveCount(9);
+        await expect(cards.first()).toContainText("Вельса Люкс");
 
         await page.getByRole("link", { name: "Сбросить фильтры" }).first().click();
 
         await expect(page).toHaveURL(/\/catalog\/mattresses\?sort=price-desc$/);
         await expect(page.getByRole("checkbox", { name: "Средняя" })).not.toBeChecked();
+        await expect(page.getByRole("checkbox", { name: "90×200" })).not.toBeChecked();
+        await expect(page.getByLabel("Минимальная цена")).toHaveValue("");
+        await expect(cards).toHaveCount(20);
     });
 
     test("фильтры можно изменить клавиатурой", async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 900 });
         await page.goto("/catalog/mattresses");
-        await page.waitForLoadState("networkidle");
 
         const firmness = page.getByRole("checkbox", { name: "Средняя" });
+        await expect(firmness).toBeVisible();
+        await expect(firmness).not.toBeChecked();
         await firmness.focus();
+        await expect(firmness).toBeFocused();
         await page.keyboard.press("Space");
         await expect(firmness).toBeChecked();
     });
