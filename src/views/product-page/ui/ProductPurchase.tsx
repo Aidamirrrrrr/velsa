@@ -118,8 +118,8 @@ export function ProductPurchase({
                 return;
             }
 
-            const allowedQuantity = Math.min(quantity, check.maxQuantity);
-            addItem(
+            const inStock = check.availability === "in_stock";
+            const added = addItem(
                 {
                     productId,
                     slug,
@@ -129,19 +129,30 @@ export function ProductPurchase({
                     imageUrl: image.src,
                     imageAlt: image.alt,
                 },
-                allowedQuantity,
+                quantity,
+                inStock ? check.maxQuantity : undefined,
             );
 
-            if (allowedQuantity < quantity) {
-                setQuantity(allowedQuantity);
-                setQuantityText(String(allowedQuantity));
+            if (added === 0) {
                 setStatus(
-                    `В наличии ${allowedQuantity} шт. Добавили в корзину: ${selectedSize.label}, ${allowedQuantity} шт.`,
+                    inStock
+                        ? "Весь доступный остаток уже в корзине."
+                        : `В корзине может быть не более ${MAX_ITEM_QUANTITY} шт. одного размера.`,
                 );
                 return;
             }
 
-            setStatus(`Товар добавлен в корзину: ${selectedSize.label}, ${allowedQuantity} шт.`);
+            if (added < quantity) {
+                setQuantity(added);
+                setQuantityText(String(added));
+                const limit = inStock
+                    ? `В наличии ${check.maxQuantity} шт.`
+                    : `На один размер не более ${MAX_ITEM_QUANTITY} шт.`;
+                setStatus(`${limit} Добавили в корзину: ${selectedSize.label}, ${added} шт.`);
+                return;
+            }
+
+            setStatus(`Товар добавлен в корзину: ${selectedSize.label}, ${added} шт.`);
         } catch {
             setStatus("Не удалось проверить наличие. Попробуйте ещё раз.");
         } finally {
