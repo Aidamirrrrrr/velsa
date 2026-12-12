@@ -111,12 +111,17 @@ describe("SearchSuggestions", () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
-    it("closes the list for short input and reports empty results", async () => {
+    it("keeps the list collapsed for short input and empty results", async () => {
         render(<SearchSuggestions id="site-search" />);
         const input = screen.getByRole("combobox", { name: "Поиск по сайту" });
         fireEvent.change(input, { target: { value: "м" } });
         await act(async () => vi.advanceTimersByTimeAsync(300));
         expect(fetch).not.toHaveBeenCalled();
+
+        fireEvent.change(input, { target: { value: "матрас" } });
+        await act(async () => vi.advanceTimersByTimeAsync(150));
+        expect(input).toHaveAttribute("aria-expanded", "true");
+        expect(input).toHaveAttribute("aria-controls", screen.getByRole("listbox").id);
 
         (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
             ok: true,
@@ -125,5 +130,8 @@ describe("SearchSuggestions", () => {
         fireEvent.change(input, { target: { value: "не найдено" } });
         await act(async () => vi.advanceTimersByTimeAsync(150));
         expect(screen.getByRole("status")).toHaveTextContent("Подсказки не найдены");
+        expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+        expect(input).toHaveAttribute("aria-expanded", "false");
+        expect(input).not.toHaveAttribute("aria-controls");
     });
 });

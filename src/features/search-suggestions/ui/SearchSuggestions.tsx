@@ -109,8 +109,11 @@ export function SearchSuggestions({
         }
     }
 
+    const listboxOpen = isOpen && suggestions.length > 0;
     const activeOptionId =
-        activeIndex >= 0 ? `${id}-option-${suggestions[activeIndex]?.id}` : undefined;
+        listboxOpen && activeIndex >= 0
+            ? `${id}-option-${suggestions[activeIndex]?.id}`
+            : undefined;
 
     return (
         <div className={styles["search-suggestions"]}>
@@ -127,15 +130,15 @@ export function SearchSuggestions({
                 value={value}
                 role="combobox"
                 aria-autocomplete="list"
-                aria-expanded={isOpen}
-                aria-controls={listboxId}
+                aria-expanded={listboxOpen}
+                aria-controls={listboxOpen ? listboxId : undefined}
                 aria-activedescendant={activeOptionId}
                 onChange={(event) => handleChange(event.currentTarget.value)}
                 onKeyDown={handleKeyDown}
             />
             {isOpen && (
                 <div className={styles["search-suggestions__popup"]}>
-                    {suggestions.length > 0 ? (
+                    {listboxOpen ? (
                         <ul
                             id={listboxId}
                             className={styles["search-suggestions__list"]}
