@@ -3,10 +3,17 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Случайные локальные адреса .test действуют только на время одного запуска.
 const seed = (process.env.PW_VELSA_RUN ??= randomUUID());
+const retries = process.env.CI ? 2 : 0;
 export const testEnvironment = {
     VELSA_TEST_FORMS: "isolated",
     VELSA_STAFF_DIRECTORY: JSON.stringify(
-        ["manager", "owner"].map((role) => ({ role, email: role + "-" + seed + "@example.test" })),
+        // Изолируем адреса разных попыток, не меняя ограничение повторной отправки.
+        Array.from({ length: retries + 1 }, (_, attempt) =>
+            ["manager", "owner"].map((role) => ({
+                role,
+                email: role + "-" + seed + "-" + attempt + "@example.test",
+            })),
+        ).flat(),
     ),
     VELSA_CHECKOUT_OPTIONS: "",
 };
@@ -16,7 +23,7 @@ export default defineConfig({
     globalSetup: "./tests/e2e/global-setup.ts",
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
-    retries: process.env.CI ? 2 : 0,
+    retries,
     reporter: process.env.CI ? "github" : "list",
     use: {
         baseURL: "http://localhost:3000",

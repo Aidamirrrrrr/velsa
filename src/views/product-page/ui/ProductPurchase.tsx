@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { CompareButton } from "@/features/compare";
 import { selectProductQuantity, useCartStore } from "@/entities/cart";
 import {
     PRODUCT_AVAILABILITY_LABELS,
@@ -247,6 +248,7 @@ export function ProductPurchase({
                 </a>
             </div>
 
+            <CompareButton productId={productId} />
             <div className={styles["purchase__controls"]}>
                 <div className={styles["purchase__row"]}>
                     <label className={styles["purchase__label"]} htmlFor={quantityId}>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { CompareButton } from "@/features/compare";
 import { useAddProductCard } from "@/features/add-product-card";
 import { ProductCard } from "@/entities/product";
 import { useFavoritesHydration, useFavoritesStore } from "@/features/toggle-favorite";
@@ -232,6 +233,7 @@ export function FavoritesPage() {
                             <li className={styles.favorites__item} key={product.id}>
                                 <ProductCard
                                     product={product}
+                                    comparison={<CompareButton productId={product.id} compact />}
                                     size={isCompact ? "small" : "normal"}
                                     headingLevel={2}
                                     priority={index === 0}

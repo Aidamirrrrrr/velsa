@@ -32,6 +32,7 @@ export const footerSections: FooterSection[] = [
         links: [
             { href: "/delivery", label: "Доставка и оплата" },
             { href: "/warranty", label: "Гарантия" },
+            { href: "/compare", label: "Сравнение товаров" },
         ],
     },
     {

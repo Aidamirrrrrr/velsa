@@ -1,0 +1,121 @@
+.compare {
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: 32px clamp(16px, 4vw, 75px) 100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    color: var(--color-neutral-main-900);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.compare h1,
+.compare h2,
+.compare p {
+    margin: 0;
+}
+.compare h1,
+.compare h2 {
+    font-family: var(--text-heading-h5-semibold--font-family);
+    font-weight: 600;
+    line-height: 1.2;
+}
+.compare h1 {
+    font-size: clamp(28px, 3vw, 48px);
+}
+.compare h2 {
+    font-size: var(--text-heading-h6-semibold);
+}
+.compare__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    max-width: 640px;
+    border-radius: 20px;
+    background: var(--color-neutral-main-50);
+    padding: clamp(20px, 4vw, 48px);
+}
+.compare__bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.compare__size {
+    max-width: 300px;
+    min-width: 0;
+}
+.compare__scroll {
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    outline-offset: 3px;
+    border: 1px solid var(--color-neutral-main-200);
+    border-radius: 16px;
+}
+.compare__scroll:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+}
+.compare table {
+    border-spacing: 0;
+    border-collapse: separate;
+    width: 100%;
+    font-size: var(--text-paragraph-p2-regular);
+    text-align: left;
+}
+.compare td,
+.compare th {
+    min-width: 224px;
+    vertical-align: top;
+    padding: 20px;
+    border-bottom: 1px solid var(--color-neutral-main-100);
+}
+.compare th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 184px;
+    width: 18%;
+    background: var(--color-neutral-main-50);
+    font-weight: 600;
+}
+.compare img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: 118px;
+    object-fit: contain;
+}
+.compare th a {
+    display: block;
+    color: inherit;
+    text-underline-offset: 4px;
+    margin: 12px 0;
+}
+.compare tr:last-child td,
+.compare tbody tr:last-child th {
+    border-bottom: 0;
+}
+@media (max-width: 767px) {
+    .compare {
+        padding: 24px 16px 72px;
+        gap: 20px;
+    }
+    .compare table {
+        font-size: var(--text-paragraph-p3-regular);
+    }
+    .compare td,
+    .compare th {
+        min-width: 154px;
+        padding: 12px;
+    }
+    .compare th:first-child {
+        min-width: 112px;
+        max-width: 112px;
+        width: 112px;
+    }
+    .compare img {
+        height: 92px;
+    }
+}

@@ -29,6 +29,10 @@ export async function localLogin(page: Page, baseURL: string | undefined, email:
     await expect(page.getByRole("heading", { name: "Проверьте почту" })).toBeVisible();
     const link = await readLetter(email, baseURL);
     await page.goto(link.href);
-    await page.getByRole("button", { name: "Подтвердить вход" }).press("Enter");
+    // Enter без проверки готовности может попасть в ещё не гидратированный SSR.
+    await expect.poll(() => page.evaluate(() => location.hash.length)).toBe(0);
+    const confirm = page.getByRole("button", { name: "Подтвердить вход" });
+    await expect(confirm).toBeEnabled();
+    await confirm.press("Enter");
     await expect(page).toHaveURL(/\/account$/);
 }

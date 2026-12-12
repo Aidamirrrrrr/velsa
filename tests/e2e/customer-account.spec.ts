@@ -134,3 +134,22 @@ test("Чужой браузер не расходует ссылку и може
     await page.getByRole("button", { name: "Подтвердить вход" }).click();
     await expect(page).toHaveURL(/\/account$/);
 });
+
+test("Подтверждение входа недоступно до выполнения клиентского кода", async ({
+    browser,
+    baseURL,
+}) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+    try {
+        await page.goto("/login/confirm#local-synthetic-example");
+        await expect(page.getByRole("button", { name: "Подтвердить вход" })).toBeDisabled();
+        await expect(
+            page.getByText("Для подтверждения включите JavaScript", { exact: false }),
+        ).toBeVisible();
+        expect((await page.context().cookies()).some((c) => c.name === "velsa-session")).toBe(
+            false,
+        );
+    } finally {
+        await page.close();
+    }
+});

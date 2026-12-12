@@ -1,3 +1,4 @@
+import { renderToString } from "react-dom/server";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -57,6 +58,10 @@ describe("Личный кабинет", () => {
         const user = userEvent.setup();
         vi.mocked(confirmLogin).mockResolvedValueOnce("invalid");
         window.history.replaceState(null, "", "/login/confirm#test-token");
+        const server = document.createElement("div");
+        server.innerHTML = renderToString(<ConfirmPanel />);
+        expect(server.querySelector("button[type=submit]")).toBeDisabled();
+        expect(server.innerHTML).not.toContain("test-token");
         render(<ConfirmPanel />);
         expect(confirmLogin).not.toHaveBeenCalled();
         expect(window.location.hash).toBe("");

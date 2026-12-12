@@ -3,12 +3,16 @@ import { orderStatus, requestStatus } from "@/shared/lib/orderStatus";
 export const tabs = {
     orders: "Заказы",
     requests: "Заявки",
+    products: "Товары",
     events: "Журнал",
     activity: "Активность",
 };
 export const actions = {
     "order.status": "Смена статуса заказа",
     "request.status": "Обработка заявки",
+    "order.note": "Заметка о заказе",
+    "product.create": "Создание товара",
+    "product.edit": "Изменение товара",
 };
 export type Tab = keyof typeof tabs;
 export type Search = Record<string, string | string[] | undefined>;
@@ -52,9 +56,10 @@ export function filters(search: Search, now = new Date()) {
     const { actor = "", entity = "", action = "", status = "", id = "" } = params;
     if (
         (actor && !/^[a-zA-Z0-9_-]{1,64}$/.test(actor)) ||
-        (entity && entity !== "order" && entity !== "request") ||
+        (entity && entity !== "order" && entity !== "request" && entity !== "product") ||
         (action && !Object.hasOwn(actions, action)) ||
         (status && !Object.hasOwn(tab === "orders" ? orderStatus : requestStatus, status)) ||
+        (tab === "products" && status) ||
         (personal && (status || id)) ||
         (!personal && (actor || action || entity)) ||
         (id &&

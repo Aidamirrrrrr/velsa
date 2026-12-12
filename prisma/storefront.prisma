@@ -24,7 +24,7 @@ model CustomerAddress {
   @@map("customer_addresses")
 }
 
-/// События изменения статуса. Никаких контактов, текста заказа, cookie и секретов.
+/// Изменения записей сотрудниками. Никаких контактов, текста заказа, cookie и секретов.
 model StaffEvent {
   id        String   @id @default(cuid())
   actorId   String
@@ -41,4 +41,18 @@ model StaffEvent {
   @@index([entity, entityId, createdAt])
   @@index([createdAt])
   @@map("staff_events")
+}
+
+/// Только внутренняя очередь. Текст не входит в историю покупателя и журнал событий.
+model OrderNote {
+  id        String   @id @default(cuid())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId  String
+  content   String
+  requestId String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_notes")
 }

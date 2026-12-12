@@ -89,7 +89,11 @@ test("Выбор размера, адрес покупателя, заказ, м
     try {
         const seed = process.env.PW_VELSA_RUN;
         if (!seed) throw Error("Нет изолированной тестовой сессии");
-        await localLogin(staff, baseURL, "manager-" + seed + "@example.test");
+        await localLogin(
+            staff,
+            baseURL,
+            "manager-" + seed + "-" + test.info().retry + "@example.test",
+        );
         await staff.getByRole("link", { name: "Рабочий кабинет" }).click();
         await expect(staff.getByRole("link", { name: "Журнал", exact: true })).toHaveCount(0);
         await staff.getByLabel("Номер заказа").fill(number);
@@ -101,20 +105,63 @@ test("Выбор размера, адрес покупателя, заказ, м
         await card.getByRole("button", { name: "Подтвердить заказ" }).click();
         await staff.getByRole("dialog").getByRole("button", { name: "Сохранить статус" }).click();
         await expect(card.getByText("Подтверждён", { exact: true })).toBeVisible();
+        await card.getByText("Заметки сотрудников").click();
+        const privateNote = "Уточнение менеджера для смены";
+        await card.getByLabel("Внутренняя заметка").fill(privateNote);
+        await card.getByRole("button", { name: "Добавить заметку" }).press("Enter");
+        await expect(card.getByText("Заметка сохранена")).toBeVisible();
+        await expect(card.getByText(privateNote)).toBeVisible();
         await staff.goto("/staff?tab=events");
         await expect(staff.getByRole("heading", { name: "Журнал" })).toHaveCount(0);
         await page.reload();
         await expect(page.getByText("№ " + number + " · Подтверждён")).toBeVisible();
 
+        await expect(page.getByText(privateNote)).toHaveCount(0);
         await page.goto("/product/velsa-night");
         await expect(
             page.getByRole("spinbutton", { name: "Количество", exact: true }),
         ).toHaveAttribute("max", String(available - 1));
 
+        await staff.goto("/staff");
+        await staff
+            .getByRole("navigation", { name: "Рабочие разделы" })
+            .getByRole("link", { name: "Товары" })
+            .click();
+        await staff.getByLabel("Адрес или ID товара").fill("velsa-night");
+        await staff.getByRole("button", { name: "Применить" }).click();
+        await expect(staff.getByRole("article")).toHaveCount(2);
+        await staff.getByText("Создать товар", { exact: true }).click();
+        await expect(staff.getByRole("button", { name: "Опубликовать товар" })).toBeVisible();
+        await staff.getByText("Создать товар", { exact: true }).click();
+        const editor = staff.getByRole("article").filter({ hasText: "Вельса Ночь" });
+        await editor.getByText("Изменить товар").click();
+        await expect(editor.getByLabel("Общий остаток, шт.")).toHaveValue(String(available - 1));
+        await expect(editor.getByLabel("Адрес товара")).toHaveAttribute("readonly", "");
+        for (const width of [1920, 768, 375, 360]) {
+            await staff.setViewportSize({ width, height: 900 });
+            await fits(staff);
+        }
+        await staff.setViewportSize({ width: 1024, height: 900 });
+        await editor
+            .getByLabel("Описание", { exact: true })
+            .fill("Тестовое описание модели после проверки");
+        await editor.getByLabel("Данные проверены.", { exact: false }).check();
+        await editor.getByRole("button", { name: "Сохранить товар" }).click();
+        await expect(editor.getByText("Товар сохранён")).toBeVisible();
+        await staff.reload();
+        await staff.getByText("Изменить товар", { exact: true }).click();
+        await expect(editor.getByLabel("Описание", { exact: true })).toHaveValue(
+            "Тестовое описание модели после проверки",
+        );
+
         await staff.goto("/account");
         await staff.getByRole("button", { name: "Выйти", exact: true }).click();
         await expect(staff).toHaveURL(/\/login$/);
-        await localLogin(staff, baseURL, "owner-" + seed + "@example.test");
+        await localLogin(
+            staff,
+            baseURL,
+            "owner-" + seed + "-" + test.info().retry + "@example.test",
+        );
         await staff.getByRole("link", { name: "Рабочий кабинет" }).click();
         await staff.getByRole("link", { name: "Активность", exact: true }).click();
         for (const width of [1920, 768, 375, 360]) {
@@ -122,7 +169,13 @@ test("Выбор размера, адрес покупателя, заказ, м
             await expect(staff.getByText("Смена статуса заказа · 1")).toBeVisible();
             await fits(staff);
         }
-        await staff.getByRole("link", { name: "Показать события" }).press("Enter");
+        await expect(staff.getByText("Заметка о заказе · 1")).toBeVisible();
+        await expect(staff.getByText("Изменение товара · 1")).toBeVisible();
+        await staff
+            .getByRole("article")
+            .filter({ hasText: "Смена статуса заказа" })
+            .getByRole("link", { name: "Показать события" })
+            .press("Enter");
         await expect(staff.getByRole("article")).toHaveCount(1);
         await expect(staff.getByRole("article")).toContainText("Новый → Подтверждён");
         await expect(staff.getByRole("article")).not.toContainText("Тестовый клиент");

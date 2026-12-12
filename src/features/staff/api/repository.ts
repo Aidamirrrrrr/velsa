@@ -4,6 +4,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { accountIdentity, sessionTag } from "@/shared/api/verifiedAccount";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
 import { nextStatuses } from "@/shared/lib/orderStatus";
+import { productFields, toEditableProduct } from "./management";
 import { filters, pageSize, type Search } from "../model/filters";
 
 export type Result = "idle" | "ok" | "denied" | "stale" | "stock" | "unavailable";
@@ -160,6 +161,11 @@ export async function staffQueue(
                     payment: true,
                     address: true,
                     comment: true,
+                    notes: {
+                        take: 10,
+                        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                        select: { id: true, content: true, createdAt: true },
+                    },
                     items: {
                         select: {
                             id: true,
@@ -193,6 +199,22 @@ export async function staffQueue(
                 },
             });
             return { ...base, tab: f.tab, ...paging(rows) };
+        }
+        if (f.tab === "products") {
+            const rows = await tx.product.findMany({
+                ...limit,
+                where: {
+                    createdAt: f.createdAt,
+                    ...(f.id ? { OR: [{ slug: f.id }, { id: f.id }] } : {}),
+                },
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                select: productFields,
+            });
+            const categories = await tx.category.findMany({
+                orderBy: [{ name: "asc" }, { id: "asc" }],
+                select: { id: true, name: true },
+            });
+            return { ...base, tab: f.tab, ...paging(rows.map(toEditableProduct)), categories };
         }
         const match = {
             createdAt: f.createdAt,

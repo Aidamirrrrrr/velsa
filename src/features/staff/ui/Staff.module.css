@@ -128,3 +128,27 @@
         font-size: 14px;
     }
 }
+
+.staff__editor,
+.staff__editor fieldset,
+.staff__attributes {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+}
+.staff__attributes {
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+.staff__editor fieldset > *,
+.staff__editor :is(input, textarea, select),
+.staff__attributes > * {
+    max-width: 100%;
+    min-width: 0;
+}
+.staff__editor textarea {
+    resize: vertical;
+}

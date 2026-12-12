@@ -5,6 +5,7 @@ import { CookieNotice } from "@/shared/ui/consent/CookieNotice";
 import { PolicyContext } from "@/shared/ui/consent/ConsentField";
 import localFont from "next/font/local";
 
+import { ComparisonNotice } from "@/features/compare";
 import { Footer } from "@/widgets/footer";
 import { Header } from "@/widgets/header";
 
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                             {children}
                         </main>
                         <Footer />
+                        <ComparisonNotice />
                         {cookieVersion && <CookieNotice version={cookieVersion} />}
                     </PolicyContext>
                 </Providers>

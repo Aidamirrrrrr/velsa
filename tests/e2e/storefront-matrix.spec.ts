@@ -17,6 +17,7 @@ const frames = [
     ["offer", "/offer"],
     ["legal", "/legal"],
     ["components", "/component-guide"],
+    ["comparison", "/compare"],
     ["login", "/login"],
     ["search", "/search?q=Вельса"],
 ] as const;

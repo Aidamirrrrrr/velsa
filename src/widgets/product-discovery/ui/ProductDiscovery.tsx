@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { CompareButton } from "@/features/compare";
 import { useAddProductCard } from "@/features/add-product-card";
 import { ProductCard, type ProductCardProduct } from "@/entities/product";
 import { useFavoritesHydration, useFavoritesStore } from "@/features/toggle-favorite";
@@ -57,6 +58,7 @@ export function ProductDiscovery({
         <li className={styles["discovery__item"]} key={product.id}>
             <ProductCard
                 product={product}
+                comparison={<CompareButton productId={product.id} compact />}
                 size={isCompact ? "small" : "normal"}
                 showActions={!hideInactiveActions || isCompact !== null}
                 controlsDisabled={isCompact === null}

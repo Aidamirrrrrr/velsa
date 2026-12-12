@@ -148,6 +148,7 @@ model Order {
   /// Сумма заказа в рублях по ценам на момент оформления.
   total          Int
   items          OrderItem[]
+  notes          OrderNote[]
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 

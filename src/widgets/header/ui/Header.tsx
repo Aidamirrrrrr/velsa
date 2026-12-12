@@ -5,6 +5,7 @@ import { Icon, Logo, SectionLink } from "@/shared/ui";
 
 import { topLinks } from "../config/navigation";
 import { ActionLink } from "./ActionLink";
+import { CompareLink } from "./CompareLink";
 import { CartLink } from "./CartLink";
 import { CatalogMenu } from "./CatalogMenu";
 import { MobileMenu } from "./MobileMenu";
@@ -73,6 +74,7 @@ export function Header() {
                             label="Избранное"
                             icon="action-heart-outline"
                         />
+                        <CompareLink />
                         <CartLink />
                         <ActionLink href="/login" label="Войти" icon="action-person-user-outline" />
                     </nav>
@@ -95,6 +97,7 @@ export function Header() {
                             icon="action-heart-outline"
                             compact
                         />
+                        <CompareLink compact />
                         <CartLink compact />
                         <MobileMenu />
                     </div>

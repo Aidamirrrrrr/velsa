@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { RecordEditor } from "./RecordEditor";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/shared/api/prisma";
@@ -42,7 +44,7 @@ function FilterForm({ f }: { f: Filters }) {
                     <Select
                         name="entity"
                         label="Объект"
-                        options={asOptions({ order: "Заказ", request: "Заявка" })}
+                        options={asOptions({ order: "Заказ", request: "Заявка", product: "Товар" })}
                         placeholder="Все"
                         defaultValue={f.entity}
                     />
@@ -57,19 +59,27 @@ function FilterForm({ f }: { f: Filters }) {
             ) : (
                 <>
                     <TextField
-                        label={f.tab === "orders" ? "Номер заказа" : "ID заявки"}
+                        label={
+                            f.tab === "orders"
+                                ? "Номер заказа"
+                                : f.tab === "products"
+                                  ? "Адрес или ID товара"
+                                  : "ID заявки"
+                        }
                         autoComplete="off"
                         name="id"
                         maxLength={64}
                         defaultValue={f.id}
                     />
-                    <Select
-                        label="Статус"
-                        name="status"
-                        options={asOptions(f.tab === "orders" ? orderStatus : requestStatus)}
-                        placeholder="Все"
-                        defaultValue={f.status}
-                    />
+                    {f.tab !== "products" && (
+                        <Select
+                            label="Статус"
+                            name="status"
+                            options={asOptions(f.tab === "orders" ? orderStatus : requestStatus)}
+                            placeholder="Все"
+                            defaultValue={f.status}
+                        />
+                    )}
                 </>
             )}
             <TextField label="С даты, UTC" name="from" type="date" defaultValue={f.start} />
@@ -106,7 +116,11 @@ export async function Staff({ query }: { query: Search }) {
             <nav className={styles.staff__tabs} aria-label="Рабочие разделы">
                 {Object.entries(tabs)
                     .filter(
-                        ([id]) => result.role === "owner" || id === "orders" || id === "requests",
+                        ([id]) =>
+                            result.role === "owner" ||
+                            id === "orders" ||
+                            id === "requests" ||
+                            id === "products",
                     )
                     .map(([id, title]) => (
                         <NextLink
@@ -129,6 +143,50 @@ export async function Staff({ query }: { query: Search }) {
             )}
             {!result.rows.length && <p role="status">По выбранным условиям записей нет.</p>}
             <div className={styles.staff__grid}>
+                {result.tab === "products" && (
+                    <>
+                        <article>
+                            <h3>Новая карточка</h3>
+                            {result.categories.length ? (
+                                <details>
+                                    <summary>Создать товар</summary>
+                                    <RecordEditor
+                                        kind="product"
+                                        categories={result.categories}
+                                        requestId={randomUUID()}
+                                        tag={result.tag}
+                                    />
+                                </details>
+                            ) : (
+                                <p>Для добавления товара нужна категория каталога.</p>
+                            )}
+                        </article>
+                        {result.rows.map((row) => (
+                            <article key={row.id}>
+                                <div className={styles.staff__heading}>
+                                    <h3>{row.name}</h3>
+                                    <span>{row.stock} шт.</span>
+                                </div>
+                                <p>
+                                    от {formatPrice(row.price)} · Вариантов: {row.variants.length}
+                                </p>
+                                <NextLink href={"/product/" + row.slug} prefetch={false}>
+                                    Открыть на витрине
+                                </NextLink>
+                                <details>
+                                    <summary>Изменить товар</summary>
+                                    <RecordEditor
+                                        kind="product"
+                                        product={row}
+                                        categories={result.categories}
+                                        requestId={randomUUID()}
+                                        tag={result.tag}
+                                    />
+                                </details>
+                            </article>
+                        ))}
+                    </>
+                )}
                 {result.tab === "orders" &&
                     result.rows.map((order) => (
                         <article key={order.id}>
@@ -156,6 +214,28 @@ export async function Staff({ query }: { query: Search }) {
                                 <p>Оплата: {order.payment || "Уточнить"}</p>
                                 {order.address && <p>Адрес: {order.address}</p>}
                                 {order.comment && <p>Комментарий: {order.comment}</p>}
+                            </details>
+                            <details>
+                                <summary>Заметки сотрудников</summary>
+                                {order.notes.length > 0 && (
+                                    <>
+                                        <p>Последние заметки (до 10)</p>
+                                        <ul>
+                                            {order.notes.map((note) => (
+                                                <li key={note.id}>
+                                                    {timestamp(note.createdAt)}
+                                                    <p>{note.content}</p>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </>
+                                )}
+                                <RecordEditor
+                                    kind="note"
+                                    id={order.id}
+                                    tag={result.tag}
+                                    requestId={randomUUID()}
+                                />
                             </details>
                             <Transition
                                 entity="order"
@@ -192,20 +272,37 @@ export async function Staff({ query }: { query: Search }) {
                     ))}
                 {result.tab === "events" &&
                     result.rows.map((row) => {
-                        const entity = row.entity === "order" ? "order" : "request";
+                        const section =
+                            row.entity === "order"
+                                ? "orders"
+                                : row.entity === "product"
+                                  ? "products"
+                                  : "requests";
                         return (
                             <article key={row.id}>
-                                <h3>
-                                    {entity === "order" ? "Заказ" : "Заявка"} № {row.entityId}
-                                </h3>
+                                <h3>{actions[row.action as keyof typeof actions] ?? row.action}</h3>
                                 {timestamp(row.createdAt)}
                                 <p>
                                     {row.role === "owner" ? "Владелец" : "Менеджер"} · {row.actorId}
                                 </p>
-                                <p>
-                                    {statusText(entity, row.previous)} →{" "}
-                                    {statusText(entity, row.next)}
-                                </p>
+                                {(row.entity === "order" || row.entity === "request") &&
+                                    row.action.endsWith(".status") && (
+                                        <p>
+                                            {statusText(row.entity, row.previous)} →{" "}
+                                            {statusText(row.entity, row.next)}
+                                        </p>
+                                    )}
+                                <NextLink
+                                    prefetch={false}
+                                    href={
+                                        "/staff?tab=" +
+                                        section +
+                                        "&id=" +
+                                        encodeURIComponent(row.entityId)
+                                    }
+                                >
+                                    К записи № {row.entityId}
+                                </NextLink>
                                 <small>Операция: {row.requestId}</small>
                             </article>
                         );

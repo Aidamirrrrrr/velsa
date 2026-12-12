@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { ProductCard, type ProductCardProduct } from "@/entities/product";
 import { useFavoritesStore, useFavoritesHydration } from "@/features/toggle-favorite";
+import { CompareButton } from "@/features/compare";
 import { useAddProductCard } from "@/features/add-product-card";
 import { Button, Icon, Notice } from "@/shared/ui";
 
@@ -128,6 +129,7 @@ export function ProductCarousel({
                     <li className={styles["product-carousel__item"]} key={product.id}>
                         <ProductCard
                             product={product}
+                            comparison={<CompareButton productId={product.id} compact />}
                             headingLevel={3}
                             priority={variant !== "home" && index === 0}
                             isFavorite={favoriteIds.includes(product.id)}
