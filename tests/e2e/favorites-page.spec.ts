@@ -18,7 +18,9 @@ test.describe("Избранное", () => {
         const response = await page.goto("/favorites");
 
         expect(response?.status()).toBe(200);
-        await expect(page.getByRole("heading", { level: 1, name: "Избранное" })).toBeVisible();
+        await expect(
+            page.getByRole("heading", { level: 1, name: "Избранные товары" }),
+        ).toBeVisible();
         await expect(
             page.getByRole("heading", { level: 2, name: "В избранном пока нет товаров" }),
         ).toBeVisible();
@@ -182,17 +184,47 @@ test.describe("Избранное", () => {
     });
 });
 
-for (const width of [1920, 768, 375]) {
-    test(`страница избранного без горизонтальной прокрутки на ширине ${width}px`, async ({
+for (const [width, columns] of [
+    [1920, 4],
+    [768, 2],
+    [375, 2],
+]) {
+    test(`избранное на ширине ${width}px: ${columns} карточки в ряд без прокрутки`, async ({
         page,
     }) => {
         await page.setViewportSize({ width, height: 1000 });
-        await addProductToFavorites(page);
+        await page.goto("/catalog/mattresses");
+        const add = page.getByRole("button", { name: "Добавить в избранное" });
+        for (let index = 0; index < 4; index++) {
+            await add.first().click();
+        }
+        await page.locator('a[href="/favorites"]:visible').first().click();
 
+        const cards = page.getByRole("list", { name: "Товары в избранном" }).getByRole("article");
+        await expect(cards).toHaveCount(4);
+        const firstRow = await cards.evaluateAll((items) => {
+            const tops = items.map((item) => item.getBoundingClientRect().top);
+            return tops.filter((top) => top === tops[0]).length;
+        });
+        expect(firstRow).toBe(columns);
         const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
-
         expect(overflow).toBeLessThanOrEqual(1);
     });
 }
+
+test("переход к компактной карточке не сбрасывает выбранный размер", async ({ page }) => {
+    await addProductToFavorites(page);
+
+    const card = page.getByRole("list", { name: "Товары в избранном" }).getByRole("article");
+    const size = card.getByRole("combobox", { name: "Размер" });
+    const [selected] = await size.selectOption({ index: 1 });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(card).toHaveAttribute("data-size", "small");
+    await expect(size).toHaveValue(selected);
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(card).toHaveAttribute("data-size", "normal");
+    await expect(size).toHaveValue(selected);
+});

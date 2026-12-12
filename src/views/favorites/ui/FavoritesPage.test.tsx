@@ -61,6 +61,13 @@ describe("FavoritesPage", () => {
 
         expect(screen.getByRole("status")).toHaveTextContent("Восстанавливаем избранное");
         expect(screen.queryByRole("article")).toBeNull();
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Избранные товары");
+        const path = within(screen.getByRole("navigation", { name: "Хлебные крошки" }));
+        expect(path.getByRole("link", { name: "Главная" })).toHaveAttribute("href", "/");
+        expect(path.getByRole("link", { name: "Избранные товары" })).toHaveAttribute(
+            "aria-current",
+            "page",
+        );
     });
 
     it("shows an accessible empty state and catalog link after hydration", async () => {

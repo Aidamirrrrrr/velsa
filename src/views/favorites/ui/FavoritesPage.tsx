@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useCartStore } from "@/entities/cart";
 import { ProductCard } from "@/entities/product";
 import { useFavoritesHydration, useFavoritesStore } from "@/features/toggle-favorite";
+import { Breadcrumbs } from "@/shared/ui";
 
 import type { FavoriteProduct } from "../api/products";
 import styles from "./FavoritesPage.module.css";
@@ -13,6 +14,20 @@ import styles from "./FavoritesPage.module.css";
 type FavoritesResponse = { products: FavoriteProduct[] };
 
 type LoadState = "idle" | "loading" | "ready" | "error";
+
+const title = "Избранные товары";
+const breadcrumbs = [
+    { href: "/", label: "Главная" },
+    { href: "/favorites", label: title },
+];
+
+const compactCards =
+    typeof window === "undefined" ? undefined : window.matchMedia?.("(max-width: 767px)");
+
+function subscribeToCardSize(onChange: () => void) {
+    compactCards?.addEventListener("change", onChange);
+    return () => compactCards?.removeEventListener("change", onChange);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null;
@@ -75,6 +90,11 @@ function isFavoritesResponse(value: unknown): value is FavoritesResponse {
 
 /** Список избранных товаров с общей моделью избранного и корзины. */
 export function FavoritesPage() {
+    const isCompact = useSyncExternalStore(
+        subscribeToCardSize,
+        () => compactCards?.matches ?? false,
+        () => false,
+    );
     const productIds = useFavoritesStore((state) => state.productIds);
     const hasHydrated = useFavoritesStore((state) => state.hasHydrated);
     const removeFavorite = useFavoritesStore((state) => state.removeFavorite);
@@ -167,8 +187,9 @@ export function FavoritesPage() {
     return (
         <section className={styles.favorites} aria-labelledby="favorites-title">
             <div className={styles.favorites__container}>
+                <Breadcrumbs className={styles.favorites__breadcrumbs} items={breadcrumbs} />
                 <h1 className={styles.favorites__title} id="favorites-title">
-                    Избранное
+                    {title}
                 </h1>
 
                 {isHydrating && (
@@ -228,6 +249,7 @@ export function FavoritesPage() {
                             <li className={styles.favorites__item} key={product.id}>
                                 <ProductCard
                                     product={product}
+                                    size={isCompact ? "small" : "normal"}
                                     headingLevel={2}
                                     priority={index === 0}
                                     isFavorite
