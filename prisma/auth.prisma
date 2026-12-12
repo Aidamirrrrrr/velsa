@@ -1,0 +1,41 @@
+model Customer {
+  id        String            @id @default(cuid())
+  email     String            @unique
+  name      String?
+  createdAt DateTime          @default(now())
+  sessions  CustomerSession[]
+
+  @@map("customers")
+}
+
+model CustomerSession {
+  tokenHash  String   @id
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+
+  @@index([customerId])
+  @@index([expiresAt])
+  @@map("customer_sessions")
+}
+
+model CustomerLoginLink {
+  tokenHash   String   @id
+  email       String
+  browserHash String
+  expiresAt   DateTime
+
+  @@unique([email, browserHash])
+  @@index([expiresAt])
+  @@map("customer_login_links")
+}
+
+model CustomerMailRequest {
+  id          String   @id @default(cuid())
+  addressHash String
+  createdAt   DateTime @default(now())
+
+  @@index([addressHash, createdAt])
+  @@index([createdAt])
+  @@map("customer_mail_requests")
+}

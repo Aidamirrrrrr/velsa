@@ -4,7 +4,14 @@ import type { MetadataRoute } from "next";
  * Пути, которые не нужны в поиске: API, персональные и транзакционные страницы.
  * Они закрыты для всех агентов, включая AI-краулеры.
  */
-export const DISALLOWED_PATHS = ["/api/", "/cart", "/checkout", "/account", "/favorites"] as const;
+export const DISALLOWED_PATHS = [
+    "/api/",
+    "/cart",
+    "/checkout",
+    "/account",
+    "/login",
+    "/favorites",
+] as const;
 
 /**
  * AI-агенты поиска и ответов: обходят сайт, когда пользователь ассистента ищет
