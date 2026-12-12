@@ -59,24 +59,27 @@ tests/e2e/    # Playwright
 
 ## Скрипты
 
-| Команда                   | Назначение                                               |
-| ------------------------- | -------------------------------------------------------- |
-| `npm run dev`             | dev-сервер                                               |
-| `npm run build`           | production-сборка                                        |
-| `npm run start`           | запуск собранного приложения                             |
-| `npm run format`          | форматирование исходников и Prisma schema                |
-| `npm run format:check`    | проверка форматирования без изменений                    |
-| `npm run format:prisma`   | форматирование Prisma schema                             |
-| `npm run lint`            | ESLint                                                   |
-| `npm run typecheck`       | типы Next.js + TypeScript                                |
-| `npm test`                | unit/component-тесты                                     |
-| `npm run test:e2e`        | e2e-тесты Playwright                                     |
-| `npm run lighthouse`      | Lighthouse CI                                            |
-| `npm run verify`          | форматирование, lint, спецификации, типы, тесты и сборка |
-| `npm run prisma:generate` | генерация Prisma Client                                  |
-| `npm run prisma:migrate`  | миграции базы                                            |
-| `npm run prisma:studio`   | Prisma Studio                                            |
-| `npm run specs:validate`  | проверка спецификаций OpenSpec                           |
+| Команда                      | Назначение                                               |
+| ---------------------------- | -------------------------------------------------------- |
+| `npm run dev`                | dev-сервер                                               |
+| `npm run build`              | production-сборка                                        |
+| `npm run start`              | запуск собранного приложения                             |
+| `npm run format`             | форматирование исходников и Prisma schema                |
+| `npm run format:check`       | проверка форматирования без изменений                    |
+| `npm run format:prisma`      | форматирование Prisma schema                             |
+| `npm run lint`               | ESLint                                                   |
+| `npm run typecheck`          | типы Next.js + TypeScript                                |
+| `npm test`                   | unit/component-тесты                                     |
+| `npm run test:e2e`           | e2e-тесты Playwright                                     |
+| `npm run audit:dependencies` | проверка точных версий и бюллетеней npm и GitHub Actions |
+| `npm run lighthouse`         | Lighthouse CI                                            |
+| `npm run verify`             | форматирование, lint, спецификации, типы, тесты и сборка |
+| `npm run prisma:generate`    | генерация Prisma Client                                  |
+| `npm run prisma:migrate`     | миграции базы                                            |
+| `npm run prisma:studio`      | Prisma Studio                                            |
+| `npm run specs:validate`     | проверка спецификаций OpenSpec                           |
+
+Зависимости и overrides фиксируются точными версиями. Порядок обновления и проверки бюллетеней описан в [руководстве](docs/guides/dependencies.md).
 
 Для исходников и документации используется Prettier. Перед commit запускайте `npm run format`; CI проверяет результат командой `npm run format:check`. Сгенерированные файлы, зависимости, Prisma migrations, сторонние skills и SVG-ассеты исключены через `.prettierignore`. Prisma schema форматируется штатной командой Prisma CLI.
 

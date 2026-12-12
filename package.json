@@ -21,47 +21,53 @@
         "specs:validate": "openspec validate --all",
         "verify": "npm run format:check && npm run lint && npm run specs:validate && npm run typecheck && npm test && npm run build",
         "lighthouse": "lhci autorun",
-        "prisma:seed": "prisma db seed"
+        "prisma:seed": "prisma db seed",
+        "audit:dependencies": "node scripts/ci/audit-dependencies.mjs"
     },
     "dependencies": {
-        "@prisma/adapter-better-sqlite3": "^7.10.1",
-        "@prisma/client": "^7.10.1",
-        "@reduxjs/toolkit": "^2.16.0",
-        "better-sqlite3": "^12.6.0",
-        "dotenv": "^18.0.10",
+        "@prisma/adapter-better-sqlite3": "7.10.1",
+        "@prisma/client": "7.10.1",
+        "@reduxjs/toolkit": "2.16.0",
+        "better-sqlite3": "12.11.1",
+        "dotenv": "18.0.10",
         "next": "16.5.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "react-redux": "^9.3.1",
-        "zustand": "^5.1.0"
+        "react-redux": "9.3.1",
+        "zustand": "5.1.0"
     },
     "devDependencies": {
-        "@fission-ai/openspec": "^2.3.0",
-        "@lhci/cli": "^0.16.1",
-        "@playwright/test": "^1.65.2",
-        "@testing-library/jest-dom": "^8.0.0",
-        "@testing-library/react": "^16.3.3",
-        "@testing-library/user-event": "^14.6.14",
-        "@types/node": "^26.6.11",
-        "@types/react": "^19",
-        "@types/react-dom": "^19",
-        "@vitejs/plugin-react": "^6.3.1",
-        "eslint": "^10",
+        "@fission-ai/openspec": "2.4.0",
+        "@lhci/cli": "0.17.0",
+        "@playwright/test": "1.66.0",
+        "@testing-library/jest-dom": "8.0.0",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/user-event": "14.6.15",
+        "@types/node": "26.6.12",
+        "@types/react": "19.3.3",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.1",
+        "eslint": "10.17.0",
         "eslint-config-next": "16.5.1",
-        "jsdom": "^31.0.1",
+        "jsdom": "31.2.0",
         "prettier": "3.10.2",
-        "prisma": "^7.10.1",
-        "tsx": "^4.23.15",
-        "typescript": "^6.0.3",
-        "vitest": "^5.1.2"
+        "prisma": "7.10.1",
+        "tsx": "4.23.15",
+        "typescript": "6.0.3",
+        "vitest": "5.1.2",
+        "yaml": "2.9.1"
     },
     "allowScripts": {
         "better-sqlite3@12.11.1": true,
         "prisma@7.10.1": true,
         "@prisma/engines@7.10.1": true,
-        "fsevents@2.3.3": true
+        "fsevents@2.3.3": true,
+        "esbuild": false
     },
     "overrides": {
-        "tar": "^8.1.5"
+        "tar": "8.1.7",
+        "@prisma/config": {
+            "effect": "3.22.6"
+        }
     }
 }
