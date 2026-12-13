@@ -1,0 +1,25 @@
+services:
+    backup:
+        build:
+            context: .
+            target: migration
+        profiles:
+            - ops
+        network_mode: none
+        environment:
+            DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
+            BACKUP_DIR: /snapshot
+            BACKUP_KEEP: ${BACKUP_KEEP:-14}
+        volumes:
+            - sqlite-data:/data
+            - sqlite-backups:/snapshot
+            - ./scripts/ops:/app/ops:ro
+        entrypoint:
+            - node
+            - ops/sqlite-backup.mjs
+        command:
+            - backup
+        restart: "no"
+
+volumes:
+    sqlite-backups:
