@@ -70,6 +70,20 @@
     }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+    .checkout-page {
+        --checkout-gutter: 36px;
+    }
+
+    .checkout-page__title {
+        margin: 30px 0 24px;
+    }
+
+    .checkout-page__help {
+        padding: 24px;
+    }
+}
+
 @media (max-width: 767px) {
     .checkout-page {
         --checkout-gutter: 16px;

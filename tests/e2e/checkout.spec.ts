@@ -51,33 +51,49 @@ test.describe("Оформление заказа", () => {
         await expect(page.getByRole("link", { name: "Корзина" })).toBeVisible();
     });
 
-    test("на 1920 px подписи находятся внутри полей, а комментарий виден целиком", async ({
-        page,
-    }) => {
-        await page.setViewportSize({ width: 1920, height: 1080 });
-        await addFirstProductFromCatalog(page);
-        await page.goto("/checkout");
+    for (const [width, commentHeight, stacked] of [
+        [1920, 345, false],
+        [768, 333, true],
+    ] as const) {
+        test(`на ${width} px поля соответствуют макету и сохраняют связанные подписи`, async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width, height: 1080 });
+            await addFirstProductFromCatalog(page);
+            await page.goto("/checkout");
 
-        for (const [label, expectedHeight] of [
-            ["Имя*", 62],
-            ["Телефон*", 62],
-            ["Комментарий к заказу", 345],
-        ] as const) {
-            const input = page.getByLabel(label, { exact: true });
-            const text = page.locator("label").filter({ hasText: label });
-            await expect(input).toBeVisible();
-            const field = label === "Комментарий к заказу" ? input : input.locator("..");
-            const bounds = (await field.boundingBox())!;
-            const caption = (await text.boundingBox())!;
+            const name = page.getByLabel("Имя*", { exact: true });
+            const phone = page.getByLabel("Телефон*", { exact: true });
+            const comment = page.getByLabel("Комментарий к заказу", { exact: true });
+            for (const [input, field, label, expectedHeight] of [
+                [name, name.locator(".."), "Имя*", 62],
+                [phone, phone.locator(".."), "Телефон*", 62],
+                [comment, comment, "Комментарий к заказу", commentHeight],
+            ] as const) {
+                const text = page.locator("label").filter({ hasText: label });
+                await expect(input).toBeVisible();
+                const bounds = (await field.boundingBox())!;
+                const caption = (await text.boundingBox())!;
 
-            expect(bounds.height).toBe(expectedHeight);
-            expect(caption.x).toBeGreaterThan(bounds.x);
-            expect(caption.y).toBeGreaterThan(bounds.y);
-            expect(caption.y + caption.height).toBeLessThan(bounds.y + bounds.height);
-            await text.click();
-            await expect(input).toBeFocused();
-        }
-    });
+                expect(bounds.height).toBe(expectedHeight);
+                expect(caption.x).toBeGreaterThan(bounds.x);
+                expect(caption.y).toBeGreaterThan(bounds.y);
+                expect(caption.y + caption.height).toBeLessThan(bounds.y + bounds.height);
+                await text.click();
+                await expect(input).toBeFocused();
+            }
+
+            const nameBounds = (await name.boundingBox())!;
+            const phoneBounds = (await phone.boundingBox())!;
+            if (stacked) {
+                expect(phoneBounds.x).toBe(nameBounds.x);
+                expect(phoneBounds.y).toBeGreaterThanOrEqual(nameBounds.y + nameBounds.height);
+            } else {
+                expect(phoneBounds.x).toBeGreaterThanOrEqual(nameBounds.x + nameBounds.width);
+                expect(phoneBounds.y).toBe(nameBounds.y);
+            }
+        });
+    }
 
     for (const width of [1920, 768, 375]) {
         test(`нет горизонтальной прокрутки на ${width} px`, async ({ page }) => {

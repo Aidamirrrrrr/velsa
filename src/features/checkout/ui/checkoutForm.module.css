@@ -169,8 +169,8 @@
     width: 100%;
 }
 
-/* Подписи внутри рамок в макете 1920 px, без смены семантики полей и ошибок. */
-@media (min-width: 1920px) {
+/* Подписи внутри рамок в макетах 1920/768, без смены семантики полей и ошибок. */
+@media (min-width: 1920px), (min-width: 768px) and (max-width: 1023px) {
     .checkout__row :global(.ui-field),
     .checkout__comment :global(.ui-field) {
         position: relative;
@@ -202,7 +202,7 @@
     }
 
     .checkout__comment :global(.ui-textarea) {
-        min-height: 345px;
+        min-height: var(--checkout-comment-min-height, 345px);
         padding-block-start: 36px;
     }
 }
@@ -210,6 +210,25 @@
 @media (max-width: 1023px) {
     .checkout {
         gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Планшетный фрейм 1817:38938. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .checkout {
+        --checkout-comment-min-height: 333px;
+
+        gap: 76px;
+    }
+
+    .checkout__card,
+    .checkout__result,
+    .checkout__summary {
+        padding: 24px;
+    }
+
+    .checkout__row {
         grid-template-columns: minmax(0, 1fr);
     }
 }
