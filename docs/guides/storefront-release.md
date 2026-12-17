@@ -26,6 +26,12 @@
 
 Примеры в разработке: [дизайнерам на компьютере](../images/storefront-release/designers-1920.jpg), [опт на телефоне](../images/storefront-release/partners-375.jpg), [корзина](../images/storefront-release/cart-375.jpg), [оформление](../images/storefront-release/checkout-768.jpg), [компоненты](../images/storefront-release/components-768.jpg), [сравнение товаров](../images/storefront-release/comparison-candidate.jpg). Товары и контакты в снимках тестовые. Индикатор Next.js виден только при разработке.
 
+## Перед обновлением SQLite
+
+Сначала проверьте историю миграций на резервной копии. В этой ветке заказы создаёт `20261210080431_checkout_orders`; следующая миграция `20261212055000_storefront_release` уже меняет эти таблицы. В отдельном [PR #137](https://github.com/Aidamirrrrrr/velsa/pull/137) тот же SQL записан под другим именем: `20261212072103_checkout_orders`. Не добавляйте эту вторую миграцию в ветку и не переименовывайте уже применённую.
+
+Если в `_prisma_migrations` есть запись с альтернативным именем, остановитесь до `migrate deploy`: повторное создание таблиц приведёт к ошибке. На отдельной копии сверьте контрольные суммы, состояние выполненных миграций и фактическую схему, согласуйте переход и проверьте сохранность заказов и их строк. Для обычного обновления с `main` дополнительное согласование истории не требуется.
+
 ## Как повторить проверку
 
 1. Использовать отдельный worktree, Node проекта, `npm ci`, сгенерировать Prisma Client. Задать `DATABASE_URL` только для своей временной SQLite. Выполнить `npx prisma migrate deploy`, проверить повторное применение, `npx prisma migrate diff --from-config-datasource --to-schema prisma --exit-code`. Seed стирает данные каталога и заявок: только новая временная БД. Для проверки обновления сохранить в копии старые тестовые записи, после миграций проверить их, `PRAGMA integrity_check` и `PRAGMA foreign_key_check`.
