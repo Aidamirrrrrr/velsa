@@ -30,4 +30,18 @@ describe("Accordion", () => {
             expect(details).toHaveAttribute("name", "faq");
         }
     });
+
+    it("в режиме одного раздела раскрывает только первый defaultOpen", () => {
+        render(
+            <Accordion
+                exclusiveName="faq"
+                items={[
+                    { id: "1", title: "Первый", content: "a", defaultOpen: true },
+                    { id: "2", title: "Второй", content: "b", defaultOpen: true },
+                ]}
+            />,
+        );
+        expect(screen.getByText("Первый").closest("details")).toHaveAttribute("open");
+        expect(screen.getByText("Второй").closest("details")).not.toHaveAttribute("open");
+    });
 });

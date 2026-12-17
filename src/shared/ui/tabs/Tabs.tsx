@@ -37,8 +37,13 @@ export function Tabs({
 }: TabsProps) {
     const baseId = useId();
     const firstEnabled = items.find((item) => !item.disabled)?.value;
-    const [inner, setInner] = useState(defaultValue ?? firstEnabled);
-    const current = value ?? inner;
+    const [inner, setInner] = useState(defaultValue);
+    const requested = value ?? inner;
+    // Выбранное значение должно указывать на существующую доступную вкладку,
+    // иначе ни одна вкладка не попадёт в порядок табуляции.
+    const current = items.some((item) => item.value === requested && !item.disabled)
+        ? requested
+        : firstEnabled;
     const refs = useRef(new Map<string, HTMLButtonElement>());
 
     function select(next: string) {
@@ -48,6 +53,7 @@ export function Tabs({
     }
 
     function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const enabled = items.filter((item) => !item.disabled);
         if (enabled.length === 0) return;
         const index = enabled.findIndex((item) => item.value === current);

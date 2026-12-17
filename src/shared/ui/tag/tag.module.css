@@ -37,13 +37,15 @@
     color: var(--color-primary-main-500);
 }
 
-.tag__action[aria-pressed="true"] {
+.tag__action[aria-pressed="true"],
+.tag__action[aria-pressed="true"]:hover {
     color: var(--color-shades-main-white);
 }
 
 .tag:has(.tag__action[aria-pressed="true"]) {
-    background: var(--color-neutral-main-300);
-    border-color: var(--color-neutral-main-300);
+    /* Кит задаёт Neutral/300, но белый на нём около 1.9:1; берём Neutral/500 ради контраста 4.5:1. */
+    background: var(--color-neutral-main-500);
+    border-color: var(--color-neutral-main-500);
     color: var(--color-shades-main-white);
 }
 

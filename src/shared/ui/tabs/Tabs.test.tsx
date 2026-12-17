@@ -68,4 +68,25 @@ describe("Tabs", () => {
             "true",
         );
     });
+
+    it("откатывается к первой доступной вкладке при неверном или недоступном значении", () => {
+        const { rerender } = render(<Tabs items={items} defaultValue="missing" />);
+        expect(screen.getByRole("tab", { name: "Описание" })).toHaveAttribute("tabindex", "0");
+        rerender(<Tabs items={items} value="b" />);
+        expect(screen.getByRole("tab", { name: "Описание" })).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
+    });
+
+    it("не перехватывает сочетания с Alt", async () => {
+        const user = userEvent.setup();
+        render(<Tabs items={items} />);
+        screen.getByRole("tab", { name: "Описание" }).focus();
+        await user.keyboard("{Alt>}{ArrowRight}{/Alt}");
+        expect(screen.getByRole("tab", { name: "Описание" })).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
+    });
 });

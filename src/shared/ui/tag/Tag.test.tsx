@@ -49,4 +49,24 @@ describe("Tag", () => {
         await user.click(screen.getByRole("button", { name: "Удалить: Серый" }));
         expect(onRemove).not.toHaveBeenCalled();
     });
+
+    it("недоступная ссылка сообщает состояние и не ведёт никуда", () => {
+        render(
+            <Tag href="/catalog" disabled>
+                Каталог
+            </Tag>,
+        );
+        const link = screen.getByRole("link", { name: "Каталог" });
+        expect(link).toHaveAttribute("aria-disabled", "true");
+        expect(link).not.toHaveAttribute("href");
+    });
+
+    it("берёт имя кнопки удаления из label, если метка не строка", () => {
+        render(
+            <Tag label="Лён" onRemove={() => {}}>
+                <b>Лён</b>
+            </Tag>,
+        );
+        expect(screen.getByRole("button", { name: "Удалить: Лён" })).toBeInTheDocument();
+    });
 });

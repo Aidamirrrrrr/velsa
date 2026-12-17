@@ -4,22 +4,28 @@ import { Link } from "../link";
 
 import styles from "./tag.module.css";
 
-export type TagProps = {
+type TagBaseProps = {
     children: ReactNode;
-    /** Тег-ссылка. */
+    /** Тег-ссылка. Имеет приоритет над `pressed` и `onPress`. */
     href?: string;
     /** Переключаемый тег: состояние задаёт родитель. */
     pressed?: boolean;
     onPress?: () => void;
     /** Удаляемый тег: добавляет отдельную кнопку удаления. */
-    onRemove?: () => void;
-    /** Текст метки для доступного имени кнопки удаления, если children не строка. */
+    /** Текст метки для имени кнопки удаления; обязателен для удаляемого тега, если children не строка. */
     label?: string;
     disabled?: boolean;
     /** Размер из кита: normal (36 px) или small (28 px). */
     size?: "normal" | "small";
     className?: string;
 };
+
+export type TagProps = TagBaseProps &
+    (
+        | { onRemove?: undefined; label?: string }
+        | { onRemove: () => void; children: string; label?: string }
+        | { onRemove: () => void; label: string }
+    );
 
 /** Метка, ссылка, переключаемый или удаляемый тег. */
 export function Tag({
@@ -43,6 +49,12 @@ export function Tag({
             <Link href={href} className={styles.tag__action}>
                 {children}
             </Link>
+        );
+    } else if (href && disabled) {
+        body = (
+            <span role="link" aria-disabled="true">
+                {children}
+            </span>
         );
     } else if (toggleable) {
         body = (
