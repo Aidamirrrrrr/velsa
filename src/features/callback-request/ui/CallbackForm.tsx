@@ -125,8 +125,16 @@ export function CallbackForm({
                 )}
                 <div className={styles["callback-form__actions"]}>
                     {secondaryAction}
-                    <Button type="submit" size="large" disabled={isPending || !policyVersion}>
-                        {isPending ? "Отправляем" : "Отправить"}
+                    <Button
+                        type="submit"
+                        size={withBusinessContacts ? "normal" : "large"}
+                        disabled={isPending || !policyVersion}
+                    >
+                        {isPending
+                            ? "Отправляем"
+                            : withBusinessContacts
+                              ? "Отправить запрос"
+                              : "Отправить"}
                     </Button>
                 </div>
             </div>

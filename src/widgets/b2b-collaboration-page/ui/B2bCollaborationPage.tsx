@@ -25,6 +25,7 @@ export function B2bCollaborationPage({
     const phone = contacts.hasConfiguredPhone && <a href={contacts.phoneHref}>{contacts.phone}</a>;
     const crumbs = [
         { href: "/", label: "Главная" },
+        ...(designers ? [{ href: "/partners", label: "Партнерам" }] : []),
         { href: path, label: breadcrumb },
     ];
     const request = (
@@ -36,14 +37,18 @@ export function B2bCollaborationPage({
                 withCity
                 withBusinessContacts
                 secondaryAction={
-                    contacts.hasEmail && (
+                    (contacts.hasConfiguredPhone || contacts.hasEmail) && (
                         <a
                             className="ui-button"
-                            data-variant="secondary"
-                            data-size="large"
-                            href={contacts.emailHref}
+                            data-variant="tertiary"
+                            data-size="normal"
+                            href={
+                                contacts.hasConfiguredPhone
+                                    ? contacts.phoneHref
+                                    : contacts.emailHref
+                            }
                         >
-                            Написать письмо
+                            {contacts.hasConfiguredPhone ? "Позвонить" : "Написать письмо"}
                         </a>
                     )
                 }
@@ -96,10 +101,10 @@ export function B2bCollaborationPage({
                                     Обсудите проект с менеджером. Заполните форму
                                     {contacts.hasEmail ? " или напишите нам на почту" : ""}.
                                 </p>
+                                {phone}
                                 {contacts.hasEmail && (
                                     <a href={contacts.emailHref}>{contacts.email}</a>
                                 )}
-                                {phone}
                                 <a href="/legal#details">Реквизиты продавца</a>
                                 <a href="#consultation">Оставить заявку</a>
                             </aside>
@@ -119,17 +124,25 @@ export function B2bCollaborationPage({
                         <section className={styles.b2b__steps} aria-labelledby="steps">
                             <h2 id="steps">Как мы работаем</h2>
                             <ol className={styles.b2b__grid}>
-                                {steps.map(([icon, title, text]) => (
+                                {steps.map(([icon, title, text], index) => (
                                     <li key={title}>
                                         <Icon name={icon} size={32} />
                                         <h3>{title}</h3>
-                                        <p>{text}</p>
+                                        <p>
+                                            {index === 0 && phone ? (
+                                                <>
+                                                    Вы оставляете заявку или звоните по телефону:{" "}
+                                                    {phone}
+                                                </>
+                                            ) : (
+                                                text
+                                            )}
+                                        </p>
                                     </li>
                                 ))}
                             </ol>
                         </section>
                         {request}
-                        {phone && <p className={styles.b2b__phone}>Телефон: {phone}</p>}
                     </>
                 )}
             </div>

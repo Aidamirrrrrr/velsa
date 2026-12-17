@@ -21,7 +21,7 @@ export function benefits(designers: boolean): readonly Point[] {
             "Изготовим матрас нестандартных размеров с учётом ваших пожеланий",
         ],
         [
-            "action-copy",
+            "other-layers",
             "Широкий ассортимент",
             designers
                 ? "Подбираем ортопедические и анатомические модели под проект"
@@ -47,7 +47,7 @@ export function benefits(designers: boolean): readonly Point[] {
               ],
         ["action-thumb-up", "Гибкие цены", "Работаем напрямую, без посредников"],
         [
-            "action-bookmark",
+            "other-book-open",
             designers ? "Каталоги" : "Материалы для партнёров",
             designers
                 ? "Расскажем о подходящих моделях и их характеристиках"
@@ -58,10 +58,10 @@ export function benefits(designers: boolean): readonly Point[] {
 
 export const steps: readonly Point[] = [
     ["action-phone-outgoing", "Этап 1", "Вы оставляете заявку или связываетесь с нами."],
-    ["action-edit", "Этап 2", "Консультация с менеджером и подбор ассортимента."],
-    ["action-list", "Этап 3", "Согласование условий, заключение договора и оплата."],
+    ["action-edit-form", "Этап 2", "Консультация с менеджером и подбор ассортимента."],
+    ["other-file-text", "Этап 3", "Согласование условий, заключение договора и оплата."],
     [
-        "action-edit-form",
+        "suggested-square-check",
         "Этап 4",
         "Изготовление заказных позиций, контроль качества, упаковка и доставка.",
     ],

@@ -23,6 +23,10 @@ describe("Страница для дизайнеров", () => {
             "href",
             "/",
         );
+        expect(within(breadcrumbs).getByRole("link", { name: "Партнерам" })).toHaveAttribute(
+            "href",
+            "/partners",
+        );
         expect(within(breadcrumbs).getByRole("link", { name: "Дизайнерам" })).toHaveAttribute(
             "aria-current",
             "page",

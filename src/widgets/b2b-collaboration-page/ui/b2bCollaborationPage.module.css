@@ -177,12 +177,10 @@
 .b2b__contacts h2 {
     text-align: left;
 }
-.b2b__phone {
-    padding-top: var(--gap);
-    text-align: center;
-}
-.b2b__phone a {
+.b2b__steps a {
     color: inherit;
+    white-space: nowrap;
+    text-underline-offset: 3px;
 }
 .b2b__columns {
     display: grid;
