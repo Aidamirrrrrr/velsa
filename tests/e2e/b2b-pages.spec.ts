@@ -107,6 +107,34 @@ for (const pageInfo of pages) {
             ).toContainText("Спасибо");
         });
 
+        test("на широком экране форма в две колонки, на планшете и телефоне в одну", async ({
+            page,
+        }) => {
+            await page.goto(pageInfo.path);
+            const name = page.getByRole("textbox", { name: "Ваше имя" });
+            const message = page.getByRole("textbox", { name: "Текст запроса" });
+            const phone = page.getByRole("textbox", { name: "Телефон" });
+            await page.setViewportSize({ width: 1920, height: 1080 });
+            await expect(name).toBeVisible();
+            const desktopName = (await name.boundingBox())!;
+            const desktopMessage = (await message.boundingBox())!;
+            expect(desktopMessage.x).toBeGreaterThan(desktopName.x + desktopName.width);
+            await page.setViewportSize({ width: 768, height: 900 });
+            const tabletPhone = (await phone.boundingBox())!;
+            const tabletMessage = (await message.boundingBox())!;
+            expect(tabletMessage.y).toBeGreaterThan(tabletPhone.y + tabletPhone.height);
+            expect(tabletMessage.width).toBeGreaterThan(560);
+            await page.setViewportSize({ width: 375, height: 812 });
+            await expect(page.getByPlaceholder("Введите ваше имя")).toBeVisible();
+            const mobilePhone = (await phone.boundingBox())!;
+            const mobileMessage = (await message.boundingBox())!;
+            expect(mobileMessage.y).toBeGreaterThan(mobilePhone.y + mobilePhone.height);
+            expect(mobileMessage.width).toBeCloseTo(295, 0);
+            const label = (await page.getByText("Ваше имя", { exact: true }).boundingBox())!;
+            const mobileName = (await name.boundingBox())!;
+            expect(label.y + label.height).toBeLessThanOrEqual(mobileName.y + 1);
+        });
+
         for (const width of [1920, 1024, 768, 375]) {
             test(`нет горизонтальной прокрутки на ${width} px`, async ({ page }) => {
                 await page.setViewportSize({ width, height: 900 });

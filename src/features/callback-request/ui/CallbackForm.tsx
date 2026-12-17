@@ -60,6 +60,7 @@ export function CallbackForm({
                 <TextField
                     name="name"
                     label="Ваше имя"
+                    placeholder={withBusinessContacts ? "Введите ваше имя" : undefined}
                     autoComplete="name"
                     defaultValue={state.values?.name}
                     error={state.errors?.name}
@@ -69,6 +70,7 @@ export function CallbackForm({
                         <TextField
                             name="company"
                             label="Компания"
+                            placeholder="Введите название компании"
                             autoComplete="organization"
                             required
                             defaultValue={state.values?.company}
@@ -78,6 +80,7 @@ export function CallbackForm({
                             name="email"
                             type="email"
                             label="Email"
+                            placeholder="Введите email"
                             autoComplete="email"
                             required
                             defaultValue={state.values?.email}
@@ -89,6 +92,7 @@ export function CallbackForm({
                     <TextField
                         name="city"
                         label="Город"
+                        placeholder={withBusinessContacts ? "Введите ваш город" : undefined}
                         autoComplete="address-level2"
                         defaultValue={state.values?.city}
                         error={state.errors?.city}

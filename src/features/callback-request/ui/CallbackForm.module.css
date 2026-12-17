@@ -62,22 +62,76 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 30px;
 }
+.callback-form--business .callback-form__contacts {
+    gap: 9px;
+}
 .callback-form--business .callback-form__response {
-    gap: 16px;
+    gap: 8px;
     align-content: space-between;
 }
-.callback-form--business :global(.ui-textarea) {
-    min-height: 180px;
-    resize: vertical;
+.callback-form--business .callback-form__actions {
+    gap: 8px;
 }
-.callback-form--business a {
+.callback-form--business .callback-form__actions a {
     text-decoration: none;
 }
-@media (max-width: 767px) {
+/* Подпись и поле занимают одну ячейку, ошибки остаются отдельными строками. */
+.callback-form--business :global(.ui-field__label),
+.callback-form--business :global(.ui-field__control),
+.callback-form--business :global(.ui-textarea) {
+    grid-area: 1 / 1;
+}
+.callback-form--business :global(.ui-field__label) {
+    place-self: start;
+    z-index: 1;
+    margin: 7px 17px 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-neutral-main-500);
+}
+.callback-form--business :global(.ui-field__control) {
+    padding-block: 24px 4px;
+}
+.callback-form--business :global(.ui-field__control) :global(.ui-input) {
+    min-height: 30px;
+}
+.callback-form--business :global(.ui-textarea) {
+    padding-top: 28px;
+    min-height: 190px;
+    border-radius: 12px;
+    resize: vertical;
+}
+@media (max-width: 1023px) {
     .callback-form--business {
         grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
     }
-    .callback-form--business :global(.ui-textarea) {
-        min-height: 132px;
+    .callback-form--business .callback-form__contacts,
+    .callback-form--business .callback-form__response {
+        gap: 12px;
+    }
+    .callback-form--business :global(.ui-field__control) :global(.ui-input) {
+        min-height: 32px;
+    }
+    .callback-form--business .callback-form__actions {
+        margin-top: 16px;
+    }
+}
+@media (max-width: 767px) {
+    .callback-form--business :global(.ui-field__label) {
+        font-size: 11px;
+    }
+    .callback-form--business :global(.ui-control) {
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        font-size: 12px;
+    }
+    .callback-form--business :global(.ui-control) :global(.ui-field__message) {
+        grid-column: 2;
+    }
+    .callback-form--business .callback-form__actions :global(.ui-button) {
+        min-height: 34px;
+        font-size: 12px;
     }
 }
