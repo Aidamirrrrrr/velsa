@@ -169,8 +169,8 @@
     width: 100%;
 }
 
-/* Подписи внутри рамок в макетах 1920/768, без смены семантики полей и ошибок. */
-@media (min-width: 1920px), (min-width: 768px) and (max-width: 1023px) {
+/* Подписи внутри рамок в проверенных макетах, без смены семантики полей и ошибок. */
+@media (min-width: 1920px), (max-width: 1023px) {
     .checkout__row :global(.ui-field),
     .checkout__comment :global(.ui-field) {
         position: relative;
@@ -233,13 +233,31 @@
     }
 }
 
+/* Мобильный фрейм 1817:39057. */
 @media (max-width: 767px) {
+    .checkout {
+        --checkout-comment-min-height: 248px;
+
+        gap: 48px;
+    }
+
     .checkout__card,
-    .checkout__result,
-    .checkout__summary {
+    .checkout__result {
+        padding: 16px;
+    }
+
+    .checkout__card {
+        gap: 25px;
+    }
+
+    .checkout__result {
         border-radius: 8px;
         gap: 20px;
-        padding: 16px;
+    }
+
+    .checkout__summary {
+        border-radius: 12px;
+        padding: 24px;
     }
 
     .checkout__row {
@@ -251,6 +269,27 @@
         font-weight: var(--text-heading-h8-semibold--font-weight);
         letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
         line-height: var(--text-heading-h8-semibold--line-height);
+    }
+
+    .checkout__intro .checkout__card-title {
+        font-size: var(--text-paragraph-p1-semibold);
+        line-height: var(--text-paragraph-p1-semibold--line-height);
+    }
+
+    .checkout__consent :global(.ui-control) {
+        align-items: start;
+        display: grid;
+        font-size: var(--text-paragraph-p3-regular);
+        gap: 4px 22px;
+        grid-template-columns: 20px minmax(0, 1fr);
+    }
+
+    .checkout__consent :global(.ui-field__message) {
+        grid-column: 2;
+    }
+
+    .checkout__consent p {
+        padding-inline-start: 42px;
     }
 
     .checkout__text,

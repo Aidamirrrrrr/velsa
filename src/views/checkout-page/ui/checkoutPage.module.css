@@ -99,11 +99,17 @@
         font-weight: var(--text-heading-h8-semibold--font-weight);
         letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
         line-height: var(--text-heading-h8-semibold--line-height);
-        margin: 16px 0;
+        margin: 16px 0 22px;
     }
 
     .checkout-page__help {
-        border-radius: 8px;
-        padding: 16px;
+        padding: 24px;
+    }
+
+    .checkout-page__help-list {
+        font-size: var(--text-caption-regular);
+        letter-spacing: var(--text-caption-regular--letter-spacing);
+        line-height: var(--text-caption-regular--line-height);
+        padding-left: 1.5em;
     }
 }
