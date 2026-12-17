@@ -466,6 +466,7 @@
     }
 
     .header__compact-bar {
+        border-block-end: 1px solid var(--color-line);
         display: block;
         padding-block: 16px;
     }
@@ -499,7 +500,6 @@
     }
 
     .header__compact-bar {
-        border-block-end: 1px solid var(--color-line);
         padding-block: 30px;
     }
 }
