@@ -3,7 +3,12 @@ import { connection } from "next/server";
 
 import { INDEXABLE_PAGES, SITE_URL } from "@/shared/config";
 import { prisma } from "@/shared/api/prisma";
-import { buildCatalogSitemap, buildSitemap, mergeSitemaps } from "@/shared/lib/seo";
+import {
+    MAX_SITEMAP_URLS,
+    buildCatalogSitemap,
+    buildSitemap,
+    mergeSitemaps,
+} from "@/shared/lib/seo";
 
 /**
  * Карта сайта: страницы реестра, категории и товары из базы данных.
@@ -12,8 +17,16 @@ import { buildCatalogSitemap, buildSitemap, mergeSitemaps } from "@/shared/lib/s
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     await connection();
     const [categories, products] = await Promise.all([
-        prisma.category.findMany({ select: { slug: true, updatedAt: true } }),
-        prisma.product.findMany({ select: { slug: true, updatedAt: true } }),
+        prisma.category.findMany({
+            select: { slug: true, updatedAt: true },
+            orderBy: { slug: "asc" },
+            take: MAX_SITEMAP_URLS + 1,
+        }),
+        prisma.product.findMany({
+            select: { slug: true, updatedAt: true },
+            orderBy: { slug: "asc" },
+            take: MAX_SITEMAP_URLS + 1,
+        }),
     ]);
 
     return mergeSitemaps(

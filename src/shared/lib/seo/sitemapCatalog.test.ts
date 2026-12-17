@@ -48,6 +48,18 @@ describe("карта сайта с каталогом", () => {
         expect(merged.map((e) => e.url)).toEqual([`${SITE}/`, `${SITE}/product/cart-topper`]);
     });
 
+    it("оставляет товар и категорию со slug search", () => {
+        const merged = mergeSitemaps(SITE, [
+            { url: `${SITE}/product/search` },
+            { url: `${SITE}/catalog/search` },
+            { url: `${SITE}/search` },
+        ]);
+        expect(merged.map((e) => e.url)).toEqual([
+            `${SITE}/catalog/search`,
+            `${SITE}/product/search`,
+        ]);
+    });
+
     it("выбрасывает ошибку при превышении предела и принимает ровно предел", () => {
         const make = (n: number) =>
             Array.from({ length: n }, (_, i) => ({ url: `${SITE}/product/p${i}` }));

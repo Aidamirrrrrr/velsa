@@ -45,9 +45,12 @@ export function buildCatalogSitemap(
     }));
 }
 
+/** Закрытые пути карты сайта: политика robots плюс страница результатов поиска. */
+const SITEMAP_BLOCKED_PATHS = [...DISALLOWED_PATHS, "/search"];
+
 function isDisallowed(siteUrl: string, url: string): boolean {
     const path = url.slice(siteUrl.length);
-    return DISALLOWED_PATHS.some((blocked) => {
+    return SITEMAP_BLOCKED_PATHS.some((blocked) => {
         const root = blocked.endsWith("/") ? blocked.slice(0, -1) : blocked;
         return path === root || path.startsWith(`${root}/`) || path.startsWith(`${root}?`);
     });
@@ -64,7 +67,7 @@ export function mergeSitemaps(
 ): MetadataRoute.Sitemap {
     const seen = new Map<string, MetadataRoute.Sitemap[number]>();
     for (const entry of groups.flat()) {
-        if (isDisallowed(siteUrl, entry.url) || /\/search(\?|$)/.test(entry.url)) continue;
+        if (isDisallowed(siteUrl, entry.url)) continue;
         if (!seen.has(entry.url)) seen.set(entry.url, entry);
     }
     if (seen.size > MAX_SITEMAP_URLS) {

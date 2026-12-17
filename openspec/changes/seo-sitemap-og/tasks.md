@@ -10,4 +10,4 @@
 
 - [x] 2.1 E2E для `/sitemap.xml`.
 - [x] 2.2 Обновить `docs/decisions/0004-ai-crawler-policy.md` (sitemap из реестра и БД).
-- [ ] 2.3 `npm run verify` и локальный порядок раздела 7 AGENTS.md.
+- [x] 2.3 `npm run verify` и локальный порядок раздела 7 AGENTS.md.
