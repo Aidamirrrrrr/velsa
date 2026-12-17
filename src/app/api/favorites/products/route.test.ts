@@ -57,4 +57,24 @@ describe("POST /api/favorites/products", () => {
         expect(response.status).toBe(413);
         expect(getFavoriteProducts).not.toHaveBeenCalled();
     });
+
+    it("responds 429 over the limit without touching the database", async () => {
+        getFavoriteProducts.mockResolvedValue([]);
+        const request = () =>
+            new Request("http://localhost/api/favorites/products", {
+                method: "POST",
+                headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.8" },
+                body: JSON.stringify({ productIds: ["product-1"] }),
+            });
+        for (let index = 0; index < 30; index += 1) {
+            expect((await POST(request())).status).toBe(200);
+        }
+        getFavoriteProducts.mockClear();
+
+        const response = await POST(request());
+
+        expect(response.status).toBe(429);
+        expect(response.headers.get("retry-after")).not.toBeNull();
+        expect(getFavoriteProducts).not.toHaveBeenCalled();
+    });
 });

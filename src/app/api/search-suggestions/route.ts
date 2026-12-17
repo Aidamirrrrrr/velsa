@@ -2,11 +2,15 @@ import {
     getProductSearchSuggestions,
     normalizeSearchSuggestionQuery,
 } from "@/features/product-search";
+import { createRateLimiter, limitRequest } from "@/shared/lib/rateLimit";
 
 const HEADERS = {
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex, nofollow",
 };
+
+/** Не более 60 запросов подсказок в минуту на клиента. */
+const limiter = createRateLimiter({ windowMs: 60_000, max: 60 });
 
 function jsonResponse(body: unknown): Response {
     return Response.json(body, { headers: HEADERS });
@@ -14,6 +18,9 @@ function jsonResponse(body: unknown): Response {
 
 /** Возвращает ограниченные публичные подсказки для поиска в шапке. */
 export async function GET(request: Request): Promise<Response> {
+    const limited = limitRequest(limiter, request);
+    if (limited) return limited;
+
     const values = new URL(request.url).searchParams.getAll("q");
     if (values.length !== 1) {
         return jsonResponse({ suggestions: [] });

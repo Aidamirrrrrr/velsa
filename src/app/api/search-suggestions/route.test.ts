@@ -54,4 +54,21 @@ describe("GET /api/search-suggestions", () => {
             expect(getProductSearchSuggestions).not.toHaveBeenCalled();
         },
     );
+
+    it("отвечает 429 сверх лимита и не обращается к базе", async () => {
+        const request = () =>
+            new Request("https://velsa.test/api/search-suggestions?q=матрас", {
+                headers: { "x-forwarded-for": "198.51.100.7" },
+            });
+        for (let index = 0; index < 60; index += 1) {
+            expect((await GET(request())).status).toBe(200);
+        }
+        getProductSearchSuggestions.mockClear();
+
+        const response = await GET(request());
+
+        expect(response.status).toBe(429);
+        expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+        expect(getProductSearchSuggestions).not.toHaveBeenCalled();
+    });
 });
