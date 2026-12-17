@@ -19,6 +19,25 @@ test.describe("Оболочка сайта", () => {
         await expect(page.getByRole("link", { name: "К содержимому" })).toBeAttached();
     });
 
+    test("шапка Full HD сохраняет высоту и отступ поиска по макету", async ({ page }) => {
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await page.goto("/");
+        await page.evaluate(() => document.fonts.ready);
+
+        const banner = page.getByRole("banner");
+        const [header, catalog, search] = await Promise.all([
+            banner.boundingBox(),
+            banner.getByRole("button", { name: "Каталог" }).boundingBox(),
+            banner.getByRole("search").boundingBox(),
+        ]);
+        if (!header || !catalog || !search) throw new Error("Не видны элементы шапки");
+
+        // Full HD, Figma 1817:38326: две полосы 44 и 104 px, затем разделитель.
+        expect.soft(header.height).toBeCloseTo(149, 0);
+        expect.soft(search.y + search.height / 2 - header.y).toBeCloseTo(96, 0);
+        expect.soft(search.x - catalog.x - catalog.width).toBeCloseTo(12, 0);
+    });
+
     test("skip-link переводит фокус к содержимому", async ({ page }) => {
         await page.goto("/");
 
