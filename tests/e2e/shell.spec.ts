@@ -92,6 +92,23 @@ test.describe("Оболочка сайта", () => {
     });
 });
 
+test("шапка на 768 px выравнивает логотип и меню по макету", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto("/");
+
+    const banner = page.getByRole("banner");
+    const [header, logo, menu] = await Promise.all([
+        banner.boundingBox(),
+        banner.getByRole("link", { name: "Velsa — на главную" }).boundingBox(),
+        banner.getByRole("button", { name: "Меню" }).boundingBox(),
+    ]);
+    if (!header || !logo || !menu) throw new Error("Не видны элементы компактной шапки");
+
+    expect.soft(header.height).toBe(85);
+    expect.soft(logo.x).toBe(36);
+    expect.soft(768 - menu.x - menu.width).toBe(36);
+});
+
 test.describe("Мобильная оболочка", () => {
     test.use({ viewport: { width: 375, height: 812 } });
 

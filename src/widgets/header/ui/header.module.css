@@ -493,6 +493,17 @@
     }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+    .header {
+        --shell-gutter: 36px;
+    }
+
+    .header__compact-bar {
+        border-block-end: 1px solid var(--color-line);
+        padding-block: 30px;
+    }
+}
+
 @media (max-width: 767px) {
     .header {
         --shell-gutter: 16px;
