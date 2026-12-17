@@ -62,9 +62,11 @@ test("Выбор размера, адрес покупателя, заказ, м
     const products = page.getByRole("list", { name: "Состав заказа" });
     await expect(products.getByRole("listitem")).toHaveCount(1);
     await expect(products).toContainText("80×190");
-    await page
-        .getByLabel("Адрес из личного кабинета")
-        .selectOption({ label: "Тестовый город, дом 1" });
+    const address = page.getByLabel("Адрес из личного кабинета");
+    const [addressId] = await address.selectOption({ label: "Тестовый город, дом 1" });
+    await page.getByRole("button", { name: "Оформить заказ" }).click();
+    await expect(page.getByText("Укажите имя: не меньше двух символов.")).toBeVisible();
+    await expect(address).toHaveValue(addressId);
     await page.getByLabel("Имя*").fill("Тестовый клиент");
     await page.getByLabel("Телефон*").fill("+7 900 000-00-02");
     await page.getByLabel("Принимаю условия публичной оферты").check();

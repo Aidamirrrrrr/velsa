@@ -104,6 +104,87 @@ describe("Форма оформления заказа", () => {
         expect(useCartStore.getState().items).toEqual([]);
     });
 
+    it("сохраняет адрес и пожелания после ошибки и передаёт их при повторе", async () => {
+        const user = userEvent.setup();
+        useCartStore.setState({ items: [item] });
+        createOrder
+            .mockResolvedValueOnce({ status: "error", errors: { name: "Укажите имя" } })
+            .mockResolvedValueOnce({ status: "success", orderId: 42 });
+        render(
+            <CheckoutForm
+                options={{
+                    sessionTag: "current",
+                    addresses: [{ id: "home", address: "Тестовый город, дом 1" }],
+                    delivery: ["Курьер"],
+                    payment: ["Картой"],
+                    offerVersion: "isolated-fixture",
+                }}
+            />,
+        );
+
+        const address = screen.getByLabelText("Адрес из личного кабинета");
+        const delivery = screen.getByLabelText("Предпочтительный способ доставки");
+        const payment = screen.getByLabelText("Предпочтительный способ оплаты");
+        const submit = screen.getByRole("button", { name: "Оформить заказ" });
+        await user.selectOptions(address, "home");
+        await user.selectOptions(delivery, "Курьер");
+        await user.selectOptions(payment, "Картой");
+        await user.click(submit);
+
+        expect(await screen.findByText("Укажите имя")).toBeVisible();
+        expect(address).toHaveValue("home");
+        expect(delivery).toHaveValue("Курьер");
+        expect(payment).toHaveValue("Картой");
+        await user.type(screen.getByLabelText("Имя*"), "Анна");
+        await user.click(submit);
+        expect(await screen.findByText("Заказ № 42 оформлен")).toBeVisible();
+        const retry: FormData = createOrder.mock.calls[1][1];
+        expect(retry.get("addressId")).toBe("home");
+        expect(retry.get("delivery")).toBe("Курьер");
+        expect(retry.get("payment")).toBe("Картой");
+    });
+
+    it("не переносит согласия на новые редакции и выбор в другую сессию", async () => {
+        const user = userEvent.setup();
+        useCartStore.setState({ items: [item] });
+        createOrder.mockResolvedValue({
+            status: "error",
+            errors: { name: "Укажите имя" },
+            values: { name: "", phone: "", comment: "", consent: true },
+        });
+        const form = (sessionTag: string, version: string) => (
+            <PolicyContext value={version}>
+                <OriginalCheckoutForm
+                    options={{
+                        sessionTag,
+                        addresses: [{ id: "home", address: "Тестовый город, дом 1" }],
+                        delivery: [],
+                        payment: [],
+                        offerVersion: version,
+                    }}
+                />
+            </PolicyContext>
+        );
+        const { rerender } = render(form("first", "v1"));
+        const address = () => screen.getByLabelText("Адрес из личного кабинета");
+        const privacy = () => screen.getByLabelText("Согласен на обработку персональных данных");
+        const offer = () => screen.getByLabelText("Принимаю условия публичной оферты");
+        await user.selectOptions(address(), "home");
+        await user.click(privacy());
+        await user.click(offer());
+        await user.click(screen.getByRole("button", { name: "Оформить заказ" }));
+        expect(await screen.findByText("Укажите имя")).toBeVisible();
+        expect(privacy()).toBeChecked();
+        expect(offer()).toBeChecked();
+
+        rerender(form("first", "v2"));
+        expect(privacy()).not.toBeChecked();
+        expect(offer()).not.toBeChecked();
+        expect(address()).toHaveValue("home");
+        rerender(form("second", "v2"));
+        expect(address()).toHaveValue("");
+    });
+
     it("показывает ошибку сервера и сохраняет корзину", async () => {
         const user = userEvent.setup();
         useCartStore.setState({ items: [item] });

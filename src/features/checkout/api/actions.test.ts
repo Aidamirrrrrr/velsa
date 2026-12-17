@@ -223,6 +223,24 @@ describe("createOrder", () => {
         await expect(prisma.order.count()).resolves.toBe(0);
     });
 
+    it("не создаёт заказ, если для одной из позиций не выбран размер", async () => {
+        const result = await createOrder(
+            initialCheckoutState,
+            orderForm({
+                items: JSON.stringify([
+                    { productId: "p1", quantity: 1 },
+                    { productId: "m1", quantity: 1 },
+                ]),
+            }),
+        );
+
+        expect(result).toMatchObject({
+            status: "error",
+            message: expect.stringMatching(/выберите размер/i),
+        });
+        await expect(prisma.order.count()).resolves.toBe(0);
+    });
+
     it("отклоняет количество сверх остатка и откатывает транзакцию", async () => {
         const result = await createOrder(
             initialCheckoutState,

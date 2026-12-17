@@ -45,7 +45,7 @@ export function CheckoutForm({ aside, options }: CheckoutFormProps) {
                 Загружаем корзину…
             </p>
         );
-    return <ReadyCheckout aside={aside} options={options} />;
+    return <ReadyCheckout key={options?.sessionTag} aside={aside} options={options} />;
 }
 
 function onSelectionChange(notify: () => void) {
@@ -127,6 +127,8 @@ function ReadyCheckout({ aside, options }: CheckoutFormProps) {
             onSubmit={() => {
                 submitted.current = items;
             }}
+            // React вызывает reset и после ошибки валидации. При успехе форма размонтируется.
+            onReset={(event) => event.preventDefault()}
             action={formAction}
             className={styles.checkout}
             noValidate
@@ -206,10 +208,7 @@ function ReadyCheckout({ aside, options }: CheckoutFormProps) {
                         error={state.errors?.comment}
                     />
                     <div className={styles["checkout__consent"]}>
-                        <ConsentField
-                            checked={state.values?.consent}
-                            error={state.errors?.consent}
-                        />
+                        <ConsentField error={state.errors?.consent} />
                         <input
                             type="hidden"
                             name="offerVersion"

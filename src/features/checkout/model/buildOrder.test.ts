@@ -69,6 +69,7 @@ describe("buildOrder", () => {
     });
     it.each([
         ["неизвестный товар", [{ productId: "x", quantity: 1 }], /нет в каталоге/],
+        ["товар с вариантами без размера", [{ productId: "m1", quantity: 1 }], /выберите размер/i],
         ["неизвестный размер", [{ productId: "m1", size: "90x190", quantity: 1 }], /Размер 90x190/],
         [
             "количество сверх остатка",
@@ -83,7 +84,10 @@ describe("buildOrder", () => {
     });
 
     it("не принимает товар без остатка и без предзаказа", () => {
-        const built = buildOrder([{ productId: "m1", quantity: 1 }], [{ ...mattress, stock: 0 }]);
+        const built = buildOrder(
+            [{ productId: "m1", size: "80x200", quantity: 1 }],
+            [{ ...mattress, stock: 0 }],
+        );
 
         expect(built).toEqual({ ok: false, message: expect.stringMatching(/закончился/) });
     });

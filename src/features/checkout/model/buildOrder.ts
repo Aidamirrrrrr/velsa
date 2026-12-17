@@ -45,6 +45,13 @@ export function buildOrder(
             };
         }
 
+        if (product.variants.length > 0 && item.size === undefined) {
+            return {
+                ok: false,
+                message: `Удалите «${product.name}» из корзины, выберите размер в карточке товара и добавьте его заново.`,
+            };
+        }
+
         let price = product.price;
         if (item.size !== undefined) {
             const variant = product.variants.find(({ size }) => size === item.size);
