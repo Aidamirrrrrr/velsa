@@ -20,7 +20,4 @@ export function buildBreadcrumbJsonLd(items: readonly BreadcrumbLink[]) {
     };
 }
 
-/** Сериализует JSON-LD для `script`: `<` экранируется, чтобы текст не закрыл тег. */
-export function serializeJsonLd(data: unknown): string {
-    return JSON.stringify(data).replace(/</g, "\\u003c");
-}
+export { serializeJsonLd } from "@/shared/lib/seo";

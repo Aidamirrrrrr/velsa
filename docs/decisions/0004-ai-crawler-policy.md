@@ -10,7 +10,8 @@ AGENTS.md требует оптимизации под поисковых асс
 - Для всех агентов разрешён `/`, закрыты `/api/`, `/cart`, `/checkout`, `/account`, `/favorites`.
 - Отдельные группы с теми же правилами для агентов поиска (`OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`, `Perplexity-User`) и для краулеров обучения (`GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`).
 - Обучение разрешено: присутствие каталога в знаниях моделей помогает ассистентам рекомендовать магазин, а закрытые пути защищают персональные страницы.
-- `sitemap.xml` и `llms.txt` строятся из реестра `INDEXABLE_PAGES` в `src/shared/config/indexablePages.ts`; страницы попадают туда в задаче, в которой появляются.
+- `llms.txt` строится из реестра `INDEXABLE_PAGES` в `src/shared/config/indexablePages.ts`; страницы попадают туда в задаче, в которой появляются. `sitemap.xml` дополнительно включает категории и товары из базы данных (`mergeSitemaps` убирает повторы и закрытые пути, при более чем 50 000 адресов выбрасывает ошибку); карта строится на запрос, поэтому новые товары видны без пересборки.
+- Open Graph и canonical индексируемых страниц задаёт `buildPageMetadata` из `src/shared/lib/seo`; главная выводит JSON-LD `Organization` и `WebSite`.
 - Абсолютные ссылки строятся от `NEXT_PUBLIC_SITE_URL`; некорректное значение останавливает сборку.
 
 ## Альтернативы

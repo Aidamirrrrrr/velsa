@@ -23,6 +23,33 @@ test.describe("Файлы для поисковиков и ассистенто�
         expect(body).toMatch(/<loc>https?:\/\/[^<]+\/<\/loc>/);
     });
 
+    test("sitemap.xml включает товары и категории и не содержит закрытых путей", async ({
+        request,
+    }) => {
+        const body = await (await request.get("/sitemap.xml")).text();
+
+        expect(body).toMatch(/<loc>https?:\/\/[^<]+\/product\/[^<]+<\/loc>/);
+        expect(body).toMatch(/<loc>https?:\/\/[^<]+\/catalog\/[^<]+<\/loc>/);
+        expect(body).toContain("<lastmod>");
+        for (const path of ["/cart", "/checkout", "/account", "/favorites", "/login", "/search"]) {
+            expect(body).not.toMatch(new RegExp(`<loc>[^<]+${path}(\\?[^<]*)?</loc>`));
+        }
+        const locs = body.match(/<loc>[^<]+<\/loc>/g) ?? [];
+        expect(new Set(locs).size).toBe(locs.length);
+    });
+
+    test("главная отдаёт Organization и WebSite в JSON-LD и Open Graph", async ({ page }) => {
+        await page.goto("/");
+        const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+        const types = blocks.map((text) => (JSON.parse(text) as { "@type": string })["@type"]);
+
+        expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite"]));
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+            "content",
+            /^https?:\/\/[^/]+\/?$/,
+        );
+    });
+
     test("llms.txt описывает магазин в text/plain", async ({ request }) => {
         const response = await request.get("/llms.txt");
         const body = await response.text();
@@ -31,6 +58,7 @@ test.describe("Файлы для поисковиков и ассистенто�
         expect(response.headers()["content-type"]).toContain("text/plain");
         expect(body.startsWith("# Velsa\n")).toBe(true);
         expect(body).toContain("## Страницы");
+        expect(body).toMatch(/\]\(https?:\/\/[^)]+\/sitemap\.xml\)/);
     });
 
     test("главная имеет абсолютный canonical", async ({ page }) => {

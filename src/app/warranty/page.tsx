@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
+import { buildPageMetadata } from "@/shared/lib/seo";
 import { WarrantyPage } from "@/views/warranty";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
+    path: "/warranty",
     title: "Гарантия",
     description:
         "Гарантия на матрасы Velsa 18 месяцев: правила эксплуатации и ухода, что не входит в гарантию и как обратиться за гарантийным ремонтом.",
-    alternates: { canonical: "/warranty" },
-};
+});
 
 export default function Page() {
     return <WarrantyPage />;
