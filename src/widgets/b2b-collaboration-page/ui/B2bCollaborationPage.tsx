@@ -22,6 +22,7 @@ export function B2bCollaborationPage({
     paragraphs,
 }: B2bCollaborationPageProps) {
     const designers = path === "/designers";
+    const phone = contacts.hasConfiguredPhone && <a href={contacts.phoneHref}>{contacts.phone}</a>;
     const crumbs = [
         { href: "/", label: "Главная" },
         { href: path, label: breadcrumb },
@@ -98,6 +99,7 @@ export function B2bCollaborationPage({
                                 {contacts.hasEmail && (
                                     <a href={contacts.emailHref}>{contacts.email}</a>
                                 )}
+                                {phone}
                                 <a href="/legal#details">Реквизиты продавца</a>
                                 <a href="#consultation">Оставить заявку</a>
                             </aside>
@@ -127,6 +129,7 @@ export function B2bCollaborationPage({
                             </ol>
                         </section>
                         {request}
+                        {phone && <p className={styles.b2b__phone}>Телефон: {phone}</p>}
                     </>
                 )}
             </div>

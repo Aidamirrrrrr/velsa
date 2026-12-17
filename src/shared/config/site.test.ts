@@ -1,6 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { storeContacts, storeSocials } from "./site";
 describe("Контакты перед запуском", () => {
+    it("отличает настроенный телефон от демонстрационного даже в предпросмотре", () => {
+        for (const raw of [undefined, "+78000000000", "демо"])
+            expect(storeContacts(raw, true)).toMatchObject({
+                hasPhone: true,
+                hasConfiguredPhone: false,
+            });
+        expect(storeContacts("+79000000001").hasConfiguredPhone).toBe(true);
+    });
     it("вне режима макета не публикует тестовый телефон или ссылки на главные страницы площадок", () => {
         for (const raw of [undefined, "+78000000000", "tel:123", "демо"])
             expect(storeContacts(raw)).toMatchObject({

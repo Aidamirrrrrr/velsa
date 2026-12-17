@@ -22,6 +22,7 @@ export function storeContacts(raw: string | undefined, preview = false, publicAd
         emailHref,
         hasEmail: !!email,
         hasPhone: !!number || preview,
+        hasConfiguredPhone: !!number,
         phone: formatted ?? (preview ? sample : email ? "Написать нам" : "Варианты связи"),
         phoneHref: number ? "tel:" + number : preview ? "tel:+78000000000" : emailHref,
     };
