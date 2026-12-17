@@ -10,26 +10,29 @@
     background: none;
     border: 0;
     border-bottom: 2px solid transparent;
-    color: var(--color-neutral-main-500);
+    color: var(--color-neutral-main-800);
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-paragraph-p2-medium);
-    font-weight: var(--text-paragraph-p2-medium--font-weight);
+    font-family: var(--text-link-normal-medium--font-family);
+    font-size: var(--text-link-normal-medium);
+    font-weight: var(--text-link-normal-medium--font-weight);
+    line-height: var(--text-link-normal-medium--line-height);
     margin-bottom: -1px;
-    padding: 12px 0;
+    padding: 0 0 10px;
     white-space: nowrap;
 }
 
 .tabs__tab:hover {
-    color: var(--color-neutral-main-900);
+    border-bottom-color: var(--color-primary-main-500);
+    color: var(--color-primary-main-500);
 }
 
 .tabs__tab[aria-selected="true"] {
     border-bottom-color: var(--color-primary-main-500);
-    color: var(--color-neutral-main-900);
+    color: var(--color-primary-main-500);
 }
 
 .tabs__tab[aria-disabled="true"] {
+    border-bottom-color: transparent;
     color: var(--color-neutral-main-300);
     cursor: not-allowed;
 }

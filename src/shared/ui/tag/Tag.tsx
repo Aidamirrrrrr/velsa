@@ -16,6 +16,8 @@ export type TagProps = {
     /** Текст метки для доступного имени кнопки удаления, если children не строка. */
     label?: string;
     disabled?: boolean;
+    /** Размер из кита: normal (36 px) или small (28 px). */
+    size?: "normal" | "small";
     className?: string;
 };
 
@@ -28,6 +30,7 @@ export function Tag({
     onRemove,
     label,
     disabled,
+    size = "normal",
     className,
 }: TagProps) {
     const classes = [styles.tag, className].filter(Boolean).join(" ");
@@ -58,6 +61,7 @@ export function Tag({
     return (
         <span
             className={classes}
+            data-size={size}
             data-disabled={disabled || undefined}
             aria-disabled={disabled || undefined}
         >
