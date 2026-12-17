@@ -6,10 +6,10 @@ const value = (list: readonly { key: string; value: string }[], key: string) =>
     list.find((entry) => entry.key === key)?.value;
 
 describe("заголовки безопасности", () => {
-    it("включает HSTS на год с поддоменами и без preload", () => {
+    it("включает HSTS поэтапно: короткий срок, без поддоменов и preload", () => {
         const hsts = value(SECURITY_HEADERS, "Strict-Transport-Security");
-        expect(hsts).toBe("max-age=31536000; includeSubDomains");
-        expect(hsts).not.toContain("preload");
+        expect(hsts).toBe("max-age=300");
+        expect(hsts).not.toMatch(/includeSubDomains|preload/);
     });
 
     it("задаёт базовую CSP без script-src и style-src", () => {
@@ -29,5 +29,6 @@ describe("заголовки безопасности", () => {
         expect(CUSTOMER_CSP).toBe("frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
         expect(value(CUSTOMER_HEADERS, "Content-Security-Policy")).toBe(CUSTOMER_CSP);
         expect(value(CUSTOMER_HEADERS, "Referrer-Policy")).toBe("no-referrer");
+        expect(value(CUSTOMER_HEADERS, "X-Frame-Options")).toBe("DENY");
     });
 });

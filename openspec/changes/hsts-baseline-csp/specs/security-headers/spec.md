@@ -2,16 +2,16 @@
 
 ### Requirement: HSTS для всех ответов
 
-Приложение SHALL отдавать `Strict-Transport-Security: max-age=31536000; includeSubDomains` во всех ответах. Директива `preload` MUST NOT включаться без решения владельца.
+Приложение SHALL отдавать `Strict-Transport-Security: max-age=300` во всех ответах. Директивы `includeSubDomains` и `preload` MUST NOT включаться, пока HTTPS не настроен на проде и владелец не принял решение; после этого срок поднимается поэтапно до года.
 
 #### Scenario: Запрос страницы
 
 - **WHEN** клиент запрашивает любую страницу
-- **THEN** ответ содержит заголовок `Strict-Transport-Security` с `max-age=31536000` и `includeSubDomains`
+- **THEN** ответ содержит заголовок `Strict-Transport-Security` с `max-age=300` без `includeSubDomains` и `preload`
 
 ### Requirement: Базовая CSP
 
-Все страницы SHALL отдавать Content-Security-Policy с директивами `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` и `frame-ancestors 'self'`. На `/login` и `/account` MUST действовать прежняя более строгая политика (`frame-ancestors 'none'; form-action 'self'; base-uri 'self'`).
+Все страницы SHALL отдавать Content-Security-Policy с директивами `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` и `frame-ancestors 'self'`. На `/login` и `/account` MUST действовать прежняя более строгая политика (`frame-ancestors 'none'; form-action 'self'; base-uri 'self'`), а `X-Frame-Options` MUST быть `DENY`.
 
 #### Scenario: Обычная страница
 

@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- Заголовок `Strict-Transport-Security: max-age=31536000; includeSubDomains` для всех ответов.
+- Заголовок `Strict-Transport-Security: max-age=300` для всех ответов (поэтапное включение до настройки HTTPS, #35).
 - Базовая CSP без `script-src` и `style-src`: `object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`.
 - Определения заголовков выносятся в `src/shared/config/securityHeaders.ts` и подключаются в `next.config.ts`; строгие заголовки `/login` и `/account` сохраняются.
 
