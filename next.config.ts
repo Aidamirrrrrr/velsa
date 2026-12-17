@@ -1,24 +1,6 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
-    { key: "X-Content-Type-Options", value: "nosniff" },
-    { key: "X-Frame-Options", value: "SAMEORIGIN" },
-    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    {
-        key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=()",
-    },
-];
-
-const customerHeaders = [
-    { key: "Referrer-Policy", value: "no-referrer" },
-    { key: "Cache-Control", value: "private, no-store" },
-    { key: "X-Robots-Tag", value: "noindex, nofollow" },
-    {
-        key: "Content-Security-Policy",
-        value: "frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
-    },
-];
+import { CUSTOMER_HEADERS, SECURITY_HEADERS } from "./src/shared/config/securityHeaders";
 
 const nextConfig: NextConfig = {
     output: "standalone",
@@ -30,10 +12,10 @@ const nextConfig: NextConfig = {
         return [
             {
                 source: "/:path*",
-                headers: securityHeaders,
+                headers: [...SECURITY_HEADERS],
             },
-            { source: "/login/:path*", headers: customerHeaders },
-            { source: "/account/:path*", headers: customerHeaders },
+            { source: "/login/:path*", headers: [...CUSTOMER_HEADERS] },
+            { source: "/account/:path*", headers: [...CUSTOMER_HEADERS] },
         ];
     },
 };
