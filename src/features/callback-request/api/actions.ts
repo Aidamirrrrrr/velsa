@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 
 import { prisma } from "@/shared/api/prisma";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
+import { getClientKey } from "@/shared/lib/rateLimit";
 
 import { resolveCallbackSource } from "../model/sources";
 import type { CallbackState } from "../model/state";
@@ -19,9 +20,7 @@ const UNIQUE_VIOLATION = "P2002";
 
 /** Возвращает адрес клиента для ограничения частоты заявок. */
 async function getClientIp(): Promise<string> {
-    const requestHeaders = await headers();
-    const forwarded = requestHeaders.get("x-forwarded-for");
-    return forwarded?.split(",")[0]?.trim() || requestHeaders.get("x-real-ip") || "local";
+    return getClientKey(await headers());
 }
 
 function isUniqueViolation(error: unknown): boolean {

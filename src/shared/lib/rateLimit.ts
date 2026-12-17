@@ -36,6 +36,20 @@ export function createRateLimiter({
         }
     }
 
+    /**
+     * Жёсткий предел числа ключей: сначала вычищаются устаревшие, затем самые старые
+     * по порядку вставки, пока не останется 90% предела. Запас делает полный обход
+     * редким даже при потоке новых ключей.
+     */
+    function evict(now: number): void {
+        prune(now);
+        const target = Math.floor(maxKeys * 0.9);
+        for (const key of attempts.keys()) {
+            if (attempts.size <= target) break;
+            attempts.delete(key);
+        }
+    }
+
     return {
         check(key, now = Date.now()) {
             const recent = (attempts.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
@@ -49,7 +63,7 @@ export function createRateLimiter({
             }
             recent.push(now);
             attempts.set(key, recent);
-            if (attempts.size > maxKeys) prune(now);
+            if (attempts.size > maxKeys) evict(now);
             return { allowed: true };
         },
         reset() {
@@ -74,7 +88,11 @@ export function tooManyRequests(retryAfterSeconds: number): Response {
         { error: "Слишком много запросов. Повторите позже." },
         {
             status: 429,
-            headers: { "Retry-After": String(retryAfterSeconds), "Cache-Control": "no-store" },
+            headers: {
+                "Retry-After": String(retryAfterSeconds),
+                "Cache-Control": "no-store",
+                "X-Robots-Tag": "noindex, nofollow",
+            },
         },
     );
 }

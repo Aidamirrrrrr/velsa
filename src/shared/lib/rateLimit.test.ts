@@ -35,6 +35,17 @@ describe("createRateLimiter", () => {
     });
 });
 
+describe("жёсткий предел ключей", () => {
+    it("не даёт карте расти и вытесняет самые старые ключи", () => {
+        const limiter = createRateLimiter({ windowMs: 60_000, max: 1, maxKeys: 10 });
+        for (let index = 0; index < 11; index += 1) limiter.check(`k${index}`, index);
+        // k0..k1 вытеснены (остаётся 9 ключей), k10 помнится, k5 помнится
+        expect(limiter.check("k0", 20).allowed).toBe(true);
+        expect(limiter.check("k10", 21).allowed).toBe(false);
+        expect(limiter.check("k5", 22).allowed).toBe(false);
+    });
+});
+
 describe("getClientKey и ответ 429", () => {
     it("берёт первый адрес X-Forwarded-For, затем X-Real-IP, иначе local", () => {
         expect(getClientKey(new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }))).toBe(
