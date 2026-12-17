@@ -107,15 +107,69 @@ model ProductVariant {
 }
 
 model CallbackRequest {
-  id        String   @id @default(cuid())
-  name      String
-  phone     String
-  city      String?
-  consent   Boolean  @default(true)
-  source    String
-  dedupeKey String   @unique
-  createdAt DateTime @default(now())
+  id            String   @id @default(cuid())
+  name          String
+  company       String?
+  email         String?
+  phone         String
+  city          String?
+  consent       Boolean  @default(true)
+  policyVersion String?
+  message       String?
+  status        String   @default("new")
+  source        String
+  dedupeKey     String   @unique
+  createdAt     DateTime @default(now())
 
   @@index([createdAt])
   @@map("callback_requests")
+}
+
+/// Заказ из формы оформления. Номер заказа для клиента — `id`.
+model Order {
+  id             Int         @id @default(autoincrement())
+  /// Ключ повторной отправки: одна попытка оформления создаёт не больше одного заказа.
+  submissionHash String?
+  idempotencyKey String      @unique
+  name           String
+  phone          String
+  comment        String?
+  policyVersion  String?
+  offerVersion   String?
+  stockApplied   Boolean     @default(false)
+  customerId     String?
+  customer       Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  delivery       String?
+  payment        String?
+  address        String?
+  consent        Boolean     @default(true)
+  /// Статус обработки менеджером: new, confirmed, cancelled, completed.
+  status         String      @default("new")
+  /// Сумма заказа в рублях по ценам на момент оформления.
+  total          Int
+  items          OrderItem[]
+  notes          OrderNote[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([customerId, createdAt])
+  @@map("orders")
+}
+
+/// Позиция заказа со снимком названия и цены на момент оформления.
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  name      String
+  size      String?
+  price     Int
+  quantity  Int
+  preorder  Boolean @default(false)
+
+  @@index([orderId])
+  @@map("order_items")
 }

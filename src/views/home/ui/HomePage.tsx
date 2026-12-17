@@ -4,7 +4,7 @@ import { HomeCategories } from "./HomeCategories";
 import { HomeHero } from "./HomeHero";
 import { HomeMattressPicker } from "./HomeMattressPicker";
 import { HomeReasons } from "./HomeReasons";
-import { HomeProductCarousel } from "./HomeProductCarousel";
+import { ProductCarousel } from "@/widgets/product-carousel";
 import type { HomeProductCarousels } from "../api/homeProducts";
 import styles from "./home.module.css";
 
@@ -20,9 +20,17 @@ export function HomePage({ productCarousels }: { productCarousels: HomeProductCa
                     <HomeAdvantages />
                     <HomeCategories />
                 </div>
-                <HomeProductCarousel title="Хиты продаж" products={productCarousels.hits} />
+                <ProductCarousel
+                    title="Хиты продаж"
+                    products={productCarousels.hits}
+                    variant="home"
+                />
                 <HomeMattressPicker />
-                <HomeProductCarousel title="Новинки" products={productCarousels.newItems} />
+                <ProductCarousel
+                    title="Новинки"
+                    products={productCarousels.newItems}
+                    variant="home"
+                />
                 <HomeAbout />
                 <HomeReasons />
             </div>

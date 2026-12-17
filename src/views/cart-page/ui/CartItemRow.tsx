@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { useId, useState } from "react";
 
 import type { CartItem } from "@/entities/cart";
+import { useFavoritesStore, useFavoritesHydration } from "@/features/toggle-favorite";
 import { MAX_ITEM_QUANTITY } from "@/shared/config";
 import { formatPrice } from "@/shared/lib/format";
 import { Button, Icon } from "@/shared/ui";
@@ -105,6 +106,9 @@ export function CartItemRow({
     onQuantityChange,
     onRemove,
 }: CartItemRowProps) {
+    useFavoritesHydration();
+    const favorite = useFavoritesStore((s) => s.productIds.includes(item.productId));
+    const toggle = useFavoritesStore((s) => s.toggleFavorite);
     const title = itemTitle(item);
     const imageSrc = item.imageUrl ?? FALLBACK_IMAGE;
     const imageAlt = item.imageAlt ?? item.name;
@@ -140,17 +144,34 @@ export function CartItemRow({
             </div>
 
             <div className={styles["cart__item-actions"]}>
-                <Button
-                    variant="tertiary"
-                    size="small"
-                    iconOnly
-                    className={styles["cart__item-delete"]}
-                    aria-label={`Удалить ${title}`}
-                    onClick={onRemove}
-                >
-                    <Icon name="action-delete-2" size={24} />
-                </Button>
+                <div className={styles["cart__item-tools"]}>
+                    <Button
+                        variant="tertiary"
+                        size="small"
+                        iconOnly
+                        className={styles["cart__item-delete"]}
+                        aria-label={`Удалить ${title}`}
+                        onClick={onRemove}
+                    >
+                        <Icon name="action-delete-2" size={24} />
+                    </Button>
 
+                    <Button
+                        variant="tertiary"
+                        size="small"
+                        iconOnly
+                        aria-pressed={favorite}
+                        aria-label={
+                            (favorite ? "Убрать из избранного: " : "Добавить в избранное: ") + title
+                        }
+                        onClick={() => toggle(item.productId)}
+                    >
+                        <Icon
+                            name={favorite ? "action-heart-filled" : "action-heart-outline"}
+                            size={24}
+                        />
+                    </Button>
+                </div>
                 <CartQuantity value={item.quantity} label={title} onChange={onQuantityChange} />
 
                 <p className={styles["cart__item-price"]}>

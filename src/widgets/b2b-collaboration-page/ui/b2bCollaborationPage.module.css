@@ -1,0 +1,468 @@
+.b2b {
+    --edge: clamp(36px, 5vw, 75px);
+    --section: clamp(64px, 5.75vw, 110px);
+    --gap: clamp(20px, 1.56vw, 30px);
+    background: var(--color-neutral-main-50);
+    color: var(--color-ink);
+    font-family: var(--font-inter-family);
+    font-size: 16px;
+    line-height: 1.5;
+    padding-bottom: var(--section);
+    overflow-wrap: anywhere;
+}
+.b2b * {
+    box-sizing: border-box;
+}
+.b2b h1,
+.b2b h2,
+.b2b h3,
+.b2b p {
+    margin: 0;
+}
+.b2b h2 {
+    font-size: clamp(28px, 1.88vw, 36px);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: center;
+    margin-bottom: 36px;
+}
+.b2b h3 {
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+.b2b a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+}
+.b2b__light {
+    background: var(--color-surface);
+}
+.b2b__container {
+    max-width: 1920px;
+    margin: auto;
+    padding-inline: var(--edge);
+}
+.b2b__container:first-child {
+    padding-top: 24px;
+}
+.b2b__hero {
+    text-align: center;
+    max-width: 1329px;
+    margin: auto;
+    padding-block: clamp(48px, 3.55vw, 68px) clamp(56px, 4.17vw, 80px);
+    text-wrap: pretty;
+}
+.b2b__hero h1 {
+    max-width: 985px;
+    margin: auto;
+    color: var(--color-primary);
+    font-size: clamp(42px, 3.34vw, 64px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+.b2b__hero .b2b__lead {
+    font-size: clamp(22px, 1.47vw, 28px);
+    line-height: 1.3;
+    margin: 32px auto 0;
+}
+.b2b__hero p + p {
+    margin: 36px auto 0;
+    max-width: 1240px;
+}
+.b2b__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 30px;
+    border-radius: 8px;
+    margin-top: 44px;
+    background: var(--color-primary);
+    color: var(--color-surface);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.b2b__cta:hover {
+    background: var(--color-primary-hover);
+}
+.b2b__benefits {
+    padding-block: 80px;
+    border-bottom: 1px solid var(--color-line);
+}
+.b2b__benefits h2 {
+    margin-bottom: 80px;
+}
+.b2b__request + .b2b__benefits {
+    padding-block: var(--section);
+}
+.b2b__grid {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 56px var(--gap);
+    text-align: center;
+}
+.b2b__grid li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.b2b__grid p {
+    font-size: 15px;
+    line-height: 1.35;
+    max-width: 390px;
+}
+.b2b__badge {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-surface);
+    margin-bottom: 16px;
+}
+.b2b__steps {
+    padding-block: var(--section);
+}
+.b2b__steps .b2b__grid {
+    gap: var(--gap);
+}
+.b2b__steps li {
+    background: var(--color-surface);
+    border-radius: 12px;
+    padding: 40px 30px;
+    justify-content: center;
+    gap: 14px;
+}
+.b2b__steps h3 {
+    font-size: 18px;
+    margin-top: 8px;
+}
+.b2b__steps p {
+    font-size: 16px;
+}
+.b2b__categories,
+.b2b__contacts {
+    padding-top: 80px;
+}
+.b2b__request {
+    scroll-margin-top: 120px;
+    padding: 52px 32px;
+    background: var(--color-surface);
+    border-radius: 16px;
+}
+.b2b__request h2 {
+    margin-bottom: 12px;
+}
+.b2b__request > p {
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 36px;
+}
+.b2b__request > form,
+.b2b__request > [role="status"] {
+    max-width: 1170px;
+    margin-inline: auto;
+}
+.b2b__contacts h2 {
+    text-align: left;
+}
+.b2b__steps a {
+    color: inherit;
+    white-space: nowrap;
+    text-underline-offset: 3px;
+}
+.b2b__columns {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: var(--gap);
+}
+.b2b__columns aside {
+    background: var(--color-surface);
+    border-radius: 16px;
+    padding: 30px;
+}
+.b2b__columns p + p {
+    margin-top: 24px;
+}
+.b2b__columns a {
+    display: block;
+    color: inherit;
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    text-underline-offset: 4px;
+}
+.b2b__columns a:hover {
+    color: var(--color-primary);
+}
+@media (min-width: 1920px) {
+    .b2b__hero h1 {
+        max-width: 1098px;
+        line-height: 1.2;
+        letter-spacing: 0;
+    }
+    .b2b__hero .b2b__lead {
+        margin-top: 28px;
+        letter-spacing: 0.01em;
+    }
+    .b2b__light .b2b__hero {
+        max-width: 1282px;
+    }
+    .b2b__cta {
+        gap: 8px;
+        font-size: 18px;
+        line-height: 1.1;
+    }
+    .b2b h2 {
+        letter-spacing: 0.01em;
+        line-height: 1.1;
+    }
+    .b2b__benefits h3 {
+        letter-spacing: 0.01em;
+    }
+    .b2b__request + .b2b__benefits h3 {
+        font-size: 18px;
+        letter-spacing: 0;
+    }
+    .b2b__benefits .b2b__grid {
+        row-gap: 60px;
+    }
+    .b2b__benefits p {
+        font-size: 14px;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+    }
+    .b2b__request {
+        padding-inline: 52px;
+    }
+    .b2b__request > p {
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+    }
+    .b2b__columns {
+        grid-template-columns: 420px 1fr;
+    }
+}
+@media (max-width: 1366px) {
+    .b2b__columns {
+        grid-template-columns: minmax(260px, 1fr) 2fr;
+    }
+    .b2b__benefits h2 {
+        margin-bottom: 56px;
+    }
+    .b2b__steps li {
+        padding: 28px 16px;
+    }
+    .b2b__hero {
+        max-width: 980px;
+    }
+}
+@media (max-width: 1023px) {
+    .b2b {
+        --edge: 36px;
+    }
+    .b2b__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 36px;
+    }
+    .b2b__benefits {
+        padding-block: 56px;
+    }
+    .b2b__columns {
+        grid-template-columns: 1fr;
+    }
+    .b2b__request {
+        padding: 36px 24px;
+    }
+    .b2b__hero h1 {
+        font-size: 36px;
+    }
+    .b2b__categories,
+    .b2b__contacts {
+        padding-top: 56px;
+    }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .b2b {
+        --section: 76px;
+        --gap: 24px;
+    }
+    .b2b__hero {
+        padding-block: 36px 60px;
+    }
+    .b2b__hero h1 {
+        font-size: 40px;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+    }
+    .b2b__hero .b2b__lead {
+        margin-top: 20px;
+        font-size: 20px;
+        letter-spacing: 0.01em;
+    }
+    .b2b__hero p + p {
+        margin-top: 28px;
+    }
+    .b2b__cta {
+        margin-top: 36px;
+        padding-block: 12px;
+        font-size: 16px;
+        gap: 8px;
+    }
+    .b2b h2 {
+        font-size: 32px;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+    }
+    .b2b__request {
+        padding: 52px;
+    }
+    .b2b__request > p {
+        line-height: 1.4;
+    }
+    .b2b__benefits h3 {
+        font-size: 18px;
+        letter-spacing: 0;
+    }
+    .b2b__benefits p {
+        font-size: 14px;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+    }
+    .b2b__badge {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 8px;
+    }
+    .b2b__badge > span {
+        width: 16px;
+        height: 16px;
+    }
+}
+@media (max-width: 767px) {
+    .b2b {
+        --edge: 16px;
+        --section: 48px;
+        --gap: 16px;
+        font-size: 14px;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+    }
+    .b2b__container:first-child {
+        padding-top: 16px;
+    }
+    .b2b__hero {
+        padding-block: 16px 48px;
+    }
+    .b2b__hero h1 {
+        font-size: 24px;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+    }
+    .b2b__hero .b2b__lead {
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 500;
+        margin-top: 16px;
+        letter-spacing: 0.01em;
+    }
+    .b2b__hero .b2b__lead:last-of-type {
+        font-size: 18px;
+        line-height: 1.4;
+    }
+    .b2b__hero p + p {
+        margin-top: 20px;
+    }
+    .b2b__cta {
+        margin-top: 32px;
+        font-size: 12px;
+        padding: 10px 16px;
+        line-height: 1.15;
+        letter-spacing: 0;
+        gap: 6px;
+    }
+    .b2b__cta > span {
+        width: 16px;
+        height: 16px;
+    }
+    .b2b h2 {
+        font-size: 20px;
+        line-height: 1.3;
+        margin-bottom: 16px;
+        letter-spacing: 0.01em;
+        text-wrap: balance;
+    }
+    .b2b h3 {
+        font-size: 16px;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+    }
+    .b2b__grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    .b2b__grid li {
+        gap: 4px;
+    }
+    .b2b__grid p,
+    .b2b__steps p {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    .b2b__badge {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 8px;
+    }
+    .b2b__badge > span {
+        width: 16px;
+        height: 16px;
+    }
+    .b2b__benefits {
+        padding-block: 32px;
+    }
+    .b2b__benefits h2 {
+        max-width: 12em;
+        margin: 0 auto 32px;
+    }
+    .b2b__categories,
+    .b2b__contacts {
+        padding-top: 32px;
+    }
+    .b2b__steps li {
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .b2b__steps li > span {
+        width: 24px;
+        height: 24px;
+    }
+    .b2b__steps h3 {
+        margin-top: 8px;
+    }
+    .b2b__request {
+        padding: 24px;
+        border-radius: 12px;
+    }
+    .b2b__request h2 {
+        margin-bottom: 8px;
+    }
+    .b2b__request > p {
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+    .b2b__columns aside {
+        padding: 20px;
+    }
+}

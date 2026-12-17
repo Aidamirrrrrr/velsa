@@ -5,6 +5,18 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./search-suggestions.module.css";
 
 type Suggestion = { id: string; href: string; name: string };
+// Редакторская подборка по действующим разделам каталога, не счётчики запросов.
+const popular: Suggestion[] = [
+    "Пружинные",
+    "Беспружинные",
+    "Ортопедические",
+    "Детские",
+    "Топперы",
+].map((name, index) => ({
+    id: "category-" + index,
+    name,
+    href: "/search?q=" + encodeURIComponent(name),
+}));
 type SuggestionResponse = { suggestions?: Suggestion[] };
 
 type SearchSuggestionsProps = {
@@ -28,10 +40,13 @@ export function SearchSuggestions({
     const [activeIndex, setActiveIndex] = useState(-1);
     const [isLoading, setIsLoading] = useState(false);
     const generation = useRef(0);
+    const dismissed = useRef(false);
+    const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         const query = Array.from(value.trim()).slice(0, 100).join("");
         const currentGeneration = generation.current;
+        if (!currentGeneration) return;
 
         if (Array.from(query).length < 2) {
             return;
@@ -39,7 +54,9 @@ export function SearchSuggestions({
 
         const controller = new AbortController();
         const timer = window.setTimeout(async () => {
+            if (dismissed.current) return;
             setIsLoading(true);
+            setIsOpen(true);
             try {
                 const response = await fetch(
                     `/api/search-suggestions?q=${encodeURIComponent(query)}`,
@@ -49,14 +66,19 @@ export function SearchSuggestions({
                     throw new Error("Search suggestions request failed");
                 }
                 const data = (await response.json()) as SuggestionResponse;
-                if (generation.current !== currentGeneration) {
+                if (dismissed.current || generation.current !== currentGeneration) {
                     return;
                 }
                 const results = Array.isArray(data.suggestions) ? data.suggestions.slice(0, 5) : [];
                 setSuggestions(results);
                 setIsOpen(true);
             } catch {
-                if (!controller.signal.aborted && generation.current === currentGeneration) {
+                if (
+                    !dismissed.current &&
+                    !controller.signal.aborted &&
+                    generation.current === currentGeneration
+                ) {
+                    setFailed(true);
                     setSuggestions([]);
                     setIsOpen(true);
                 }
@@ -73,6 +95,11 @@ export function SearchSuggestions({
         };
     }, [value]);
 
+    function collapse() {
+        dismissed.current = true;
+        setIsOpen(false);
+        setActiveIndex(-1);
+    }
     function navigate(href: string) {
         setIsOpen(false);
         if (onNavigate) {
@@ -85,8 +112,10 @@ export function SearchSuggestions({
     function handleChange(nextValue: string) {
         generation.current += 1;
         setValue(nextValue);
-        setSuggestions([]);
-        setIsOpen(false);
+        dismissed.current = false;
+        setFailed(false);
+        setSuggestions(nextValue.trim() ? [] : popular);
+        setIsOpen(!nextValue.trim());
         setActiveIndex(-1);
         setIsLoading(false);
     }
@@ -101,18 +130,17 @@ export function SearchSuggestions({
             setIsOpen(true);
             setActiveIndex((index) => (index <= 0 ? suggestions.length - 1 : index - 1));
         } else if (event.key === "Escape") {
-            setIsOpen(false);
-            setActiveIndex(-1);
+            collapse();
         } else if (event.key === "Enter" && isOpen && activeIndex >= 0) {
             event.preventDefault();
-            navigate(suggestions[activeIndex].href);
+            if (suggestions[activeIndex]) navigate(suggestions[activeIndex].href);
         }
     }
 
     const listboxOpen = isOpen && suggestions.length > 0;
     const activeOptionId =
         listboxOpen && activeIndex >= 0
-            ? `${id}-option-${suggestions[activeIndex]?.id}`
+            ? `${id}-option-${encodeURIComponent(suggestions[activeIndex]?.id ?? "")}`
             : undefined;
 
     return (
@@ -133,11 +161,22 @@ export function SearchSuggestions({
                 aria-expanded={listboxOpen}
                 aria-controls={listboxOpen ? listboxId : undefined}
                 aria-activedescendant={activeOptionId}
+                onFocus={() => {
+                    dismissed.current = false;
+                    if (!value.trim()) {
+                        setSuggestions(popular);
+                        setIsOpen(true);
+                    } else if (suggestions.length) setIsOpen(true);
+                }}
+                onBlur={collapse}
                 onChange={(event) => handleChange(event.currentTarget.value)}
                 onKeyDown={handleKeyDown}
             />
             {isOpen && (
                 <div className={styles["search-suggestions__popup"]}>
+                    {!value.trim() && (
+                        <p className={styles["search-suggestions__status"]}>Популярные запросы</p>
+                    )}
                     {listboxOpen ? (
                         <ul
                             id={listboxId}
@@ -153,6 +192,7 @@ export function SearchSuggestions({
                                             className={styles["search-suggestions__option"]}
                                             type="button"
                                             role="option"
+                                            tabIndex={-1}
                                             aria-selected={activeIndex === index}
                                             onMouseDown={(event) => event.preventDefault()}
                                             onClick={() => navigate(suggestion.href)}
@@ -165,7 +205,11 @@ export function SearchSuggestions({
                         </ul>
                     ) : (
                         <p className={styles["search-suggestions__status"]} role="status">
-                            {isLoading ? "Ищем товары…" : "Подсказки не найдены"}
+                            {isLoading
+                                ? "Ищем товары…"
+                                : failed
+                                  ? "Подсказки недоступны. Нажмите Enter для поиска."
+                                  : "Подсказки не найдены"}
                         </p>
                     )}
                 </div>
