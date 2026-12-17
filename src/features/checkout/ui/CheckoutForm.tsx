@@ -199,14 +199,16 @@ function ReadyCheckout({ aside, options }: CheckoutFormProps) {
                             description="Оплата на сайте не списывается."
                         />
                     )}
-                    <TextArea
-                        name="comment"
-                        label="Комментарий к заказу"
-                        rows={8}
-                        maxLength={MAX_COMMENT_LENGTH}
-                        defaultValue={state.values?.comment}
-                        error={state.errors?.comment}
-                    />
+                    <div className={styles["checkout__comment"]}>
+                        <TextArea
+                            name="comment"
+                            label="Комментарий к заказу"
+                            rows={8}
+                            maxLength={MAX_COMMENT_LENGTH}
+                            defaultValue={state.values?.comment}
+                            error={state.errors?.comment}
+                        />
+                    </div>
                     <div className={styles["checkout__consent"]}>
                         <ConsentField error={state.errors?.consent} />
                         <input

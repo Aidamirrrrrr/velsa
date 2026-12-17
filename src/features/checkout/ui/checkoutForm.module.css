@@ -169,6 +169,44 @@
     width: 100%;
 }
 
+/* Подписи внутри рамок в макете 1920 px, без смены семантики полей и ошибок. */
+@media (min-width: 1920px) {
+    .checkout__row :global(.ui-field),
+    .checkout__comment :global(.ui-field) {
+        position: relative;
+    }
+
+    .checkout__row :global(.ui-field__label),
+    .checkout__comment :global(.ui-field__label) {
+        cursor: text;
+        inset-inline-start: 16px;
+        position: absolute;
+    }
+
+    .checkout__row :global(.ui-field__label) {
+        color: var(--color-neutral-main-500);
+        font-size: var(--text-caption-regular);
+        font-weight: var(--text-caption-regular--font-weight);
+        inset-block-start: 10px;
+        line-height: var(--text-caption-regular--line-height);
+    }
+
+    .checkout__row :global(.ui-field__control) {
+        min-height: 62px;
+        padding-block-start: 16px;
+    }
+
+    .checkout__comment :global(.ui-field__label) {
+        font-weight: var(--text-caption-regular--font-weight);
+        inset-block-start: 12px;
+    }
+
+    .checkout__comment :global(.ui-textarea) {
+        min-height: 345px;
+        padding-block-start: 36px;
+    }
+}
+
 @media (max-width: 1023px) {
     .checkout {
         gap: 24px;
