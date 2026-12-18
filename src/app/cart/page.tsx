@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
+import { savedStatus, SavedCartPanel } from "@/features/saved-cart";
+import { sessionDigest } from "@/shared/api/customerSession";
+import { prisma } from "@/shared/api/prisma";
 import { CartPage, getRecommendedProducts } from "@/views/cart-page";
 
 const title = "Корзина — Velsa";
@@ -23,7 +26,15 @@ export const metadata: Metadata = {
 /** Корзина: рекомендации читаются на сервере, состав приходит из localStorage. */
 export default async function CartRoute() {
     await connection();
-    const recommended = await getRecommendedProducts();
+    const [recommended, snapshot] = await Promise.all([
+        getRecommendedProducts(),
+        sessionDigest().then((hash) => savedStatus(prisma, hash)),
+    ]);
 
-    return <CartPage recommended={recommended} />;
+    return (
+        <CartPage
+            recommended={recommended}
+            saved={<SavedCartPanel key={snapshot?.tag ?? "guest"} initial={snapshot} />}
+        />
+    );
 }

@@ -3,19 +3,34 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { ProductCard, type ProductCardProduct } from "@/entities/product";
-import { Button, Icon } from "@/shared/ui";
+import { useFavoritesStore, useFavoritesHydration } from "@/features/toggle-favorite";
+import { CompareButton } from "@/features/compare";
+import { useAddProductCard } from "@/features/add-product-card";
+import { Button, Icon, Notice } from "@/shared/ui";
 
 import styles from "./ProductCarousel.module.css";
 
 type ProductCarouselProps = {
     title: string;
     products: ProductCardProduct[];
+    variant?: "default" | "home";
     className?: string;
     onAddToCart?: (productId: string, size: string) => void;
 };
 
 /** Клиентская лента серверно переданных карточек товаров. */
-export function ProductCarousel({ title, products, className, onAddToCart }: ProductCarouselProps) {
+export function ProductCarousel({
+    title,
+    products,
+    variant = "default",
+    className,
+    onAddToCart,
+}: ProductCarouselProps) {
+    const favoriteIds = useFavoritesStore((s) => s.productIds);
+    const toggle = useFavoritesStore((s) => s.toggleFavorite);
+    const add = useAddProductCard();
+    const [feedback, setFeedback] = useState("");
+    useFavoritesHydration();
     const listRef = useRef<HTMLUListElement>(null);
     const listId = useId();
     const [canScrollBack, setCanScrollBack] = useState(false);
@@ -63,7 +78,13 @@ export function ProductCarousel({ title, products, className, onAddToCart }: Pro
 
     return (
         <section
-            className={[styles["product-carousel"], className].filter(Boolean).join(" ")}
+            className={[
+                styles["product-carousel"],
+                variant === "home" && styles["product-carousel--home"],
+                className,
+            ]
+                .filter(Boolean)
+                .join(" ")}
             aria-labelledby={listId}
         >
             <div className={styles["product-carousel__header"]}>
@@ -108,13 +129,27 @@ export function ProductCarousel({ title, products, className, onAddToCart }: Pro
                     <li className={styles["product-carousel__item"]} key={product.id}>
                         <ProductCard
                             product={product}
+                            comparison={<CompareButton productId={product.id} compact />}
                             headingLevel={3}
-                            priority={index === 0}
-                            onAddToCart={onAddToCart}
+                            priority={variant !== "home" && index === 0}
+                            isFavorite={favoriteIds.includes(product.id)}
+                            onFavoriteToggle={toggle}
+                            onAddToCart={
+                                onAddToCart ??
+                                ((_, size) => {
+                                    const count = add(product, size);
+                                    setFeedback(
+                                        count
+                                            ? "В корзине: " + product.name + ", " + size
+                                            : "Проверьте размер или количество в корзине.",
+                                    );
+                                })
+                            }
                         />
                     </li>
                 ))}
             </ul>
+            {feedback && <Notice>{feedback}</Notice>}
         </section>
     );
 }

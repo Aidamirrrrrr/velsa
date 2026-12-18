@@ -2,12 +2,14 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Icon, Link, TextField } from "@/shared/ui";
+import { ConsentField, usePolicyVersion } from "@/shared/ui/consent/ConsentField";
 import { requestLogin, type MailState } from "../api/actions";
 import styles from "./Auth.module.css";
 
 type LoginProps = { mode: "local" | "yandex" | "offline" };
 
 export function LoginPanel({ mode }: LoginProps) {
+    const policyVersion = usePolicyVersion();
     const formRef = useRef<HTMLFormElement>(null);
     const [email, setEmail] = useState("");
     const [remaining, setRemaining] = useState(0);
@@ -32,7 +34,7 @@ export function LoginPanel({ mode }: LoginProps) {
         return () => clearTimeout(timer);
     }, [remaining]);
 
-    if (mode === "offline")
+    if (mode === "offline" || (mode === "yandex" && !policyVersion))
         return (
             <>
                 <Icon name="action-locked" size={32} className={styles.auth__icon} />
@@ -110,6 +112,15 @@ export function LoginPanel({ mode }: LoginProps) {
                         }
                     />
                 </div>
+            )}
+            {mode === "yandex" && (
+                <ConsentField
+                    error={
+                        !editing && state === "consent"
+                            ? "Подтвердите актуальную политику обработки данных."
+                            : undefined
+                    }
+                />
             )}
             {!editing && state === "unavailable" && (
                 <p role="alert" className={styles.auth__error}>

@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { withSqliteBusyRetry } from "@/shared/api/sqliteRetry";
 
@@ -12,13 +12,8 @@ export function createSecret() {
     return randomBytes(32).toString("base64url");
 }
 
-export function isSecret(value: unknown): value is string {
-    return typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
-}
-
-export function digest(value: string) {
-    return createHash("sha256").update(value).digest("hex");
-}
+export { isSecret, digest } from "@/shared/api/customerSession";
+import { isSecret, digest } from "@/shared/api/customerSession";
 
 /** Ограничение для всех процессов магазина работает в одной транзакции с выдачей ссылки. */
 export async function issueLink(

@@ -71,7 +71,16 @@ export function MobileMenu() {
                 </nav>
                 <div className={styles["header__mobile-contacts"]}>
                     <a className={styles["header__mobile-phone"]} href={contacts.phoneHref}>
-                        <Icon name="action-phone" size={16} />
+                        <Icon
+                            name={
+                                contacts.hasPhone
+                                    ? "action-phone"
+                                    : contacts.hasEmail
+                                      ? "other-mail"
+                                      : "action-user-check"
+                            }
+                            size={16}
+                        />
                         {contacts.phone}
                     </a>
                     <ul className={styles["header__mobile-socials"]}>

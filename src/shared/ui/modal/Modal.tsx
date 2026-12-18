@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 
 export function Modal({
     open,
@@ -8,34 +8,39 @@ export function Modal({
     onClose,
     children,
     closeLabel = "Закрыть",
+    returnFocusRef,
 }: {
     open: boolean;
     title: string;
     onClose: () => void;
     children: ReactNode;
     closeLabel?: string;
+    /** Для диалогов, открывающихся после асинхронного запроса. */
+    returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
     const dialogRef = useRef<HTMLDivElement>(null);
+    const dismiss = useEffectEvent(() => onClose());
 
     useEffect(() => {
         if (!open) return;
         const previousFocus =
-            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            returnFocusRef?.current ??
+            (document.activeElement instanceof HTMLElement ? document.activeElement : null);
         const dialog = dialogRef.current;
         const focusable = dialog?.querySelector<HTMLElement>(
-            "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
+            "button:not(:disabled), a[href], input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']):not(:disabled)",
         );
         focusable?.focus();
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === "Escape") {
                 event.stopPropagation();
-                onClose();
+                dismiss();
             }
             if (event.key === "Tab" && dialog) {
                 const items = [
                     ...dialog.querySelectorAll<HTMLElement>(
-                        "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
+                        "button:not(:disabled), a[href], input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']):not(:disabled)",
                     ),
                 ];
                 if (items.length === 0) {
@@ -59,7 +64,7 @@ export function Modal({
             document.removeEventListener("keydown", handleKeyDown);
             previousFocus?.focus();
         };
-    }, [open, onClose]);
+    }, [open, returnFocusRef]);
 
     if (!open) return null;
     return (

@@ -71,4 +71,20 @@ export const INDEXABLE_PAGES: readonly IndexablePage[] = [
         changeFrequency: "yearly",
         priority: 0.5,
     },
+    {
+        path: "/partners",
+        title: "Партнерам",
+        description:
+            "Оптовое сотрудничество с фабрикой Velsa: ассортимент матрасов, топперов и подушек собственного производства.",
+        changeFrequency: "yearly",
+        priority: 0.5,
+    },
+    {
+        path: "/designers",
+        title: "Дизайнерам",
+        description:
+            "Ассортимент матрасов Velsa для проектов дизайнеров и контакты для обсуждения сотрудничества.",
+        changeFrequency: "yearly",
+        priority: 0.5,
+    },
 ];

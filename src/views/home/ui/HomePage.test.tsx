@@ -81,16 +81,29 @@ describe("Главная страница", () => {
     it("показывает товары в секциях хитов и новинок", () => {
         renderHomePage({ hits: [hitProduct], newItems: [newProduct] });
 
-        expect(screen.getByRole("region", { name: "Хиты продаж" })).toBeInTheDocument();
+        const hits = screen.getByRole("region", { name: "Хиты продаж" });
+        expect(hits).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Матрас-хит" })).toHaveAttribute(
             "href",
             "/product/hit-mattress",
         );
-        expect(screen.getByRole("region", { name: "Новинки" })).toBeInTheDocument();
+        const newItems = screen.getByRole("region", { name: "Новинки" });
+        expect(newItems).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Новый матрас" })).toHaveAttribute(
             "href",
             "/product/new-mattress",
         );
+
+        const hitList = within(hits).getByRole("list", { name: "Хиты продаж" });
+        const newItemsList = within(newItems).getByRole("list", { name: "Новинки" });
+        const controlledLists = [
+            within(hits).getByRole("button", { name: "Прокрутить «Хиты продаж» назад" }),
+            within(hits).getByRole("button", { name: "Прокрутить «Хиты продаж» вперёд" }),
+            within(newItems).getByRole("button", { name: "Прокрутить «Новинки» назад" }),
+            within(newItems).getByRole("button", { name: "Прокрутить «Новинки» вперёд" }),
+        ].map((button) => button.getAttribute("aria-controls"));
+
+        expect(new Set(controlledLists)).toEqual(new Set([hitList.id, newItemsList.id]));
     });
 
     it("не показывает секцию, если для неё нет товаров", () => {

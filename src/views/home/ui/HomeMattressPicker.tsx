@@ -30,9 +30,14 @@ export function HomeMattressPicker() {
                         Не знаете, какой матрас выбрать?
                     </h2>
                     <p className={styles["home__picker-lead"]}>
-                        Позвоните нам или заполните форму ниже для обратного звонка. Поможем
-                        подобрать подходящий матрас под вашу кровать, вес и любимую жёсткость за
-                        пять минут. А если у вас нестандартный размер — изготовим матрас под заказ.
+                        {contacts.hasPhone
+                            ? "Позвоните"
+                            : contacts.hasEmail
+                              ? "Напишите"
+                              : "Обратитесь к"}{" "}
+                        нам или заполните форму ниже для обратного звонка. Поможем подобрать
+                        подходящий матрас под вашу кровать, вес и любимую жёсткость за пять минут. А
+                        если у вас нестандартный размер — изготовим матрас под заказ.
                     </p>
                 </div>
                 <CallbackForm
@@ -45,16 +50,15 @@ export function HomeMattressPicker() {
                             data-variant="tertiary"
                         >
                             <span className="ui-button__icon" aria-hidden="true">
-                                <Icon name="action-phone" size={24} />
+                                <Icon
+                                    name={contacts.hasPhone ? "action-phone" : "other-mail"}
+                                    size={24}
+                                />
                             </span>
-                            <span>Позвонить нам</span>
+                            <span>{contacts.hasPhone ? "Позвонить нам" : contacts.phone}</span>
                         </a>
                     }
                 />
-                <p className={styles["home__picker-policy"]}>
-                    Нажимая «Отправить», вы соглашаетесь с{" "}
-                    <a href="/privacy">политикой конфиденциальности</a>.
-                </p>
             </div>
         </section>
     );

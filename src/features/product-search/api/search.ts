@@ -15,8 +15,18 @@ export type ProductSearchData = {
 };
 
 async function findProducts(query: string, take?: number): Promise<ProductCardProduct[]> {
+    // В SQLite нет регистронезависимого LIKE для кириллицы. Ограничиваем число
+    // вариантов, но покрываем пользовательский ввод и названия вида «Вельса Классик».
+    const lower = query.toLocaleLowerCase("ru");
+    const variants = new Set([
+        query,
+        lower,
+        lower.replace(/^\p{L}/u, (c) => c.toLocaleUpperCase("ru")),
+        lower.replace(/(^|[\s-])\p{L}/gu, (c) => c.toLocaleUpperCase("ru")),
+        query.toLocaleUpperCase("ru"),
+    ]);
     const products = await prisma.product.findMany({
-        where: buildProductSearchWhere(query),
+        where: { OR: [...variants].map(buildProductSearchWhere) },
         include: { variants: true },
         ...(take === undefined ? {} : { take }),
     });

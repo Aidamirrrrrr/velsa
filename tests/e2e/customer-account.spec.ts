@@ -1,25 +1,10 @@
-import { createHash, randomUUID } from "node:crypto";
-import { readFile, unlink } from "node:fs/promises";
-import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { readLetter } from "./helpers/localLogin";
+
 import { expect, test, type Page } from "@playwright/test";
 
 // Не сохраняем одноразовые ссылки и cookie даже для тестовых адресов.
 test.use({ trace: "off" });
-
-async function readLetter(email: string, baseURL: string | undefined) {
-    const hash = createHash("sha256").update(email).digest("hex");
-    const file = join(process.cwd(), ".next", "local-auth-mail", hash + ".html");
-    const html = await readFile(file, "utf8");
-    await unlink(file);
-    const href = html.match(/<a href="([^"]+)"/)?.[1];
-    if (!href) throw new Error("Письмо не содержит кнопку входа");
-    const link = new URL(href);
-    expect(link.origin).toBe(baseURL);
-    expect(link.pathname).toBe("/login/confirm");
-    expect(link.search).toBe("");
-    expect(link.hash.length).toBe(44);
-    return link;
-}
 
 async function fits(page: Page) {
     const overflow = await page.evaluate(async () => {
@@ -148,4 +133,23 @@ test("Чужой браузер не расходует ссылку и може
     await expect(page).toHaveURL(/\/login\/confirm$/);
     await page.getByRole("button", { name: "Подтвердить вход" }).click();
     await expect(page).toHaveURL(/\/account$/);
+});
+
+test("Подтверждение входа недоступно до выполнения клиентского кода", async ({
+    browser,
+    baseURL,
+}) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+    try {
+        await page.goto("/login/confirm#local-synthetic-example");
+        await expect(page.getByRole("button", { name: "Подтвердить вход" })).toBeDisabled();
+        await expect(
+            page.getByText("Для подтверждения включите JavaScript", { exact: false }),
+        ).toBeVisible();
+        expect((await page.context().cookies()).some((c) => c.name === "velsa-session")).toBe(
+            false,
+        );
+    } finally {
+        await page.close();
+    }
 });

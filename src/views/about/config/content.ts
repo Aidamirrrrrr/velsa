@@ -12,11 +12,15 @@ const DEPARTMENT_MESSENGERS: readonly IconName[] = ["social-max", "social-tg", "
 
 /** Контакты отдела: телефон, мессенджеры и почта в порядке макета. */
 export const aboutContactLinks: readonly AboutContactLink[] = [
-    { href: contacts.phoneHref, label: contacts.phone, icon: "action-phone" },
+    ...(contacts.hasPhone
+        ? [{ href: contacts.phoneHref, label: contacts.phone, icon: "action-phone" as const }]
+        : []),
     ...socialLinks
         .filter((link) => DEPARTMENT_MESSENGERS.includes(link.icon))
         .map(({ href, label, icon }) => ({ href, label, icon })),
-    { href: contacts.emailHref, label: contacts.email, icon: "other-mail" },
+    ...(contacts.hasEmail
+        ? [{ href: contacts.emailHref, label: contacts.email, icon: "other-mail" as const }]
+        : []),
 ];
 
 /**
@@ -44,6 +48,7 @@ export const aboutContent = {
             label: "Смотреть сертификаты",
             hint: "Сертификаты соответствия на матрасы, топперы и подушки предоставляем по запросу.",
             emailLabel: contacts.email,
+            hasEmail: contacts.hasEmail,
             emailHref: contacts.emailHref,
         },
     },
