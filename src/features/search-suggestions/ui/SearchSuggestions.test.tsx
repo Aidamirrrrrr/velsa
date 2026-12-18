@@ -20,6 +20,29 @@ describe("SearchSuggestions", () => {
         );
     });
 
+    it("показывает подборку до ввода, управляется клавиатурой и не перехватывает Tab", () => {
+        const navigate = vi.fn();
+        render(<SearchSuggestions id="site-search" onNavigate={navigate} />);
+        const search = screen.getByRole("combobox");
+        fireEvent.focus(search);
+        expect(screen.getByText("Популярные запросы")).toBeVisible();
+        expect(screen.getAllByRole("option")).toHaveLength(5);
+        expect(fetch).not.toHaveBeenCalled();
+        fireEvent.keyDown(search, { key: "ArrowDown" });
+        fireEvent.keyDown(search, { key: "Enter" });
+        expect(navigate).toHaveBeenCalledWith("/search?q=" + encodeURIComponent("Пружинные"));
+        fireEvent.focus(search);
+        fireEvent.blur(search);
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
+    it("закрытый запрос не открывает меню после ответа", async () => {
+        render(<SearchSuggestions id="site-search" />);
+        const input = screen.getByRole("combobox");
+        fireEvent.change(input, { target: { value: "Вельса" } });
+        fireEvent.keyDown(input, { key: "Escape" });
+        await act(async () => vi.advanceTimersByTimeAsync(300));
+        expect(screen.queryByRole("listbox")).toBeNull();
+    });
     it("exposes a labelled combobox and listbox options", async () => {
         render(<SearchSuggestions id="site-search" />);
         const input = screen.getByRole("combobox", { name: "Поиск по сайту" });

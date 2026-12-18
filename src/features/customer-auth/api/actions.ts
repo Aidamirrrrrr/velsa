@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { acceptedVersion } from "@/shared/api/legal";
 import { prisma } from "@/shared/api/prisma";
 import { normalizeEmail } from "./config";
 import { BROWSER_COOKIE, SESSION_COOKIE, cookieOptions, trustedRequest } from "./identity";
@@ -18,7 +19,7 @@ import {
     SESSION_LIFETIME,
 } from "./session";
 
-export type MailState = "idle" | "sent" | "invalid" | "unavailable";
+export type MailState = "idle" | "sent" | "invalid" | "consent" | "unavailable";
 export type NameState = "idle" | "saved" | "invalid" | "unavailable";
 
 export async function requestLogin(_previous: MailState, form: FormData): Promise<MailState> {
@@ -27,6 +28,7 @@ export async function requestLogin(_previous: MailState, form: FormData): Promis
     if (!(form instanceof FormData)) return "invalid";
     const email = normalizeEmail(form.get("email"));
     if (!email) return "invalid";
+    if (config.transport === "yandex" && !acceptedVersion(form)) return "consent";
     const jar = await cookies();
     const existing = jar.get(BROWSER_COOKIE)?.value;
     const browser = isSecret(existing) ? existing : createSecret();

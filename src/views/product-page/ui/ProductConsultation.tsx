@@ -17,9 +17,13 @@ export function ProductConsultation() {
                         Нужна помощь в выборе матраса?
                     </h2>
                     <p className={styles["consultation__lead"]}>
-                        Позвоните нам по телефону:{" "}
+                        {contacts.hasPhone
+                            ? "Позвоните нам по телефону: "
+                            : contacts.hasEmail
+                              ? "Напишите нам: "
+                              : ""}
                         <a className={styles["consultation__phone"]} href={contacts.phoneHref}>
-                            {contacts.phone}
+                            {contacts.hasPhone ? contacts.phone : contacts.email}
                         </a>
                     </p>
                 </div>
@@ -27,10 +31,6 @@ export function ProductConsultation() {
                     Или оставьте свой номер телефона и наш специалист вам перезвонит:
                 </p>
                 <CallbackForm source="product" />
-                <p className={styles["consultation__policy"]}>
-                    Нажимая «Отправить», вы соглашаетесь с{" "}
-                    <a href="/privacy">политикой конфиденциальности</a>.
-                </p>
             </div>
         </section>
     );

@@ -27,9 +27,13 @@ export function ConsultationSection() {
                         Есть вопросы?
                     </h2>
                     <p className={styles.catalog__consultationLead}>
-                        Позвоните нам по телефону:{" "}
+                        {contacts.hasPhone
+                            ? "Позвоните нам по телефону: "
+                            : contacts.hasEmail
+                              ? "Напишите нам: "
+                              : ""}
                         <a className={styles.catalog__phone} href={contacts.phoneHref}>
-                            {contacts.phone}
+                            {contacts.hasPhone ? contacts.phone : contacts.email}
                         </a>
                     </p>
                 </div>
@@ -37,10 +41,6 @@ export function ConsultationSection() {
                     Или оставьте свой номер телефона и наш специалист вам перезвонит:
                 </p>
                 <CallbackForm />
-                <p className={styles.catalog__policy}>
-                    Нажимая «Отправить», вы соглашаетесь с{" "}
-                    <a href="/privacy">политикой конфиденциальности</a>.
-                </p>
             </div>
         </section>
     );

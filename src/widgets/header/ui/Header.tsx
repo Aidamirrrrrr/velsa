@@ -5,6 +5,7 @@ import { Icon, Logo, SectionLink } from "@/shared/ui";
 
 import { topLinks } from "../config/navigation";
 import { ActionLink } from "./ActionLink";
+import { CompareLink } from "./CompareLink";
 import { CartLink } from "./CartLink";
 import { CatalogMenu } from "./CatalogMenu";
 import { MobileMenu } from "./MobileMenu";
@@ -37,13 +38,21 @@ export function Header() {
                         </ul>
                     </nav>
                     <div className={styles.header__contacts}>
-                        <a href={contacts.emailHref} className={styles.header__contact}>
-                            {contacts.email}
-                        </a>
-                        <span className={styles.header__divider} aria-hidden="true" />
-                        <a href={contacts.phoneHref} className={styles.header__contact}>
-                            {contacts.phone}
-                        </a>
+                        {(contacts.hasEmail || !contacts.hasPhone) && (
+                            <a href={contacts.emailHref} className={styles.header__contact}>
+                                {contacts.email}
+                            </a>
+                        )}
+                        {contacts.hasPhone && (
+                            <>
+                                {contacts.hasEmail && (
+                                    <span className={styles.header__divider} aria-hidden="true" />
+                                )}
+                                <a href={contacts.phoneHref} className={styles.header__contact}>
+                                    {contacts.phone}
+                                </a>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>
@@ -65,6 +74,7 @@ export function Header() {
                             label="Избранное"
                             icon="action-heart-outline"
                         />
+                        <CompareLink />
                         <CartLink />
                         <ActionLink href="/login" label="Войти" icon="action-person-user-outline" />
                     </nav>
@@ -87,6 +97,7 @@ export function Header() {
                             icon="action-heart-outline"
                             compact
                         />
+                        <CompareLink compact />
                         <CartLink compact />
                         <MobileMenu />
                     </div>

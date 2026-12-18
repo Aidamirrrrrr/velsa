@@ -26,8 +26,8 @@ describe("SearchResultsPage", () => {
         expect(
             screen.getByRole("heading", { level: 2, name: "Вельса Классик" }).querySelector("a"),
         ).toHaveAttribute("href", "/product/velsa-classic");
-        expect(screen.queryByRole("button", { name: "Добавить в избранное" })).toBeNull();
-        expect(screen.queryByRole("button", { name: "В корзину" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Добавить в избранное" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "В корзину" })).toBeEnabled();
     });
 
     it("объясняет пустой запрос", () => {

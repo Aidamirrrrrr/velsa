@@ -22,7 +22,9 @@ describe("Модальное окно", () => {
         const user = userEvent.setup();
         render(
             <Modal open title="Окно" onClose={() => undefined}>
+                <input type="hidden" name="draft" />
                 <button type="button">Продолжить</button>
+                <button disabled>Недоступно</button>
             </Modal>,
         );
         const closeButton = screen.getByRole("button", { name: "Закрыть" });

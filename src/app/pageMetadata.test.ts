@@ -9,6 +9,8 @@ const modules: Record<string, () => Promise<{ metadata: import("next").Metadata 
     "/about": () => import("./about/page"),
     "/delivery": () => import("./delivery/page"),
     "/warranty": () => import("./warranty/page"),
+    "/partners": () => import("./partners/page"),
+    "/designers": () => import("./designers/page"),
 };
 
 describe("метаданные индексируемых страниц", () => {

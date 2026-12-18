@@ -14,3 +14,7 @@ export type { BreadcrumbsProps } from "./breadcrumbs";
 export { Logo } from "./logo";
 export type { LogoProps } from "./logo";
 export type { IconName, IconProps } from "./icon";
+export { PhoneField } from "./fields/PhoneField";
+
+export { Notice } from "./feedback/Notice";
+export { Tabs } from "./navigation/Tabs";

@@ -29,7 +29,13 @@ test.describe("Результаты поиска", () => {
     });
 
     test("ищет по названию категории, описанию и жёсткости", async ({ page }) => {
-        for (const query of ["Пружинные", "независимом пружинном блоке", "Средняя"]) {
+        for (const query of [
+            "Пружинные",
+            "независимом пружинном блоке",
+            "Средняя",
+            "вельса классик",
+            "ВЕЛЬСА КЛАССИК",
+        ]) {
             await page.goto(`/search?q=${encodeURIComponent(query)}`);
 
             await expect(
@@ -93,3 +99,48 @@ for (const width of [1920, 768, 375]) {
         expect(overflow).toBeLessThanOrEqual(1);
     });
 }
+
+test("Подборка, фильтры, сброс и сортировка сохраняют запрос", async ({ page }) => {
+    await page.goto("/");
+    const field = page
+        .getByRole("banner")
+        .getByRole("combobox", { name: "Поиск по сайту" })
+        .first();
+    await field.focus();
+    await expect(page.getByText("Популярные запросы")).toBeVisible();
+    await field.press("ArrowDown");
+    await field.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("Пружинные");
+    const filters = page.getByRole("form", { name: "Фильтры поиска" });
+    await filters.getByLabel("Цена до, ₽").fill("1");
+    await filters.getByLabel("Наличие").selectOption("in_stock");
+    await filters.getByLabel("Сортировка").selectOption("cheaper");
+    await filters.getByRole("button", { name: "Применить" }).click();
+    await expect(page.getByText("С выбранными фильтрами товары не найдены.")).toBeVisible();
+    await expect(filters.getByLabel("Сортировка")).toHaveValue("cheaper");
+    await filters.getByRole("link", { name: "Сбросить" }).click();
+    await expect(page.getByRole("list", { name: "Найденные товары" })).toBeVisible();
+    await expect(
+        page.getByRole("main").getByRole("combobox", { name: "Поиск по сайту" }),
+    ).toHaveValue("Пружинные");
+});
+test("Поиск, избранное и корзина работают с одной карточкой", async ({ page }) => {
+    await page.goto("/search?q=Вельса%20Классик");
+    const result = page
+        .getByRole("list", { name: "Найденные товары" })
+        .getByRole("article")
+        .filter({ has: page.getByRole("link", { name: "Вельса Классик", exact: true }) });
+    await result.getByRole("button", { name: "Добавить в избранное" }).click();
+    await expect(result.getByRole("button", { name: "Убрать из избранного" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+    );
+    await page.goto("/favorites");
+    const card = page.getByRole("article").filter({ hasText: "Вельса Классик" });
+    await card.getByRole("button", { name: "В корзину" }).click();
+    await page.getByRole("link", { name: "Корзина, товаров: 1" }).click();
+    await expect(page.getByRole("checkbox", { name: /Выбрать Вельса Классик/ })).toBeChecked();
+    await page.getByRole("button", { name: /Убрать из избранного: Вельса Классик/ }).click();
+    await page.goto("/favorites");
+    await expect(page.getByRole("heading", { name: "В избранном пока нет товаров" })).toBeVisible();
+});

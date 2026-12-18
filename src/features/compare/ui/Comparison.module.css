@@ -1,0 +1,39 @@
+.compare__compact[data-size="small"] {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    min-width: 32px;
+    min-height: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--color-shades-main-white);
+    color: var(--color-neutral-main-700);
+}
+.compare__action[data-size="small"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: start;
+    justify-self: start;
+}
+.compare__compact[aria-pressed="true"],
+.compare__action[aria-pressed="true"] {
+    color: var(--color-primary-main-500);
+}
+.compare__notice {
+    pointer-events: none;
+    position: fixed;
+    z-index: 90;
+    inset-inline-end: clamp(16px, 4vw, 48px);
+    inset-block-end: calc(96px + env(safe-area-inset-bottom));
+    background: var(--color-neutral-main-900);
+    color: var(--color-shades-main-white);
+    padding: 16px 20px;
+    max-width: min(360px, calc(100vw - 32px));
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 14%);
+    font-size: var(--text-paragraph-p3-regular);
+    line-height: 1.55;
+}

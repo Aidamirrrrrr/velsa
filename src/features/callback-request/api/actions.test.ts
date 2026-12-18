@@ -25,6 +25,7 @@ function callbackForm(overrides: Record<string, string> = {}) {
     data.set("name", "Анна");
     data.set("phone", "+7 900 123-45-67");
     data.set("consent", "on");
+    data.set("policyVersion", "isolated-fixture");
 
     for (const [key, value] of Object.entries(overrides)) {
         data.set(key, value);
@@ -35,6 +36,7 @@ function callbackForm(overrides: Record<string, string> = {}) {
 
 describe("requestCallback", () => {
     beforeEach(() => {
+        vi.stubEnv("VELSA_TEST_FORMS", "isolated");
         create.mockReset();
         allowRequest.mockReset();
         create.mockResolvedValue({});
@@ -54,8 +56,78 @@ describe("requestCallback", () => {
                 phone: "79001234567",
                 consent: true,
                 source: "home",
+                company: null,
+                email: null,
             }),
         });
+    });
+
+    it("сохраняет нормализованные корпоративные контакты и источник B2B", async () => {
+        const result = await requestCallback(
+            initialCallbackState,
+            callbackForm({
+                source: "partners",
+                company: "  ООО Вельса  ",
+                email: "  SALES@VELSA.RU ",
+            }),
+        );
+
+        expect(result.status).toBe("success");
+        expect(create).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                source: "partners",
+                company: "ООО Вельса",
+                email: "sales@velsa.ru",
+            }),
+        });
+    });
+
+    it("разделяет дедупликацию по источнику B2B-заявки", async () => {
+        const now = vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+
+        try {
+            await requestCallback(initialCallbackState, callbackForm({ source: "home" }));
+            await requestCallback(
+                initialCallbackState,
+                callbackForm({
+                    source: "partners",
+                    company: "ООО Вельса",
+                    email: "partners@velsa.ru",
+                }),
+            );
+            await requestCallback(
+                initialCallbackState,
+                callbackForm({
+                    source: "designers",
+                    company: "Студия",
+                    email: "designers@velsa.ru",
+                }),
+            );
+
+            const dedupeKeys = create.mock.calls.map(([input]) => input.data.dedupeKey);
+            expect(new Set(dedupeKeys).size).toBe(3);
+        } finally {
+            now.mockRestore();
+        }
+    });
+
+    it("возвращает введённые B2B-контакты при ошибке валидации", async () => {
+        const result = await requestCallback(
+            initialCallbackState,
+            callbackForm({
+                source: "partners",
+                company: "ООО Вельса",
+                email: "invalid",
+            }),
+        );
+
+        expect(result.status).toBe("error");
+        expect(result.errors?.email).toBeDefined();
+        expect(result.values).toMatchObject({
+            company: "ООО Вельса",
+            email: "invalid",
+        });
+        expect(create).not.toHaveBeenCalled();
     });
 
     it("сохраняет заявку со страницы товара с источником product", async () => {
