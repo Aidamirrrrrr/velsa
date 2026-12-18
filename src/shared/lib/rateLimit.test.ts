@@ -1,73 +1,59 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { createRateLimiter, getClientKey, limitRequest, tooManyRequests } from "./rateLimit";
+import { createRateLimiter, limitRequest, tooManyRequests } from "./rateLimit";
 
 describe("createRateLimiter", () => {
-    it("отклоняет запросы сверх лимита и сообщает время ожидания", () => {
+    it("пропускает действия в пределах лимита и блокирует сверх него", () => {
+        const limiter = createRateLimiter({ windowMs: 1000, max: 2 });
+        expect(limiter.allow("ip", 0)).toBe(true);
+        expect(limiter.allow("ip", 10)).toBe(true);
+        expect(limiter.allow("ip", 20)).toBe(false);
+    });
+
+    it("считает ключи отдельно и освобождает окно со временем", () => {
+        const limiter = createRateLimiter({ windowMs: 1000, max: 1 });
+        expect(limiter.allow("a", 0)).toBe(true);
+        expect(limiter.allow("b", 0)).toBe(true);
+        expect(limiter.allow("a", 500)).toBe(false);
+        expect(limiter.allow("a", 1001)).toBe(true);
+    });
+
+    it("сбрасывает счётчики", () => {
+        const limiter = createRateLimiter({ windowMs: 1000, max: 1 });
+        limiter.allow("ip", 0);
+        limiter.reset();
+        expect(limiter.allow("ip", 1)).toBe(true);
+    });
+
+    it("сообщает время ожидания при отказе", () => {
         const limiter = createRateLimiter({ windowMs: 60_000, max: 2 });
         expect(limiter.check("a", 1_000).allowed).toBe(true);
         expect(limiter.check("a", 11_000).allowed).toBe(true);
         expect(limiter.check("a", 21_000)).toEqual({ allowed: false, retryAfterSeconds: 40 });
     });
 
-    it("не смешивает ключи", () => {
-        const limiter = createRateLimiter({ windowMs: 60_000, max: 1 });
-        limiter.check("a", 0);
-        expect(limiter.check("a", 1).allowed).toBe(false);
-        expect(limiter.check("b", 1).allowed).toBe(true);
-    });
-
-    it("принимает запросы после окна", () => {
-        const limiter = createRateLimiter({ windowMs: 1_000, max: 1 });
-        limiter.check("a", 0);
-        expect(limiter.check("a", 999).allowed).toBe(false);
-        expect(limiter.check("a", 1_000).allowed).toBe(true);
-    });
-
-    it("вычищает устаревшие ключи при превышении maxKeys", () => {
-        const limiter = createRateLimiter({ windowMs: 1_000, max: 1, maxKeys: 2 });
-        limiter.check("a", 0);
-        limiter.check("b", 0);
-        limiter.check("c", 5_000);
-        // после очистки a и b снова получают свободный слот
-        expect(limiter.check("a", 5_001).allowed).toBe(true);
-    });
-});
-
-describe("жёсткий предел ключей", () => {
-    it("не даёт карте расти и вытесняет самые старые ключи", () => {
+    it("не хранит больше maxKeys ключей даже при свежих записях", () => {
         const limiter = createRateLimiter({ windowMs: 60_000, max: 1, maxKeys: 10 });
-        for (let index = 0; index < 11; index += 1) limiter.check(`k${index}`, index);
-        // k0..k1 вытеснены (остаётся 9 ключей), k10 помнится, k5 помнится
-        expect(limiter.check("k0", 20).allowed).toBe(true);
-        expect(limiter.check("k10", 21).allowed).toBe(false);
-        expect(limiter.check("k5", 22).allowed).toBe(false);
+        for (let index = 0; index < 100; index += 1) limiter.check(`ip-${index}`, index);
+        // самые старые ключи вытеснены и снова получают слот, свежие остаются под лимитом
+        expect(limiter.check("ip-0", 200).allowed).toBe(true);
+        expect(limiter.check("ip-99", 200).allowed).toBe(false);
     });
 });
 
-describe("getClientKey и ответ 429", () => {
-    it("берёт первый адрес X-Forwarded-For, затем X-Real-IP, иначе local", () => {
-        expect(getClientKey(new Headers({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }))).toBe(
-            "1.1.1.1",
-        );
-        expect(getClientKey(new Headers({ "x-real-ip": "3.3.3.3" }))).toBe("3.3.3.3");
-        expect(getClientKey(new Headers())).toBe("local");
-    });
-
-    it("отвечает 429 с Retry-After и no-store", () => {
+describe("ответ 429", () => {
+    it("отвечает 429 с Retry-After, no-store и noindex", () => {
         const response = tooManyRequests(7);
         expect(response.status).toBe(429);
         expect(response.headers.get("Retry-After")).toBe("7");
         expect(response.headers.get("Cache-Control")).toBe("no-store");
+        expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     });
 
     it("limitRequest возвращает null в пределах лимита и 429 после", () => {
         const limiter = createRateLimiter({ windowMs: 60_000, max: 1 });
-        const request = new Request("https://velsa.test/api", {
-            headers: { "x-forwarded-for": "9.9.9.9" },
-        });
-        expect(limitRequest(limiter, request)).toBeNull();
-        expect(limitRequest(limiter, request)?.status).toBe(429);
+        expect(limitRequest(limiter, "9.9.9.9")).toBeNull();
+        expect(limitRequest(limiter, "9.9.9.9")?.status).toBe(429);
     });
 });

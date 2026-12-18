@@ -5,13 +5,14 @@ import { formatPrice } from "@/shared/lib/format";
 import styles from "./CartPage.module.css";
 
 type CartSummaryProps = {
+    href: string;
     total: number;
     count: number;
     hasSelected: boolean;
 };
 
 /** Итог корзины и переход к оформлению. */
-export function CartSummary({ total, count, hasSelected }: CartSummaryProps) {
+export function CartSummary({ href, total, count, hasSelected }: CartSummaryProps) {
     return (
         <aside className={styles["cart__summary"]} aria-labelledby="cart-summary-title">
             <div className={styles["cart__summary-total"]}>
@@ -29,7 +30,7 @@ export function CartSummary({ total, count, hasSelected }: CartSummaryProps) {
             </p>
 
             {hasSelected ? (
-                <NextLink href="/checkout" className={styles["cart__checkout"]}>
+                <NextLink href={href} className={styles["cart__checkout"]}>
                     Перейти к оформлению
                 </NextLink>
             ) : (

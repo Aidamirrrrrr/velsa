@@ -9,8 +9,33 @@ test.describe("Оболочка сайта", () => {
         await expect(page.getByRole("contentinfo")).toBeVisible();
         await expect(page.getByRole("link", { name: "Velsa — на главную" }).first()).toBeVisible();
         await expect(page.getByRole("link", { name: "Доставка и оплата" }).first()).toBeVisible();
-        await expect(page.getByRole("link", { name: /Политика конфиденциальности/ })).toBeVisible();
+        for (const landmark of ["main", "contentinfo"] as const) {
+            const policy = page
+                .getByRole(landmark)
+                .getByRole("link", { name: /Политика конфиденциальности/ });
+            await expect(policy).toBeVisible();
+            await expect(policy).toHaveAttribute("href", "/privacy");
+        }
         await expect(page.getByRole("link", { name: "К содержимому" })).toBeAttached();
+    });
+
+    test("шапка Full HD сохраняет высоту и отступ поиска по макету", async ({ page }) => {
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await page.goto("/");
+        await page.evaluate(() => document.fonts.ready);
+
+        const banner = page.getByRole("banner");
+        const [header, catalog, search] = await Promise.all([
+            banner.boundingBox(),
+            banner.getByRole("button", { name: "Каталог" }).boundingBox(),
+            banner.getByRole("search").boundingBox(),
+        ]);
+        if (!header || !catalog || !search) throw new Error("Не видны элементы шапки");
+
+        // Full HD, Figma 1817:38326: две полосы 44 и 104 px, затем разделитель.
+        expect.soft(header.height).toBeCloseTo(149, 0);
+        expect.soft(search.y + search.height / 2 - header.y).toBeCloseTo(96, 0);
+        expect.soft(search.x - catalog.x - catalog.width).toBeCloseTo(12, 0);
     });
 
     test("skip-link переводит фокус к содержимому", async ({ page }) => {
@@ -66,6 +91,28 @@ test.describe("Оболочка сайта", () => {
         await expect(page).toHaveURL(/\/search\?q=%D0%BC%D0%B0%D1%82%D1%80%D0%B0%D1%81$/);
     });
 });
+
+for (const [width, height, gutter] of [
+    [768, 85, 36],
+    [375, 57, 16],
+] as const) {
+    test(`шапка на ${width} px выравнивает логотип и меню по макету`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/");
+
+        const banner = page.getByRole("banner");
+        const [header, logo, menu] = await Promise.all([
+            banner.boundingBox(),
+            banner.getByRole("link", { name: "Velsa — на главную" }).boundingBox(),
+            banner.getByRole("button", { name: "Меню" }).boundingBox(),
+        ]);
+        if (!header || !logo || !menu) throw new Error("Не видны элементы компактной шапки");
+
+        expect.soft(header.height).toBe(height);
+        expect.soft(logo.x).toBe(gutter);
+        expect.soft(width - menu.x - menu.width).toBe(gutter);
+    });
+}
 
 test.describe("Мобильная оболочка", () => {
     test.use({ viewport: { width: 375, height: 812 } });

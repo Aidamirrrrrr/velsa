@@ -32,6 +32,7 @@ export const footerSections: FooterSection[] = [
         links: [
             { href: "/delivery", label: "Доставка и оплата" },
             { href: "/warranty", label: "Гарантия" },
+            { href: "/compare", label: "Сравнение товаров" },
         ],
     },
     {
@@ -50,5 +51,6 @@ export const legalLinks: FooterLink[] = [
         label: "Политика конфиденциальности и согласие на обработку персональных данных",
     },
     { href: "/offer", label: "Оферта" },
+    { href: "/legal", label: "Документы и реквизиты" },
     { href: "/sitemap.xml", label: "Карта сайта" },
 ];

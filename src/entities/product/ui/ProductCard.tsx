@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button, Icon, Link } from "@/shared/ui";
 
@@ -49,6 +49,7 @@ export type ProductCardProps = {
     defaultSize?: string;
     isFavorite?: boolean;
     showActions?: boolean;
+    comparison?: ReactNode;
     /** Оставляет ссылку доступной, пока выбор размера и действия не готовы. */
     controlsDisabled?: boolean;
     onSizeChange?: (size: string) => void;
@@ -65,6 +66,7 @@ export function ProductCard({
     defaultSize,
     isFavorite = true,
     showActions = true,
+    comparison,
     controlsDisabled = false,
     onSizeChange,
     onFavoriteToggle,
@@ -114,6 +116,7 @@ export function ProductCard({
                         ))}
                     </ul>
                 )}
+                {showActions && comparison}
             </div>
 
             <div className={styles["product-card__content"]}>

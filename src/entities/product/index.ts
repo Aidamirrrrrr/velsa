@@ -15,3 +15,4 @@ export type {
     ProductCardProps,
     ProductCardSize,
 } from "./ui/ProductCard";
+export { CategoryTiles } from "./ui/CategoryTiles";

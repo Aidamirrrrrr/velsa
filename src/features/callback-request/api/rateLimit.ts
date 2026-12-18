@@ -18,7 +18,7 @@ const limiter = createRateLimiter({
  * а при горизонтальном масштабировании его заменит общий лимитер.
  */
 export function allowCallbackRequest(ip: string, now = Date.now()): boolean {
-    return limiter.check(ip, now).allowed;
+    return limiter.allow(ip, now);
 }
 
 /** Сбрасывает ограничения; используется в тестах. */

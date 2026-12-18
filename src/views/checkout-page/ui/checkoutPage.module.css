@@ -1,0 +1,115 @@
+/* Страница оформления: 1817:38326. Ссылка назад → 40 → h1 → 36 → контент. */
+
+.checkout-page {
+    --checkout-gutter: 75px;
+
+    background: var(--color-neutral-main-50);
+    color: var(--color-neutral-main-800);
+    font-family: var(--font-inter-family);
+}
+
+.checkout-page__container {
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-width: 1920px;
+    padding: 24px var(--checkout-gutter) 110px;
+}
+
+.checkout-page__title {
+    font-size: var(--text-heading-h4-semibold);
+    font-weight: var(--text-heading-h4-semibold--font-weight);
+    letter-spacing: var(--text-heading-h4-semibold--letter-spacing);
+    line-height: var(--text-heading-h4-semibold--line-height);
+    margin: 40px 0 36px;
+}
+
+/* Блок «Как совершить покупку»: Secondary/Main_50, рамка Neutral/Main_100. */
+.checkout-page__help {
+    background: var(--color-secondary-main-50);
+    border: 1px solid var(--color-neutral-main-100);
+    border-radius: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 30px;
+}
+
+.checkout-page__help-title {
+    font-size: var(--text-paragraph-p3-semibold);
+    font-weight: var(--text-paragraph-p3-semibold--font-weight);
+    letter-spacing: var(--text-paragraph-p3-semibold--letter-spacing);
+    line-height: var(--text-paragraph-p3-semibold--line-height);
+    margin: 0;
+}
+
+.checkout-page__help-list {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-paragraph-p3-regular);
+    gap: 20px;
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    margin: 0;
+    padding-left: 1.25em;
+}
+
+@media (max-width: 1919px) {
+    .checkout-page {
+        --checkout-gutter: 40px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .checkout-page__title {
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+        margin: 32px 0 28px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .checkout-page {
+        --checkout-gutter: 36px;
+    }
+
+    .checkout-page__title {
+        margin: 30px 0 24px;
+    }
+
+    .checkout-page__help {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .checkout-page {
+        --checkout-gutter: 16px;
+    }
+
+    .checkout-page__container {
+        padding-bottom: 48px;
+        padding-top: 16px;
+    }
+
+    .checkout-page__title {
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+        margin: 16px 0 22px;
+    }
+
+    .checkout-page__help {
+        padding: 24px;
+    }
+
+    .checkout-page__help-list {
+        font-size: var(--text-caption-regular);
+        letter-spacing: var(--text-caption-regular--letter-spacing);
+        line-height: var(--text-caption-regular--line-height);
+        padding-left: 1.5em;
+    }
+}

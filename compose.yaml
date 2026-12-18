@@ -15,6 +15,11 @@ services:
         build:
             context: .
             target: runner
+            args:
+                NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+                NEXT_PUBLIC_VELSA_PHONE: ${NEXT_PUBLIC_VELSA_PHONE:-}
+                NEXT_PUBLIC_VELSA_EMAIL: ${NEXT_PUBLIC_VELSA_EMAIL:-}
+                NEXT_PUBLIC_VELSA_SOCIALS: ${NEXT_PUBLIC_VELSA_SOCIALS:-}
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -23,6 +28,19 @@ services:
             HOSTNAME: 0.0.0.0
             NODE_ENV: production
             PORT: 3000
+            CI: ${CI:-}
+            VELSA_PRIVACY_JSON: ${VELSA_PRIVACY_JSON:-}
+            VELSA_OFFER_JSON: ${VELSA_OFFER_JSON:-}
+            VELSA_TERMS_JSON: ${VELSA_TERMS_JSON:-}
+            VELSA_COOKIES_JSON: ${VELSA_COOKIES_JSON:-}
+            VELSA_RETURNS_JSON: ${VELSA_RETURNS_JSON:-}
+            VELSA_DETAILS_JSON: ${VELSA_DETAILS_JSON:-}
+            VELSA_CHECKOUT_OPTIONS: ${VELSA_CHECKOUT_OPTIONS:-}
+            VELSA_STAFF_DIRECTORY: ${VELSA_STAFF_DIRECTORY:-}
+            VELSA_AUTH_ORIGIN: ${VELSA_AUTH_ORIGIN:-}
+            VELSA_SMTP_USER: ${VELSA_SMTP_USER:-}
+            VELSA_SMTP_APP_PASSWORD: ${VELSA_SMTP_APP_PASSWORD:-}
+            VELSA_TRUST_EDGE: ${VELSA_TRUST_EDGE:-}
         ports:
             - "127.0.0.1:${PORT:-3000}:3000"
         volumes:

@@ -1,3 +1,4 @@
+import { getRequestClientIp } from "@/shared/api/clientAddress";
 import { createRateLimiter, limitRequest } from "@/shared/lib/rateLimit";
 import { getFavoriteProducts } from "@/views/favorites";
 
@@ -15,7 +16,7 @@ function badRequest(): Response {
 
 /** Возвращает данные существующих товаров для переданного локального списка ID. */
 export async function POST(request: Request): Promise<Response> {
-    const limited = limitRequest(limiter, request);
+    const limited = limitRequest(limiter, getRequestClientIp(request));
     if (limited) return limited;
 
     let body: string;

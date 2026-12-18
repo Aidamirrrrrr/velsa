@@ -2,6 +2,7 @@ import {
     getProductSearchSuggestions,
     normalizeSearchSuggestionQuery,
 } from "@/features/product-search";
+import { getRequestClientIp } from "@/shared/api/clientAddress";
 import { createRateLimiter, limitRequest } from "@/shared/lib/rateLimit";
 
 const HEADERS = {
@@ -18,7 +19,7 @@ function jsonResponse(body: unknown): Response {
 
 /** Возвращает ограниченные публичные подсказки для поиска в шапке. */
 export async function GET(request: Request): Promise<Response> {
-    const limited = limitRequest(limiter, request);
+    const limited = limitRequest(limiter, getRequestClientIp(request));
     if (limited) return limited;
 
     const values = new URL(request.url).searchParams.getAll("q");
