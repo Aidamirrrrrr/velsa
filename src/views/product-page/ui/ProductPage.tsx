@@ -68,9 +68,16 @@ export function ProductPage({ data }: ProductPageProps) {
                                 <a
                                     className={styles["product__help-link"]}
                                     href={contacts.phoneHref}
-                                    aria-label={`Позвонить: ${contacts.phone}`}
+                                    aria-label={
+                                        contacts.hasPhone
+                                            ? "Позвонить: " + contacts.phone
+                                            : contacts.phone
+                                    }
                                 >
-                                    <Icon name="action-phone" size={24} />
+                                    <Icon
+                                        name={contacts.hasPhone ? "action-phone" : "other-mail"}
+                                        size={24}
+                                    />
                                 </a>
                                 {productSocialLinks.map((link) => (
                                     <a
@@ -99,9 +106,14 @@ export function ProductPage({ data }: ProductPageProps) {
 
                     <p className={styles["product__disclaimer"]}>
                         Чтобы заказать товар, оформите заявку на сайте или свяжитесь с нашим
-                        специалистом по телефону {contacts.phone}. Оформляя покупку в
-                        интернет-магазине Velsa, вы получаете качественную продукцию с гарантией
-                        производителя.
+                        специалистом{" "}
+                        {contacts.hasPhone
+                            ? "по телефону " + contacts.phone
+                            : contacts.hasEmail
+                              ? "по почте " + contacts.email
+                              : "через раздел контактов"}
+                        . Оформляя покупку в интернет-магазине Velsa, вы получаете качественную
+                        продукцию с гарантией производителя.
                     </p>
 
                     <ProductConsultation />

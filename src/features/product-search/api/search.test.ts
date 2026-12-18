@@ -22,12 +22,17 @@ describe("getProductSearchSuggestions", () => {
 
         expect(findMany).toHaveBeenCalledWith({
             where: {
-                OR: [
-                    { name: { contains: "матрас" } },
-                    { description: { contains: "матрас" } },
-                    { firmness: { contains: "матрас" } },
-                    { category: { is: { name: { contains: "матрас" } } } },
-                ],
+                OR: expect.arrayContaining([
+                    {
+                        OR: [
+                            { name: { contains: "матрас" } },
+                            { description: { contains: "матрас" } },
+                            { firmness: { contains: "матрас" } },
+                            { category: { is: { name: { contains: "матрас" } } } },
+                        ],
+                    },
+                    { OR: expect.arrayContaining([{ name: { contains: "Матрас" } }]) },
+                ]),
             },
             include: { variants: true },
             take: 5,

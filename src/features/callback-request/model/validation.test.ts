@@ -98,4 +98,36 @@ describe("validateCallback", () => {
 
         expect(errors.consent).toBe("Без согласия на обработку данных мы не сможем перезвонить.");
     });
+
+    it("требует компанию и email только для B2B-заявок", () => {
+        const errors = validateCallback({
+            name: "Анна",
+            phone: "+7 900 123-45-67",
+            consent: true,
+            source: "partners",
+        });
+
+        expect(errors.company).toBeDefined();
+        expect(errors.email).toBeDefined();
+        expect(
+            validateCallback({
+                name: "Анна",
+                phone: "+7 900 123-45-67",
+                consent: true,
+            }),
+        ).toEqual({});
+    });
+
+    it("отклоняет некорректный email B2B-заявки", () => {
+        const errors = validateCallback({
+            name: "Анна",
+            phone: "+7 900 123-45-67",
+            consent: true,
+            source: "designers",
+            company: "Студия",
+            email: "not-an-email",
+        });
+
+        expect(errors.email).toBeDefined();
+    });
 });

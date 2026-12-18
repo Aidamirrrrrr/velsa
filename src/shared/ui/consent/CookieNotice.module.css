@@ -1,0 +1,30 @@
+.notice {
+    position: fixed;
+    z-index: 35;
+    inset: auto 16px max(16px, env(safe-area-inset-bottom)) auto;
+    width: min(600px, calc(100% - 32px));
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--color-surface);
+    border: 1px solid var(--color-neutral-main-200);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px color-mix(in srgb, var(--color-ink) 15%, transparent);
+}
+.notice p {
+    margin: 0;
+    flex: 1 1 270px;
+    line-height: 1.5;
+    font-size: var(--text-paragraph-p3-regular);
+}
+.notice a {
+    color: var(--color-primary-main-700);
+}
+@media (max-width: 480px) {
+    .notice {
+        padding: 16px;
+        gap: 12px;
+    }
+}

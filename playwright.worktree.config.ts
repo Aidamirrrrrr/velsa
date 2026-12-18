@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
-import base from "./playwright.config";
+import base, { testEnvironment } from "./playwright.config";
 
 const port = Number(process.env.PORT);
 const baseURL = `http://127.0.0.1:${port}`;
@@ -23,6 +23,7 @@ export default defineConfig({
     globalSetup: undefined,
     use: { ...base.use, baseURL },
     webServer: {
+        env: testEnvironment,
         command: `prisma migrate deploy && prisma db seed && next dev --hostname 127.0.0.1 --port ${port}`,
         reuseExistingServer: false,
         // Ответ на порту может принадлежать соседней ветке. Ждём вывод своего Next.

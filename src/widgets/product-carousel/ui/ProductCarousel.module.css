@@ -13,6 +13,8 @@
 }
 
 .product-carousel__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--color-neutral-main-900);
     font-family: var(--text-heading-h4-semibold--font-family);
     font-size: var(--text-heading-h4-semibold);
@@ -72,6 +74,10 @@
     height: 100%;
 }
 
+.product-carousel--home .product-carousel__title {
+    font-family: var(--font-inter-family);
+}
+
 @media (max-width: 767px) {
     .product-carousel {
         gap: 24px;
@@ -85,8 +91,71 @@
         line-height: var(--text-heading-h5-semibold--line-height);
     }
 
+    .product-carousel__header {
+        gap: 12px;
+    }
+
     .product-carousel__list {
         gap: 20px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .product-carousel--home .product-carousel__title {
+        font-family: var(--font-inter-family);
+        font-size: var(--text-heading-h5-semibold);
+        font-weight: var(--text-heading-h5-semibold--font-weight);
+        letter-spacing: var(--text-heading-h5-semibold--letter-spacing);
+        line-height: var(--text-heading-h5-semibold--line-height);
+    }
+
+    .product-carousel--home .product-carousel__control {
+        height: 36px;
+        min-height: 36px;
+        padding: 5px;
+        width: 36px;
+    }
+
+    .product-carousel--home .product-carousel__list {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    .product-carousel--home {
+        gap: 24px;
+    }
+
+    .product-carousel--home .product-carousel__header {
+        gap: 12px;
+    }
+
+    .product-carousel--home .product-carousel__title {
+        font-family: var(--font-inter-family);
+        font-size: var(--text-heading-h8-semibold);
+        font-weight: var(--text-heading-h8-semibold--font-weight);
+        letter-spacing: var(--text-heading-h8-semibold--letter-spacing);
+        line-height: var(--text-heading-h8-semibold--line-height);
+    }
+
+    .product-carousel--home .product-carousel__controls {
+        gap: 8px;
+    }
+
+    .product-carousel--home .product-carousel__control {
+        height: 32px;
+        min-height: 32px;
+        padding: 3px;
+        width: 32px;
+    }
+
+    .product-carousel--home .product-carousel__control > span {
+        height: 24px;
+        width: 24px;
+    }
+
+    .product-carousel--home .product-carousel__list {
+        gap: 16px;
     }
 }
 

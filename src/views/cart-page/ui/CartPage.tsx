@@ -1,9 +1,9 @@
 "use client";
 
 import NextLink from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { useCartStore, type CartItem } from "@/entities/cart";
+import { checkoutHref, useCartStore, type CartItem } from "@/entities/cart";
 import type { ProductCardProduct } from "@/entities/product";
 import { Icon } from "@/shared/ui";
 import { ProductCarousel } from "@/widgets/product-carousel";
@@ -16,14 +16,14 @@ import styles from "./CartPage.module.css";
 
 type CartPageProps = {
     recommended: ProductCardProduct[];
+    saved?: ReactNode;
 };
 
 const subscribe = () => () => {};
 
 /** Страница корзины: товары из localStorage, выбор, итог и рекомендации. */
-export function CartPage({ recommended }: CartPageProps) {
+export function CartPage({ recommended, saved }: CartPageProps) {
     const items = useCartStore((state) => state.items);
-    const addItem = useCartStore((state) => state.addItem);
     const removeItem = useCartStore((state) => state.removeItem);
     const setQuantity = useCartStore((state) => state.setQuantity);
     const mounted = useSyncExternalStore(
@@ -46,8 +46,6 @@ export function CartPage({ recommended }: CartPageProps) {
             selectAllRef.current.indeterminate = someSelected;
         }
     }, [someSelected]);
-
-    const recommendedById = new Map(recommended.map((product) => [product.id, product]));
 
     function toggleItem(item: CartItem) {
         const key = getCartItemKey(item);
@@ -88,26 +86,6 @@ export function CartPage({ recommended }: CartPageProps) {
         });
     }
 
-    function addRecommended(productId: string, size: string) {
-        const product = recommendedById.get(productId);
-        if (!product) {
-            return;
-        }
-        const variant = product.sizes.find((option) => option.value === size);
-        if (!variant) {
-            return;
-        }
-        addItem({
-            productId: product.id,
-            slug: product.href.replace("/product/", ""),
-            name: product.name,
-            price: variant.price,
-            size: variant.value,
-            imageUrl: product.image.src,
-            imageAlt: product.image.alt,
-        });
-    }
-
     return (
         <div className={styles["cart"]}>
             <div className={styles["cart__container"]}>
@@ -126,7 +104,10 @@ export function CartPage({ recommended }: CartPageProps) {
                         </noscript>
                     </div>
                 ) : items.length === 0 ? (
-                    <EmptyCart />
+                    <div className={styles.cart__rail}>
+                        <EmptyCart />
+                        {saved}
+                    </div>
                 ) : (
                     <div className={styles["cart__layout"]}>
                         <div className={styles["cart__main"]}>
@@ -173,7 +154,15 @@ export function CartPage({ recommended }: CartPageProps) {
                             </ul>
                         </div>
 
-                        <CartSummary total={total} count={count} hasSelected={hasSelected} />
+                        <div className={styles.cart__rail}>
+                            <CartSummary
+                                href={checkoutHref(items, selectedItems)}
+                                total={total}
+                                count={count}
+                                hasSelected={hasSelected}
+                            />
+                            {saved}
+                        </div>
                     </div>
                 )}
 
@@ -181,7 +170,6 @@ export function CartPage({ recommended }: CartPageProps) {
                     title="Рекомендуемые товары"
                     products={recommended}
                     className={styles["cart__recommended"]}
-                    onAddToCart={addRecommended}
                 />
             </div>
         </div>

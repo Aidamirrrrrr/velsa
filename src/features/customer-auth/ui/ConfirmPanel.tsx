@@ -1,24 +1,28 @@
 "use client";
+import { useHydrated } from "@/shared/lib/useHydrated";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, Icon, Link } from "@/shared/ui";
 import { confirmLogin } from "../api/actions";
 import styles from "./Auth.module.css";
 
 export function ConfirmPanel() {
     const formRef = useRef<HTMLFormElement>(null);
-    const token = useRef("");
+    // В CSR фрагмент читаем при инициализации формы, а в SSR кнопка всегда выключена.
+    const [token] = useState(() =>
+        typeof window === "undefined" ? "" : window.location.hash.slice(1),
+    );
+    const ready = useHydrated();
     useEffect(() => {
         // Фрагмент не уходит на сервер с GET. После открытия не оставляем его в адресной строке.
         const hash = window.location.hash;
         if (hash) {
-            token.current = hash.slice(1);
             window.history.replaceState(window.history.state, "", window.location.pathname);
         }
     }, []);
     const [state, confirm, pending] = useActionState(async () => {
         const form = new FormData();
-        form.set("token", token.current);
+        form.set("token", token);
         return confirmLogin(form);
     }, "idle");
     const invalid = state === "invalid";
@@ -55,11 +59,15 @@ export function ConfirmPanel() {
                 </span>
             )}
             {!invalid && (
-                <Button size="large" type="submit" disabled={pending}>
+                <Button size="large" type="submit" disabled={!ready || pending}>
                     {pending ? "Проверяем…" : "Подтвердить вход"}
                 </Button>
             )}
-            <noscript>Для подтверждения включите JavaScript и откройте письмо заново.</noscript>
+            {!ready && (
+                <p className={styles.auth__noScript}>
+                    Для подтверждения включите JavaScript и откройте письмо заново.
+                </p>
+            )}
             <Link href="/login">Запросить новую ссылку здесь</Link>
         </form>
     );

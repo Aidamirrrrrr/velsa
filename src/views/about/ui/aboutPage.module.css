@@ -152,6 +152,8 @@
 }
 
 .about-page__poster {
+    align-self: start;
+    width: 100%;
     aspect-ratio: 1408 / 836;
     border-radius: 12px;
     min-height: 0;
@@ -488,7 +490,7 @@
         flex: none;
         gap: 24px;
         min-height: 240px;
-        width: 366px;
+        width: min(366px, 100%);
     }
 
     .about-page__departments {

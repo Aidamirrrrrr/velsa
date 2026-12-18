@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
             },
             { source: "/login/:path*", headers: [...CUSTOMER_HEADERS] },
             { source: "/account/:path*", headers: [...CUSTOMER_HEADERS] },
+            { source: "/staff/:path*", headers: [...CUSTOMER_HEADERS] },
+            { source: "/checkout/:path*", headers: [...CUSTOMER_HEADERS] },
+            { source: "/cart/:path*", headers: [...CUSTOMER_HEADERS] },
         ];
     },
 };

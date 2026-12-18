@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { useCartStore } from "@/entities/cart";
+import { useFavoritesStore } from "@/features/toggle-favorite";
 import type { ProductCardProduct } from "@/entities/product";
 
 import { ProductCarousel } from "./ProductCarousel";
@@ -37,6 +40,33 @@ function mockScroll(list: HTMLElement) {
 }
 
 describe("ProductCarousel", () => {
+    it("подключает избранное и корзину главной и сохраняет обработчик рекомендаций", async () => {
+        const user = userEvent.setup();
+        useCartStore.setState({ items: [] });
+        useFavoritesStore.setState({ productIds: [], hasHydrated: true });
+        const { rerender } = render(
+            <ProductCarousel title="Хиты" variant="home" products={[products[0]]} />,
+        );
+        await user.click(screen.getByRole("button", { name: "Добавить в избранное" }));
+        expect(useFavoritesStore.getState().productIds).toContain(products[0].id);
+        await user.click(screen.getByRole("button", { name: "В корзину" }));
+        expect(useCartStore.getState().items[0]).toMatchObject({
+            productId: products[0].id,
+            size: "160×200",
+            price: 42000,
+        });
+        const callback = vi.fn();
+        rerender(
+            <ProductCarousel
+                title="Рекомендации"
+                products={[products[0]]}
+                onAddToCart={callback}
+            />,
+        );
+        await user.click(screen.getByRole("button", { name: "В корзину" }));
+        expect(callback).toHaveBeenCalledWith(products[0].id, "160×200");
+        expect(useCartStore.getState().items[0].quantity).toBe(1);
+    });
     it("показывает карточки в именованном разделе", () => {
         render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
 
@@ -54,6 +84,14 @@ describe("ProductCarousel", () => {
         );
 
         expect(container).toBeEmptyDOMElement();
+    });
+
+    it("поддерживает главную без приоритетной загрузки первой карточки", () => {
+        render(<ProductCarousel title="Хиты продаж" products={products} variant="home" />);
+
+        const section = screen.getByRole("region", { name: "Хиты продаж" });
+        expect(within(section).getByRole("link", { name: "Матрас 1" })).toBeVisible();
+        expect(within(section).getByAltText("Матрас 1")).toHaveAttribute("loading", "lazy");
     });
 
     it("обновляет состояние кнопок при прокрутке", () => {
@@ -77,6 +115,29 @@ describe("ProductCarousel", () => {
         fireEvent.scroll(list);
 
         expect(previous).toBeEnabled();
+    });
+
+    it("управляет прокруткой с клавиатуры и отключает кнопку у конца списка", async () => {
+        const user = userEvent.setup();
+        render(<ProductCarousel title="Рекомендуемые товары" products={products} />);
+
+        const section = screen.getByRole("region", { name: "Рекомендуемые товары" });
+        const list = within(section).getByRole("list", { name: "Рекомендуемые товары" });
+        const next = within(section).getByRole("button", {
+            name: "Прокрутить «Рекомендуемые товары» вперёд",
+        });
+        mockScroll(list);
+
+        next.focus();
+        await user.keyboard("{Enter}");
+        fireEvent.scroll(list);
+        expect(next).toBeEnabled();
+
+        await user.keyboard(" ");
+        fireEvent.scroll(list);
+
+        expect(list.scrollBy).toHaveBeenCalledTimes(2);
+        expect(next).toBeDisabled();
     });
 
     it("отключает обе кнопки, если лента помещается целиком", () => {

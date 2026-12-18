@@ -7,13 +7,6 @@ export type HomeFeature = {
     text: string;
 };
 
-/** Категория каталога на главной. */
-export type HomeCategory = {
-    href: string;
-    title: string;
-    image: { src: string; width: number; height: number; alt: string };
-};
-
 /** Тексты первого экрана главной (`1761:95470`). */
 export const heroContent = {
     /** Строки заголовка: в макете перенос задан явно. */
@@ -49,40 +42,6 @@ export const advantages: readonly HomeFeature[] = [
         icon: "action-thumb-up",
         title: "Гибкие цены",
         text: "Конкурентные цены без посредников и отличное соотношение цены и качества",
-    },
-];
-
-/** Категории каталога (`1761:95502`). */
-export const categories: readonly HomeCategory[] = [
-    {
-        href: "/catalog/mattresses",
-        title: "Матрасы",
-        image: {
-            src: "/images/home/category-mattresses.webp",
-            width: 570,
-            height: 380,
-            alt: "Ортопедический матрас",
-        },
-    },
-    {
-        href: "/catalog/toppers",
-        title: "Топперы и чехлы",
-        image: {
-            src: "/images/home/category-toppers.webp",
-            width: 570,
-            height: 380,
-            alt: "Топпер и чехол для матраса",
-        },
-    },
-    {
-        href: "/catalog/pillows",
-        title: "Подушки",
-        image: {
-            src: "/images/home/category-pillows.webp",
-            width: 570,
-            height: 380,
-            alt: "Анатомическая подушка",
-        },
     },
 ];
 

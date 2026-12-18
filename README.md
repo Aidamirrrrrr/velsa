@@ -130,6 +130,7 @@ npm run prisma:generate
 ## Документация
 
 - `docs/README.md` — индекс документации.
+- [Витрина: карта экранов, снимки реализации и проверка заказа](docs/guides/storefront-release.md).
 - `docs/architecture.md` — архитектура и ключевые решения.
 - `docs/decisions/` — ADR.
 - `openspec/specs/` — живые требования.

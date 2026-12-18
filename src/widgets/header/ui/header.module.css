@@ -416,6 +416,35 @@
     text-decoration: none;
 }
 
+@media (min-width: 1920px) {
+    .header__top-bar {
+        padding-block: 10px;
+    }
+
+    .header__main-bar {
+        border-block-end: 1px solid var(--color-line);
+        padding-block: 0;
+    }
+
+    .header__container--main {
+        gap: 12px;
+        min-block-size: 104px;
+    }
+
+    /* Внутри пары «Каталог» и поиска зазор 12 px, по краям группы — 48 px. */
+    .header__logo {
+        margin-inline-end: 36px;
+    }
+
+    .header__actions {
+        margin-inline-start: 36px;
+    }
+
+    .header__search {
+        border-color: var(--color-neutral-main-300);
+    }
+}
+
 @media (max-width: 1919px) {
     .header {
         --shell-gutter: 40px;
@@ -437,6 +466,7 @@
     }
 
     .header__compact-bar {
+        border-block-end: 1px solid var(--color-line);
         display: block;
         padding-block: 16px;
     }
@@ -461,6 +491,16 @@
 
     .header__action--compact .header__action-label {
         display: none;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .header {
+        --shell-gutter: 36px;
+    }
+
+    .header__compact-bar {
+        padding-block: 30px;
     }
 }
 
