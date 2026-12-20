@@ -19,3 +19,11 @@ export async function getClientIp() {
         process.env.VELSA_TRUST_EDGE === "nginx-overwrite",
     );
 }
+
+/** Адрес клиента для обработчика маршрута, у которого есть объект запроса. */
+export function getRequestClientIp(request: Request): string {
+    return trustedClientAddress(
+        request.headers,
+        process.env.VELSA_TRUST_EDGE === "nginx-overwrite",
+    );
+}

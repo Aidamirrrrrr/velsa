@@ -1,6 +1,11 @@
+import { getRequestClientIp } from "@/shared/api/clientAddress";
+import { createRateLimiter, limitRequest } from "@/shared/lib/rateLimit";
 import { getFavoriteProducts } from "@/views/favorites";
 
 const MAX_BODY_BYTES = 16_384;
+
+/** Не более 30 запросов избранного в минуту на клиента. */
+const limiter = createRateLimiter({ windowMs: 60_000, max: 30 });
 
 function badRequest(): Response {
     return Response.json(
@@ -11,6 +16,9 @@ function badRequest(): Response {
 
 /** Возвращает данные существующих товаров для переданного локального списка ID. */
 export async function POST(request: Request): Promise<Response> {
+    const limited = limitRequest(limiter, getRequestClientIp(request));
+    if (limited) return limited;
+
     let body: string;
     try {
         body = await request.text();
