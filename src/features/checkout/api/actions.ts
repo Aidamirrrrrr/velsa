@@ -91,7 +91,20 @@ export async function createOrder(
         return { status: "error", message: "Откройте актуальную политику и обновите страницу." };
     if (!offerVersion || formData.get("offerVersion") !== offerVersion)
         return { status: "error", message: "Проверьте актуальную оферту и обновите страницу." };
-    const expectedTotal = formData.get("expectedTotal");
+    const quotedTotals = formData.getAll("expectedTotal");
+    const expectedTotal = quotedTotals[0];
+    if (
+        quotedTotals.length !== 1 ||
+        typeof expectedTotal !== "string" ||
+        !/^[1-9][0-9]{0,9}$/.test(expectedTotal) ||
+        Number(expectedTotal) > 2147483647
+    ) {
+        return {
+            status: "error",
+            message: "Не удалось подтвердить сумму. Вернитесь в корзину и проверьте итог заказа.",
+            values,
+        };
+    }
     const hash = await sessionDigest();
     if (hash && !(await trustedRequest()))
         return { status: "error", message: "Обновите страницу для проверки входа." };
@@ -147,7 +160,7 @@ export async function createOrder(
                     throw new OrderRejected(built.message);
                 }
 
-                if (expectedTotal !== null && String(built.total) !== expectedTotal)
+                if (String(built.total) !== expectedTotal)
                     throw new OrderRejected(
                         "Цена изменилась. Вернитесь в корзину, проверьте актуальные цены и оформите заказ заново.",
                     );

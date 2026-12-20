@@ -56,6 +56,7 @@ function orderForm(overrides: Record<string, string> = {}): FormData {
     data.set("policyVersion", "isolated-fixture");
     data.set("offerVersion", "isolated-fixture");
     data.set("offerConsent", "on");
+    data.set("expectedTotal", "108000");
     data.set("idempotencyKey", crypto.randomUUID());
     data.set(
         "items",
@@ -114,6 +115,40 @@ beforeEach(async () => {
 });
 
 describe("createOrder", () => {
+    it("не создаёт заказ без подтверждения показанной суммы", async () => {
+        const form = orderForm();
+        form.delete("expectedTotal");
+
+        await expect(createOrder(initialCheckoutState, form)).resolves.toMatchObject({
+            status: "error",
+        });
+        await expect(prisma.order.count()).resolves.toBe(0);
+    });
+
+    it.each(["", "0108000", "108000.0", "2147483648", "1e5"])(
+        "не создаёт заказ при недействительном итоге %j",
+        async (expectedTotal) => {
+            const form = orderForm({ expectedTotal });
+
+            await expect(createOrder(initialCheckoutState, form)).resolves.toMatchObject({
+                status: "error",
+                message: expect.stringMatching(/подтвердить сумму/),
+            });
+            await expect(prisma.order.count()).resolves.toBe(0);
+        },
+    );
+
+    it("не принимает противоречивые дубли показанной суммы", async () => {
+        const form = orderForm();
+        form.append("expectedTotal", "1");
+
+        await expect(createOrder(initialCheckoutState, form)).resolves.toMatchObject({
+            status: "error",
+            message: expect.stringMatching(/подтвердить сумму/),
+        });
+        await expect(prisma.order.count()).resolves.toBe(0);
+    });
+
     it("не создаёт заказ при изменившихся ценах, политике или выборе чужого адреса", async () => {
         const invalid: Array<Record<string, string>> = [
             { expectedTotal: "1" },
