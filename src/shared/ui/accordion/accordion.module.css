@@ -1,0 +1,55 @@
+/* Аккордеон: стрелка поворачивается, при reduce-motion без перехода. */
+.accordion__item {
+    border-bottom: 1px solid var(--color-neutral-main-100);
+}
+
+.accordion__summary {
+    align-items: center;
+    color: var(--color-neutral-main-900);
+    cursor: pointer;
+    display: flex;
+    font-size: var(--text-paragraph-p1-medium);
+    font-weight: var(--text-paragraph-p1-medium--font-weight);
+    gap: 16px;
+    justify-content: space-between;
+    list-style: none;
+    padding: 16px 0;
+}
+
+.accordion__summary::-webkit-details-marker {
+    display: none;
+}
+
+.accordion__summary::after {
+    border-bottom: 2px solid currentcolor;
+    border-right: 2px solid currentcolor;
+    content: "";
+    flex: none;
+    height: 8px;
+    transform: rotate(45deg);
+    width: 8px;
+}
+
+.accordion__item[open] > .accordion__summary::after {
+    transform: rotate(-135deg);
+}
+
+.accordion__summary:hover {
+    color: var(--color-primary-main-500);
+}
+
+.accordion__summary:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.accordion__content {
+    color: var(--color-neutral-main-700);
+    padding-bottom: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .accordion__summary::after {
+        transition: transform 120ms ease;
+    }
+}

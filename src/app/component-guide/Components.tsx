@@ -25,9 +25,10 @@ export function Components() {
                 Escape для закрытия диалога.
             </p>
             <Tabs
-                label="Библиотека интерфейса"
+                aria-label="Библиотека интерфейса"
                 items={[
                     {
+                        value: "forms",
                         label: "Формы",
                         content: (
                             <div className={styles.guide__grid}>
@@ -60,6 +61,7 @@ export function Components() {
                         ),
                     },
                     {
+                        value: "states",
                         label: "Состояния",
                         content: (
                             <div className={styles.guide__grid}>
@@ -77,6 +79,7 @@ export function Components() {
                         ),
                     },
                     {
+                        value: "compositions",
                         label: "Композиции",
                         content: (
                             <div className={styles.guide__grid}>

@@ -1,0 +1,85 @@
+/* Тег: статичная метка, ссылка, переключатель или удаляемый. */
+.tag {
+    align-items: center;
+    background: var(--color-neutral-main-50);
+    border: 1px solid var(--color-neutral-main-200);
+    border-radius: 8px;
+    color: var(--color-neutral-main-600);
+    display: inline-flex;
+    font-family: var(--text-paragraph-p3-regular--font-family);
+    font-size: var(--text-paragraph-p3-regular);
+    font-weight: var(--text-paragraph-p3-regular--font-weight);
+    gap: 10px;
+    letter-spacing: var(--text-paragraph-p3-regular--letter-spacing);
+    line-height: var(--text-paragraph-p3-regular--line-height);
+    padding: 8px 12px;
+}
+
+.tag[data-size="small"] {
+    font-size: var(--text-footer-regular);
+    letter-spacing: var(--text-footer-regular--letter-spacing);
+    line-height: var(--text-footer-regular--line-height);
+}
+
+.tag__action,
+.tag__remove {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: none;
+}
+
+.tag__action:hover,
+.tag__remove:hover {
+    color: var(--color-primary-main-500);
+}
+
+.tag__action[aria-pressed="true"],
+.tag__action[aria-pressed="true"]:hover {
+    color: var(--color-shades-main-white);
+}
+
+.tag:has(.tag__action[aria-pressed="true"]) {
+    /* Кит задаёт Neutral/300, но белый на нём около 1.9:1; берём Neutral/500 ради контраста 4.5:1. */
+    background: var(--color-neutral-main-500);
+    border-color: var(--color-neutral-main-500);
+    color: var(--color-shades-main-white);
+}
+
+.tag__action:focus-visible,
+.tag__remove:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.tag:has(.tag__action[aria-pressed="true"]):not([data-disabled]) .tag__remove:hover {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.tag:has(.tag__action[aria-pressed="true"]):not([data-disabled])
+    :is(.tag__action, .tag__remove):focus-visible {
+    outline-color: var(--color-shades-main-white);
+}
+
+.tag[data-disabled] {
+    color: var(--color-neutral-main-300);
+}
+
+.tag[data-disabled] :is(.tag__action, .tag__remove) {
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tag,
+    .tag__action,
+    .tag__remove {
+        transition:
+            color 120ms ease,
+            background-color 120ms ease;
+    }
+}

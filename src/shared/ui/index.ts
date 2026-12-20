@@ -17,4 +17,9 @@ export type { IconName, IconProps } from "./icon";
 export { PhoneField } from "./fields/PhoneField";
 
 export { Notice } from "./feedback/Notice";
-export { Tabs } from "./navigation/Tabs";
+export { Tabs } from "./tabs";
+export type { TabItem, TabsProps } from "./tabs";
+export { Accordion } from "./accordion";
+export type { AccordionItem, AccordionProps } from "./accordion";
+export { Tag } from "./tag";
+export type { TagProps } from "./tag";
