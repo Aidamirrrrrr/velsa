@@ -8,18 +8,18 @@ export DATABASE_URL=file:/data/velsa.sqlite
 
 ## Копия
 
-Приложение останавливать не нужно. Том для копий принадлежит пользователю процесса и имеет права `0700`, копии создаются с правами `0600`. Если том создан ранее, проверьте его владельца и права перед запуском.
+Приложение останавливать не нужно. В стандартном пустом именованном томе процесс создаёт подкаталог `/snapshot/velsa` с правами `0700`, а копии с правами `0600`. Если том подготовлен отдельно, проверьте владельца и права каталога; команда не ослабляет права существующего каталога.
 
 ```sh
 docker compose -f compose.yaml -f compose.backup.yaml run --rm --build backup
 ```
 
-Команда печатает имя файла вида `velsa-20261213T205500000Z-1a2b3c4d.sqlite` в томе `sqlite-backups`. Хранится 14 последних копий, другое число задаётся переменной `BACKUP_KEEP`. Код выхода 0 означает, что копия прошла проверку целостности.
+Команда печатает имя файла вида `velsa-20261213T205500000Z-1a2b3c4d.sqlite` в томе `sqlite-backups`. Хранится 14 последних копий, другое число задаётся переменной `BACKUP_KEEP`. Код выхода 0 означает, что сохранена проверенная база Velsa. Ротация оставляет самые свежие снимки по времени имени: поздно закончившийся старый снимок не вытесняет новый.
 
 Список копий:
 
 ```sh
-docker compose -f compose.yaml -f compose.backup.yaml run --rm --entrypoint ls backup /snapshot
+docker compose -f compose.yaml -f compose.backup.yaml run --rm --entrypoint ls backup /snapshot/velsa
 ```
 
 ## Перенос за пределы сервера
@@ -30,7 +30,7 @@ docker compose -f compose.yaml -f compose.backup.yaml run --rm --entrypoint ls b
 umask 077
 test ! -e velsa-backup.sqlite &&
 set -o noclobber &&
-docker compose -f compose.yaml -f compose.backup.yaml run --rm -T --entrypoint cat backup /snapshot/ИМЯ_КОПИИ > velsa-backup.sqlite
+docker compose -f compose.yaml -f compose.backup.yaml run --rm -T --entrypoint cat backup /snapshot/velsa/ИМЯ_КОПИИ > velsa-backup.sqlite
 ```
 
 В копии есть персональные данные покупателей. Не добавляйте её в git и не пересылайте по открытым каналам.
@@ -44,10 +44,13 @@ docker compose stop app &&
 running_apps="$(docker compose ps --status running --services app)" &&
 test -z "$running_apps" &&
 docker compose -f compose.yaml -f compose.backup.yaml run --rm backup restore ИМЯ_КОПИИ --confirm &&
+docker compose run --rm migrate &&
 docker compose up --detach --wait
 ```
 
-Перед заменой прежнее состояние сохраняется в том же томе: `before-restore-*` для исправной базы (из него можно восстановиться той же командой) или `damaged-*` для повреждённой (файлы для разбора). Эти файлы удаляются только вручную. `up` заново применяет миграции, поэтому копия предыдущей версии схемы обновится.
+Пустой или посторонний SQLite-файл отклоняется до изменения целевой базы. Проверка использует первую применённую миграцию и структуру каталога, поэтому корректная старая копия Velsa подходит. Прерванное восстановление сообщает имя сохранённого состояния.
+
+Перед заменой прежнее состояние сохраняется в том же томе: `before-restore-*` для исправной базы (из него можно восстановиться той же командой) или `damaged-*` для повреждённой (файлы для разбора). Эти файлы удаляются только вручную. Явный запуск `migrate` обновляет схему старой копии до включения приложения.
 
 ## Ограничения
 

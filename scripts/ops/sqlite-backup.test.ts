@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { execFileSync } from "node:child_process";
 import {
     chmodSync,
     existsSync,
@@ -14,6 +15,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // @ts-expect-error -- у better-sqlite3 нет деклараций типов, в тесте они не нужны.
 import Database from "better-sqlite3";
@@ -25,6 +27,24 @@ import { createBackup, restoreBackup, runCli } from "./sqlite-backup.mjs";
 let root: string;
 let database: string;
 let directory: string;
+
+const initialName = "20261208102444_init";
+const initialMigration = readFileSync(
+    new URL(`../../prisma/migrations/${initialName}/migration.sql`, import.meta.url),
+    "utf8",
+);
+
+function initializeVelsa(db: ReturnType<typeof open>, markApplied = true) {
+    db.exec(initialMigration);
+    db.exec(
+        "CREATE TABLE _prisma_migrations (migration_name TEXT NOT NULL, finished_at DATETIME, rolled_back_at DATETIME)",
+    );
+    if (markApplied) {
+        db.prepare("INSERT INTO _prisma_migrations VALUES (?, CURRENT_TIMESTAMP, NULL)").run(
+            initialName,
+        );
+    }
+}
 
 /** Открывает базу так же, как приложение: в режиме WAL. */
 function open(path = database) {
@@ -48,6 +68,7 @@ beforeEach(() => {
     directory = join(root, "backups");
     mkdirSync(directory, { mode: 0o700 });
     const db = open();
+    initializeVelsa(db);
     db.exec("CREATE TABLE items (value TEXT NOT NULL)");
     db.prepare("INSERT INTO items VALUES (?)").run("первый");
     db.close();
@@ -77,6 +98,25 @@ describe("createBackup", () => {
         }
 
         expect(readdirSync(directory).sort()).toEqual(["manual.sqlite", names[1], names[2]].sort());
+    });
+
+    it("не удаляет самый свежий снимок при запоздалом завершении старого", async () => {
+        const newer = await createBackup({
+            database,
+            directory,
+            keep: 1,
+            now: new Date(Date.UTC(2026, 0, 2)),
+        });
+        await expect(
+            createBackup({
+                database,
+                directory,
+                keep: 1,
+                now: new Date(Date.UTC(2026, 0, 1)),
+            }),
+        ).rejects.toThrow("старше сохранённых");
+        expect(readdirSync(directory)).toEqual([newer]);
+        expect(values(join(directory, newer))).toEqual(["первый"]);
     });
 
     it("не оставляет файлов после неудачной проверки", async () => {
@@ -191,6 +231,52 @@ describe("restoreBackup", () => {
         },
     );
 
+    it("не меняет базу, если валидно названный снимок пуст", async () => {
+        const name = await createBackup({ database, directory });
+        writeFileSync(join(directory, name), "");
+        await expect(restoreBackup({ database, directory, name })).rejects.toThrow("проверку");
+        expect(values(database)).toEqual(["первый"]);
+        expect(readdirSync(directory)).toEqual([name]);
+    });
+
+    it("не меняет базу, если в снимке есть таблицы, но не завершена первая миграция Velsa", async () => {
+        const name = await createBackup({ database, directory });
+        const shot = join(directory, name);
+        rmSync(shot);
+        const foreign = new Database(shot);
+        initializeVelsa(foreign, false);
+        foreign.close();
+        chmodSync(shot, 0o600);
+        await expect(restoreBackup({ database, directory, name })).rejects.toThrow(
+            "принадлежности",
+        );
+        expect(values(database)).toEqual(["первый"]);
+        expect(readdirSync(directory)).toEqual([name]);
+    });
+
+    it("не перезаписывает исправную целевую базу другого проекта", async () => {
+        const name = await createBackup({ database, directory });
+        const other = join(root, "other.sqlite");
+        const foreign = new Database(other);
+        foreign.exec(
+            "CREATE TABLE other_data (k TEXT NOT NULL); INSERT INTO other_data VALUES ('untouched')",
+        );
+        foreign.close();
+        await expect(restoreBackup({ database: other, directory, name })).rejects.toThrow(
+            "Существующий файл не является базой Velsa",
+        );
+        const checked = new Database(other, { readonly: true, fileMustExist: true });
+        try {
+            expect(checked.prepare("SELECT k FROM other_data").pluck().all()).toEqual([
+                "untouched",
+            ]);
+        } finally {
+            checked.close();
+        }
+        expect(values(database)).toEqual(["первый"]);
+        expect(readdirSync(directory)).toEqual([name]);
+    });
+
     it("не меняет базу, если копия повреждена", async () => {
         const name = await createBackup({ database, directory });
         writeFileSync(join(directory, name), "мусор".repeat(500));
@@ -209,6 +295,38 @@ describe("runCli", () => {
     const env = () => ({
         DATABASE_URL: "file:" + database,
         BACKUP_DIR: directory,
+    });
+
+    it("создаёт приватный каталог только при резервном копировании", async () => {
+        const target = join(root, "empty-named-volume", "velsa");
+        mkdirSync(join(root, "empty-named-volume"));
+        const scope = { ...env(), BACKUP_DIR: target };
+        await expect(
+            runCli(["restore", "velsa-20260101T000000000Z-11111111.sqlite", "--confirm"], scope),
+        ).rejects.toThrow();
+        expect(existsSync(target)).toBe(false);
+        const name = await runCli(["backup"], scope);
+        expect(values(join(target, name))).toEqual(["первый"]);
+        if (process.platform !== "win32") {
+            expect(statSync(target).mode & 0o777).toBe(0o700);
+        }
+    });
+
+    it("выполняет настоящий CLI и поднимает старую схему", () => {
+        const cli = fileURLToPath(new URL("./sqlite-backup.mjs", import.meta.url));
+        const call = (...args: string[]) =>
+            execFileSync(process.execPath, [cli, ...args], {
+                encoding: "utf8",
+                env: { ...process.env, ...env() },
+            }).trim();
+        const name = call("backup");
+        const updated = open();
+        updated.prepare("INSERT INTO items VALUES (?)").run("после снимка");
+        updated.close();
+        expect(call("restore", name, "--confirm")).toContain("Прежнее состояние");
+        expect(values(database)).toEqual(["первый"]);
+        const prior = readdirSync(directory).find((file) => file.startsWith("before-restore-"));
+        expect(prior && values(join(directory, prior))).toEqual(["первый", "после снимка"]);
     });
 
     it("требует подтверждения для восстановления", async () => {
@@ -239,6 +357,7 @@ describe("compose.backup.yaml", () => {
         expect(services.backup.profiles).toEqual(["ops"]);
         expect(services.backup.network_mode).toBe("none");
         expect(services.backup.build.target).toBe("migration");
+        expect(services.backup.environment.BACKUP_DIR).toBe("/snapshot/velsa");
         expect(services.backup.volumes).toContain("sqlite-data:/data");
         expect(services.backup.volumes).toContain("sqlite-backups:/snapshot");
         expect(services.backup.volumes).toContain("./scripts/ops:/app/ops:ro");

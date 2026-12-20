@@ -7,6 +7,7 @@ import {
     existsSync,
     linkSync,
     lstatSync,
+    mkdirSync,
     openSync,
     readdirSync,
     rmSync,
@@ -22,11 +23,20 @@ import Database from "better-sqlite3";
  */
 
 const DEFAULT_KEEP = 14;
+// The first migration is a stable Velsa marker. Do not require the newest
+// migration here: valid older snapshots must remain usable.
+const INITIAL_VELSA_MIGRATION = "20261208102444_init";
 const STAMP = "\\d{8}T\\d{9}Z-[a-f0-9]{8}\\.sqlite$";
 /** Очередные копии: только они участвуют в удалении старых. */
 const ROTATED = new RegExp("^velsa-" + STAMP);
 /** Всё, из чего можно восстановиться. */
 const RESTORABLE = new RegExp("^(?:velsa|before-restore)-" + STAMP);
+
+function assertKeep(keep) {
+    if (!Number.isInteger(keep) || keep < 1) {
+        throw new Error("Число хранимых копий должно быть целым и не меньше 1");
+    }
+}
 
 function fileName(prefix, now) {
     const stamp = now.toISOString().replace(/[-:.]/g, "");
@@ -55,6 +65,7 @@ function isPrivateSnapshot(path) {
         const uid = process.getuid?.();
         return (
             info.isFile() &&
+            info.size > 0 &&
             info.nlink === 1 &&
             (uid === undefined || (info.uid === uid && (info.mode & 0o777) === 0o600))
         );
@@ -64,17 +75,35 @@ function isPrivateSnapshot(path) {
     }
 }
 
-function isSound(path, readonly = false) {
+function databaseKind(path, readonly = false) {
     let db;
     try {
         db = new Database(path, { fileMustExist: true, readonly });
-        return (
-            db.pragma("integrity_check", { simple: true }) === "ok" &&
-            db.pragma("foreign_key_check").length === 0
-        );
+        if (
+            db.pragma("integrity_check", { simple: true }) !== "ok" ||
+            db.pragma("foreign_key_check").length !== 0
+        )
+            return "damaged";
+        const tables = db
+            .prepare(
+                "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('categories', 'products', '_prisma_migrations')",
+            )
+            .all();
+        if (tables.length !== 3) return "foreign";
+        // Resolve known columns without retrieving any catalogue or customer row.
+        db.prepare("SELECT id, slug FROM categories LIMIT 0").all();
+        db.prepare("SELECT id, slug FROM products LIMIT 0").all();
+        const initial = db
+            .prepare(
+                "SELECT 1 FROM _prisma_migrations WHERE migration_name = ? AND finished_at IS NOT NULL AND rolled_back_at IS NULL LIMIT 1",
+            )
+            .get(INITIAL_VELSA_MIGRATION);
+        return initial ? "velsa" : "foreign";
     } catch (error) {
-        // Занятая база исправна, но недоступна: это не повод считать её повреждённой.
-        if (/^SQLITE_(CORRUPT|NOTADB)/.test(error?.code)) return false;
+        // A busy database is still healthy and is not eligible for damaged-file handling.
+        if (/^SQLITE_(CORRUPT|NOTADB)/.test(error?.code)) return "damaged";
+        if (error?.code === "SQLITE_ERROR" && /^no such column:/.test(error.message))
+            return "foreign";
         throw error;
     } finally {
         db?.close();
@@ -102,8 +131,10 @@ async function snapshot(database, directory, name) {
         } finally {
             saved.close();
         }
-        if (!isPrivateSnapshot(partial) || !isSound(partial, true)) {
-            throw new Error("Копия не прошла проверку доступа или целостности");
+        if (!isPrivateSnapshot(partial) || databaseKind(partial, true) !== "velsa") {
+            throw new Error(
+                "Копия не прошла проверку доступа, целостности или принадлежности Velsa",
+            );
         }
         linkSync(partial, target);
     } finally {
@@ -124,26 +155,40 @@ async function snapshot(database, directory, name) {
  * @returns имя созданного файла
  */
 export async function createBackup({ database, directory, keep = DEFAULT_KEEP, now = new Date() }) {
-    if (!Number.isInteger(keep) || keep < 1) {
-        throw new Error("Число хранимых копий должно быть целым и не меньше 1");
-    }
+    assertKeep(keep);
     assertPrivateDirectory(directory);
     const name = fileName("velsa", now);
     await snapshot(database, directory, name);
     const outdated = readdirSync(directory, { withFileTypes: true })
-        .filter((file) => file.isFile() && ROTATED.test(file.name) && file.name !== name)
+        .filter((file) => file.isFile() && ROTATED.test(file.name))
         .map((file) => file.name)
         .sort()
         .reverse()
-        .slice(keep - 1);
+        .slice(keep);
     for (const file of outdated) rmSync(join(directory, file), { force: true });
+    if (outdated.includes(name) || !existsSync(join(directory, name))) {
+        throw new Error("Новый снимок старше сохранённых по правилу BACKUP_KEEP");
+    }
     return name;
 }
 
 /** Сохраняет то, что сейчас лежит на месте базы, перед заменой. */
 async function preserve(database, directory, now) {
-    if (!existsSync(database)) return null;
-    if (isSound(database)) {
+    let current;
+    try {
+        current = lstatSync(database);
+    } catch (error) {
+        if (error?.code === "ENOENT") return null;
+        throw error;
+    }
+    if (!current.isFile() || current.nlink !== 1) {
+        throw new Error("Для восстановления укажите обычный файл базы без ссылок");
+    }
+    const kind = databaseKind(database);
+    if (kind === "foreign") {
+        throw new Error("Существующий файл не является базой Velsa; восстановление отменено");
+    }
+    if (kind === "velsa") {
         const name = fileName("before-restore", now);
         await snapshot(database, directory, name);
         return name;
@@ -171,19 +216,30 @@ export async function restoreBackup({ database, directory, name, now = new Date(
     }
     assertPrivateDirectory(directory);
     const path = join(directory, name);
-    if (!isPrivateSnapshot(path) || !isSound(path, true)) {
-        throw new Error("Копия не найдена или не прошла проверку целостности");
+    if (!isPrivateSnapshot(path) || databaseKind(path, true) !== "velsa") {
+        throw new Error(
+            "Копия не найдена или не прошла проверку целостности и принадлежности Velsa",
+        );
     }
     const previous = await preserve(database, directory, now);
-    const source = new Database(path, { fileMustExist: true, readonly: true });
     try {
-        // Backup API пишет под блокировками SQLite, а не подменяет файл.
-        await source.backup(database);
-    } finally {
-        source.close();
+        const source = new Database(path, { fileMustExist: true, readonly: true });
+        try {
+            // Backup API writes using SQLite's transaction and locks.
+            await source.backup(database);
+        } finally {
+            source.close();
+        }
+        if (databaseKind(database) !== "velsa") {
+            throw new Error("Восстановленная база не прошла проверку");
+        }
+        return previous;
+    } catch (error) {
+        if (!previous) throw error;
+        throw new Error(`Восстановление прервано. Прежнее состояние: ${previous}`, {
+            cause: error,
+        });
     }
-    if (!isSound(database)) throw new Error("Восстановленная база не прошла проверку");
-    return previous;
 }
 
 const USAGE = "Использование: backup | restore <имя копии> --confirm";
@@ -204,6 +260,9 @@ export async function runCli(args, env) {
 
     if (isBackup) {
         const keep = env.BACKUP_KEEP ? Number(env.BACKUP_KEEP) : DEFAULT_KEEP;
+        assertKeep(keep);
+        if (!isAbsolute(directory)) throw new Error("Требуется абсолютный путь BACKUP_DIR");
+        if (!existsSync(directory)) mkdirSync(directory, { mode: 0o700 });
         return createBackup({ database, directory, keep });
     }
     if (flag !== "--confirm") {
