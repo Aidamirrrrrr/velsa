@@ -18,6 +18,42 @@ test.describe("Страница товара", () => {
         );
     });
 
+    test("размещает один доступный блок помощи в нужной части карточки", async ({ page }) => {
+        await page.goto("/product/velsa-classic");
+        const helpCard = page.getByRole("complementary", {
+            name: "Контакты для консультации по матрасу",
+        });
+        const help = helpCard.getByRole("heading", { name: "Нужна помощь в выборе матраса?" });
+        const description = helpCard.locator("p");
+        const terms = page.getByText(/^Чтобы заказать товар, оформите заявку/);
+
+        for (const width of [360, 375, 768, 1024, 1366, 1440, 1920]) {
+            await page.setViewportSize({ width, height: 980 });
+            await expect(help, `Ширина ${width}`).toHaveCount(1);
+            await expect(help).toBeVisible();
+            const helpTop = await help.evaluate((element) => element.getBoundingClientRect().top);
+            const termsY = await terms.evaluate((element) => {
+                const { top, bottom } = element.getBoundingClientRect();
+                return { top, bottom };
+            });
+            if (width < 768) {
+                expect(helpTop, `Ширина ${width}`).toBeGreaterThan(termsY.bottom);
+                await expect(help).toHaveCSS("font-size", "14px");
+                await expect(help).toHaveCSS("font-weight", "500");
+                await expect(description).toHaveCSS("font-size", "12px");
+                await expect(description).toHaveCSS("font-weight", "400");
+            } else {
+                expect(helpTop, `Ширина ${width}`).toBeLessThan(termsY.top);
+                await expect(help).toHaveCSS("font-size", "16px");
+                await expect(help).toHaveCSS("font-weight", "600");
+                await expect(description).toHaveCSS("font-size", "14px");
+                await expect(description).toHaveCSS("font-weight", "400");
+            }
+            const docWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+            expect(docWidth, `Ширина ${width}`).toBe(width);
+        }
+    });
+
     test("показывает слои матраса и документы товара", async ({ page }) => {
         await page.goto("/product/velsa-classic");
 
