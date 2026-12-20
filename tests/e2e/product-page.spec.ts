@@ -80,8 +80,8 @@ test.describe("Страница товара", () => {
             .getByRole("group", { name: "Выбор изображения" })
             .getByRole("button");
         const secondThumbnail = thumbnails.nth(1);
-        const thumbnailLabel = await secondThumbnail.getAttribute("aria-label");
-        const imageAlt = thumbnailLabel?.replace("Показать изображение: ", "");
+        const imageAlt = await secondThumbnail.locator("img").getAttribute("alt");
+        await expect(secondThumbnail).toHaveAccessibleName(/^Показать изображение 2 из /);
 
         expect(imageAlt).toBeTruthy();
         await secondThumbnail.focus();
@@ -91,6 +91,76 @@ test.describe("Страница товара", () => {
         await expect(
             page.getByRole("group", { name: `Основное изображение: ${imageAlt}` }),
         ).toBeVisible();
+    });
+
+    test.describe("Адаптивная галерея", () => {
+        test.use({ hasTouch: true });
+
+        test("сохраняет выбор фотографии и меняет размещение навигации на семи ширинах", async ({
+            page,
+        }) => {
+            await page.setViewportSize({ width: 360, height: 980 });
+            await page.goto("/product/velsa-classic");
+            const navigation = page.getByRole("group", { name: "Выбор изображения" });
+            const media = page.getByRole("group", { name: /^Основное изображение:/ });
+            const controls = navigation.getByRole("button");
+            const first = controls.first();
+            const second = controls.nth(1);
+            const secondAlt = await second.locator("img").getAttribute("alt");
+            const firstAlt = await first.locator("img").getAttribute("alt");
+            const originalSrc = await media.getByRole("img").getAttribute("src");
+            expect(originalSrc).toBeTruthy();
+            expect(await controls.count()).toBeGreaterThan(1);
+            await second.focus();
+            await page.keyboard.press("Enter");
+            await expect(second).toBeFocused();
+            await expect(second).toHaveAttribute("aria-pressed", "true");
+            await expect(media).toHaveAccessibleName(`Основное изображение: ${secondAlt}`);
+            await expect(media.getByRole("img")).not.toHaveAttribute("src", originalSrc ?? "");
+            await expect(second).toHaveCSS("outline-style", "solid");
+            await first.tap();
+            await expect(first).toHaveAttribute("aria-pressed", "true");
+            await expect(media).toHaveAccessibleName(`Основное изображение: ${firstAlt}`);
+            await second.focus();
+            await page.keyboard.press("Space");
+            await expect(second).toBeFocused();
+
+            for (const width of [360, 375, 768, 1024, 1366, 1440, 1920]) {
+                await page.setViewportSize({ width, height: 980 });
+                await expect(navigation, `Ширина ${width}`).toHaveCount(1);
+                await expect(navigation.locator('button[aria-pressed="true"]')).toHaveCount(1);
+                await expect(second).toHaveAttribute("aria-pressed", "true");
+                await expect(media).toHaveAccessibleName(`Основное изображение: ${secondAlt}`);
+                const mainBox = (await media.boundingBox())!;
+                const navBox = (await navigation.boundingBox())!;
+                const firstBox = (await first.boundingBox())!;
+                const secondBox = (await second.boundingBox())!;
+
+                if (width < 768) {
+                    await expect(first.locator("img")).toBeHidden();
+                    await expect(navigation).toHaveCSS("justify-content", "center");
+                    expect(firstBox.width).toBeGreaterThanOrEqual(24);
+                    expect(firstBox.height).toBeGreaterThanOrEqual(44);
+                    expect(firstBox.x + firstBox.width).toBeLessThanOrEqual(secondBox.x);
+                    const dot = await first.evaluate((element) => {
+                        const style = getComputedStyle(element, "::after");
+                        return { content: style.content, width: style.width };
+                    });
+                    expect(dot).toEqual({ content: '""', width: "6px" });
+                } else {
+                    await expect(first.locator("img")).toBeVisible();
+                }
+                if (width >= 1440) {
+                    expect(navBox.x + navBox.width).toBeLessThan(mainBox.x);
+                    expect(firstBox.y + firstBox.height).toBeLessThan(secondBox.y);
+                } else {
+                    expect(navBox.y).toBeGreaterThanOrEqual(mainBox.y + mainBox.height - 1);
+                    expect(firstBox.x).toBeLessThan(secondBox.x);
+                }
+                const docWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+                expect(docWidth, `Ширина ${width}`).toBe(width);
+            }
+        });
     });
 
     test("несуществующий товар отдаёт 404", async ({ page }) => {
