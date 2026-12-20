@@ -198,7 +198,7 @@ describe("ProductPage", () => {
             ).getByRole("img"),
         ).toBeInTheDocument();
         await user.click(
-            screen.getByRole("button", { name: "Показать изображение: Матрас сбоку" }),
+            screen.getByRole("button", { name: "Показать изображение 2 из 3: Матрас сбоку" }),
         );
 
         expect(
@@ -207,7 +207,7 @@ describe("ProductPage", () => {
             ).getByRole("img"),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole("button", { name: "Показать изображение: Матрас сбоку" }),
+            screen.getByRole("button", { name: "Показать изображение 2 из 3: Матрас сбоку" }),
         ).toHaveAttribute("aria-pressed", "true");
         expect(screen.getAllByRole("img").every((image) => image.getAttribute("alt"))).toBe(true);
     });
@@ -235,7 +235,7 @@ describe("ProductPage", () => {
             />,
         );
         const thumbnail = screen.getByRole("button", {
-            name: "Показать изображение: Матрас сбоку",
+            name: "Показать изображение 2 из 2: Матрас сбоку",
         });
         thumbnail.focus();
 

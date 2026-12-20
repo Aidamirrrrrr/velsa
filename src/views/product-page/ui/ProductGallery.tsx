@@ -14,17 +14,18 @@ type ProductGalleryProps = {
     images: ProductGalleryImage[];
 };
 
-/** Галерея изображений товара с доступными клавиатуре миниатюрами. */
+/** Галерея изображений товара с адаптивными доступными кнопками выбора. */
 export function ProductGallery({ images }: ProductGalleryProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const selectedImage = images[selectedIndex] ?? images[0];
+    const activeIndex = images[selectedIndex] ? selectedIndex : 0;
+    const selectedImage = images[activeIndex];
 
     if (!selectedImage) {
         return null;
     }
 
     return (
-        <div className={styles["gallery"]}>
+        <div className={styles["gallery"]} data-has-controls={images.length > 1}>
             <div
                 className={styles["gallery__media"]}
                 role="group"
@@ -34,8 +35,8 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                     src={selectedImage.src}
                     alt={selectedImage.alt}
                     fill
-                    loading={selectedIndex === 0 ? "eager" : "lazy"}
-                    fetchPriority={selectedIndex === 0 ? "high" : "auto"}
+                    loading={activeIndex === 0 ? "eager" : "lazy"}
+                    fetchPriority={activeIndex === 0 ? "high" : "auto"}
                     sizes="(max-width: 1023px) 100vw, 60vw"
                     className={styles["gallery__image"]}
                 />
@@ -52,8 +53,8 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                             key={`${image.src}-${index}`}
                             type="button"
                             className={styles["gallery__thumbnail"]}
-                            aria-label={`Показать изображение: ${image.alt}`}
-                            aria-pressed={index === selectedIndex}
+                            aria-label={`Показать изображение ${index + 1} из ${images.length}: ${image.alt}`}
+                            aria-pressed={index === activeIndex}
                             onClick={() => setSelectedIndex(index)}
                         >
                             <Image src={image.src} alt={image.alt} fill sizes="96px" />

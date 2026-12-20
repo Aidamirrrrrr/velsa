@@ -308,6 +308,10 @@
     padding: 20px;
 }
 
+.product__help--after-details {
+    display: none;
+}
+
 .product__help-title {
     color: var(--color-neutral-main-900);
     font-family: var(--text-paragraph-p2-semibold--font-family);
@@ -595,6 +599,33 @@
 
     .purchase__actions {
         grid-template-columns: 1fr;
+    }
+
+    .product__help--purchase {
+        display: none;
+    }
+
+    .product__help--after-details {
+        background: var(--color-secondary-main-50);
+        border-radius: 16px;
+        display: grid;
+        gap: 16px;
+    }
+
+    .product__help--after-details .product__help-title {
+        font-family: var(--text-paragraph-p3-medium--font-family);
+        font-size: var(--text-paragraph-p3-medium);
+        font-weight: var(--text-paragraph-p3-medium--font-weight);
+        letter-spacing: var(--text-paragraph-p3-medium--letter-spacing);
+        line-height: var(--text-paragraph-p3-medium--line-height);
+    }
+
+    .product__help--after-details .product__help-text {
+        font-family: var(--text-caption-regular--font-family);
+        font-size: var(--text-caption-regular);
+        font-weight: var(--text-caption-regular--font-weight);
+        letter-spacing: var(--text-caption-regular--letter-spacing);
+        line-height: var(--text-caption-regular--line-height);
     }
 
     .details__item {
