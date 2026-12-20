@@ -9,6 +9,7 @@
 | `architecture.md`              | стек, слои, потоки данных, база, SEO, безопасность    |
 | `guides/storefront-release.md` | карта экранов, настройка и проверка заказов и доступа |
 | `guides/docker.md`             | локальная проверка production Docker-контейнера       |
+| `guides/sqlite-backup.md`      | проверенная копия и восстановление SQLite             |
 | `guides/dependencies.md`       | точные версии пакетов, Dependabot и аудит в CI        |
 | `guides/worktree-e2e.md`       | запуск Playwright со своим портом и временной SQLite  |
 | `decisions/`                   | ADR — архитектурные решения и их последствия          |
