@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
+import { buildPageMetadata } from "@/shared/lib/seo";
 import { AboutPage } from "@/views/about";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
+    path: "/about",
     title: "О компании",
     description:
         "О компании Velsa: собственное производство матрасов, контроль качества, сертификаты и адрес фабрики в станице Отрадной.",
-    alternates: { canonical: "/about" },
-};
+});
 
 export default function Page() {
     return <AboutPage />;

@@ -28,6 +28,10 @@ export function buildLlmsTxt({ siteUrl, name, description, facts, pages }: LlmsT
         ...pages.map(
             (page) => `- [${page.title}](${absoluteUrl(siteUrl, page.path)}): ${page.description}`,
         ),
+        "",
+        "## Карта сайта",
+        "",
+        `- [sitemap.xml](${absoluteUrl(siteUrl, "/sitemap.xml")}): полный список страниц, включая товары`,
     ];
 
     return `${lines.join("\n")}\n`;
