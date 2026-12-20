@@ -277,6 +277,32 @@ describe("restoreBackup", () => {
         expect(readdirSync(directory)).toEqual([name]);
     });
 
+    it("не считает читаемую чужую базу повреждённой из-за её ошибки внешнего ключа", async () => {
+        const name = await createBackup({ database, directory });
+        const other = join(root, "other-with-fk-error.sqlite");
+        const foreign = new Database(other);
+        foreign.pragma("foreign_keys = OFF");
+        foreign.exec(
+            "CREATE TABLE parent (id INTEGER PRIMARY KEY);" +
+                "CREATE TABLE child (parent INTEGER REFERENCES parent(id));" +
+                "INSERT INTO child VALUES (42)",
+        );
+        expect(foreign.pragma("foreign_key_check")).toHaveLength(1);
+        foreign.close();
+
+        await expect(restoreBackup({ database: other, directory, name })).rejects.toThrow(
+            "Существующий файл не является базой Velsa",
+        );
+        const checked = new Database(other, { readonly: true, fileMustExist: true });
+        try {
+            expect(checked.prepare("SELECT parent FROM child").pluck().all()).toEqual([42]);
+            expect(checked.pragma("foreign_key_check")).toHaveLength(1);
+        } finally {
+            checked.close();
+        }
+        expect(readdirSync(directory)).toEqual([name]);
+    });
+
     it("не меняет базу, если копия повреждена", async () => {
         const name = await createBackup({ database, directory });
         writeFileSync(join(directory, name), "мусор".repeat(500));

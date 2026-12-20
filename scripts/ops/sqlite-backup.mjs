@@ -79,11 +79,6 @@ function databaseKind(path, readonly = false) {
     let db;
     try {
         db = new Database(path, { fileMustExist: true, readonly });
-        if (
-            db.pragma("integrity_check", { simple: true }) !== "ok" ||
-            db.pragma("foreign_key_check").length !== 0
-        )
-            return "damaged";
         const tables = db
             .prepare(
                 "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('categories', 'products', '_prisma_migrations')",
@@ -98,7 +93,13 @@ function databaseKind(path, readonly = false) {
                 "SELECT 1 FROM _prisma_migrations WHERE migration_name = ? AND finished_at IS NOT NULL AND rolled_back_at IS NULL LIMIT 1",
             )
             .get(INITIAL_VELSA_MIGRATION);
-        return initial ? "velsa" : "foreign";
+        if (!initial) return "foreign";
+        if (
+            db.pragma("integrity_check", { simple: true }) !== "ok" ||
+            db.pragma("foreign_key_check").length !== 0
+        )
+            return "damaged";
+        return "velsa";
     } catch (error) {
         // A busy database is still healthy and is not eligible for damaged-file handling.
         if (/^SQLITE_(CORRUPT|NOTADB)/.test(error?.code)) return "damaged";
@@ -262,7 +263,13 @@ export async function runCli(args, env) {
         const keep = env.BACKUP_KEEP ? Number(env.BACKUP_KEEP) : DEFAULT_KEEP;
         assertKeep(keep);
         if (!isAbsolute(directory)) throw new Error("Требуется абсолютный путь BACKUP_DIR");
-        if (!existsSync(directory)) mkdirSync(directory, { mode: 0o700 });
+        try {
+            mkdirSync(directory, { mode: 0o700 });
+        } catch (error) {
+            // Another backup may have created the directory; createBackup
+            // verifies that it is really owned and private before writing.
+            if (error?.code !== "EEXIST") throw error;
+        }
         return createBackup({ database, directory, keep });
     }
     if (flag !== "--confirm") {
