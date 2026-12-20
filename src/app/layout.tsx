@@ -12,6 +12,7 @@ import { Header } from "@/widgets/header";
 import { SITE_URL } from "@/shared/config";
 
 import { Providers } from "./providers";
+import { SkipLink } from "./SkipLink";
 import "./globals.css";
 
 const inter = localFont({
@@ -56,9 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <body>
                 <Providers>
                     <PolicyContext value={version}>
-                        <a className="app-skip-link" href="#main">
-                            К содержимому
-                        </a>
+                        <SkipLink />
                         <Header />
                         <main id="main" tabIndex={-1}>
                             {children}
