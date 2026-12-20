@@ -1,0 +1,55 @@
+/* Вкладки: цвета и типографика только из токенов. */
+.tabs__list {
+    border-bottom: 1px solid var(--color-neutral-main-100);
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+}
+
+.tabs__tab {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-neutral-main-800);
+    cursor: pointer;
+    font-family: var(--text-link-normal-medium--font-family);
+    font-size: var(--text-link-normal-medium);
+    font-weight: var(--text-link-normal-medium--font-weight);
+    line-height: var(--text-link-normal-medium--line-height);
+    margin-bottom: -1px;
+    padding: 0 0 10px;
+    white-space: nowrap;
+}
+
+.tabs__tab:hover {
+    border-bottom-color: var(--color-primary-main-500);
+    color: var(--color-primary-main-500);
+}
+
+.tabs__tab[aria-selected="true"] {
+    border-bottom-color: var(--color-primary-main-500);
+    color: var(--color-primary-main-500);
+}
+
+.tabs__tab[aria-disabled="true"] {
+    border-bottom-color: transparent;
+    color: var(--color-neutral-main-300);
+    cursor: not-allowed;
+}
+
+.tabs__tab:focus-visible {
+    outline: 2px solid var(--color-primary-main-500);
+    outline-offset: 2px;
+}
+
+.tabs__panel {
+    padding-top: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tabs__tab {
+        transition:
+            color 120ms ease,
+            border-color 120ms ease;
+    }
+}
