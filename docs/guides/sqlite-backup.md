@@ -8,7 +8,7 @@ export DATABASE_URL=file:/data/velsa.sqlite
 
 ## Копия
 
-Приложение останавливать не нужно.
+Приложение останавливать не нужно. Том для копий принадлежит пользователю процесса и имеет права `0700`, копии создаются с правами `0600`. Если том создан ранее, проверьте его владельца и права перед запуском.
 
 ```sh
 docker compose -f compose.yaml -f compose.backup.yaml run --rm --build backup
@@ -27,6 +27,9 @@ docker compose -f compose.yaml -f compose.backup.yaml run --rm --entrypoint ls b
 Том с копиями лежит на том же диске, что и база, и не защищает от потери сервера. Выгрузите копию в каталог на компьютере и перенесите в защищённое хранилище:
 
 ```sh
+umask 077
+test ! -e velsa-backup.sqlite &&
+set -o noclobber &&
 docker compose -f compose.yaml -f compose.backup.yaml run --rm -T --entrypoint cat backup /snapshot/ИМЯ_КОПИИ > velsa-backup.sqlite
 ```
 
@@ -34,11 +37,13 @@ docker compose -f compose.yaml -f compose.backup.yaml run --rm -T --entrypoint c
 
 ## Восстановление
 
-Всё, что записано после снимка, будет потеряно. Сначала остановите приложение:
+Всё, что записано после снимка, будет потеряно. Сначала остановите приложение и все другие процессы, способные писать в этот том. Если нельзя подтвердить остановку всех процессов, не восстанавливайте рабочий файл. Проверьте копию на отдельном томе перед восстановлением рабочей базы:
 
 ```sh
-docker compose stop app
-docker compose -f compose.yaml -f compose.backup.yaml run --rm backup restore ИМЯ_КОПИИ --confirm
+docker compose stop app &&
+running_apps="$(docker compose ps --status running --services app)" &&
+test -z "$running_apps" &&
+docker compose -f compose.yaml -f compose.backup.yaml run --rm backup restore ИМЯ_КОПИИ --confirm &&
 docker compose up --detach --wait
 ```
 

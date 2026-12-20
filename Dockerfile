@@ -1,6 +1,6 @@
 FROM node:24-slim AS base
 WORKDIR /app
-RUN mkdir -p /data /snapshot && chown node:node /data /snapshot
+RUN mkdir -p /data /snapshot && chown node:node /data /snapshot && chmod 0700 /snapshot
 
 FROM base AS deps
 COPY package.json package-lock.json ./

@@ -1,11 +1,15 @@
 // @vitest-environment node
 import {
+    chmodSync,
     existsSync,
+    lstatSync,
     mkdirSync,
     mkdtempSync,
     readdirSync,
     readFileSync,
     rmSync,
+    statSync,
+    symlinkSync,
     writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -42,7 +46,7 @@ beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "velsa-backup-"));
     database = join(root, "velsa.sqlite");
     directory = join(root, "backups");
-    mkdirSync(directory);
+    mkdirSync(directory, { mode: 0o700 });
     const db = open();
     db.exec("CREATE TABLE items (value TEXT NOT NULL)");
     db.prepare("INSERT INTO items VALUES (?)").run("первый");
@@ -86,6 +90,26 @@ describe("createBackup", () => {
         db.close();
 
         await expect(createBackup({ database, directory })).rejects.toThrow("проверку");
+        expect(readdirSync(directory)).toEqual([]);
+    });
+
+    it.skipIf(process.platform === "win32")(
+        "сохраняет приватный режим файла при обычном umask",
+        async () => {
+            // The fixture stays inside an owner-only temporary directory.
+            const before = process.umask(0o022);
+            try {
+                const name = await createBackup({ database, directory });
+                expect(statSync(join(directory, name)).mode & 0o777).toBe(0o600);
+            } finally {
+                process.umask(before);
+            }
+        },
+    );
+
+    it.skipIf(process.platform === "win32")("отклоняет непригодный каталог копий", async () => {
+        chmodSync(directory, 0o755);
+        await expect(createBackup({ database, directory })).rejects.toThrow("0700");
         expect(readdirSync(directory)).toEqual([]);
     });
 
@@ -152,6 +176,21 @@ describe("restoreBackup", () => {
         expect(values(database)).toEqual(["первый"]);
     });
 
+    it.skipIf(process.platform === "win32")(
+        "не восстанавливает из ссылки и не считает её своей копией",
+        async () => {
+            const genuine = await createBackup({ database, directory });
+            const alias = "velsa-20260101T000000000Z-11111111.sqlite";
+            symlinkSync(join(directory, genuine), join(directory, alias));
+            await expect(restoreBackup({ database, directory, name: alias })).rejects.toThrow(
+                "Копия не найдена",
+            );
+            expect(values(database)).toEqual(["первый"]);
+            await createBackup({ database, directory, keep: 1 });
+            expect(lstatSync(join(directory, alias)).isSymbolicLink()).toBe(true);
+        },
+    );
+
     it("не меняет базу, если копия повреждена", async () => {
         const name = await createBackup({ database, directory });
         writeFileSync(join(directory, name), "мусор".repeat(500));
@@ -167,7 +206,10 @@ describe("restoreBackup", () => {
 });
 
 describe("runCli", () => {
-    const env = () => ({ DATABASE_URL: "file:" + database, BACKUP_DIR: directory });
+    const env = () => ({
+        DATABASE_URL: "file:" + database,
+        BACKUP_DIR: directory,
+    });
 
     it("требует подтверждения для восстановления", async () => {
         const name = await runCli(["backup"], env());
@@ -182,8 +224,11 @@ describe("runCli", () => {
         await expect(runCli(args, env())).rejects.toThrow("Использование");
     });
 
-    it("требует путь к файлу SQLite", async () => {
+    it("требует абсолютный путь к файлу SQLite", async () => {
         await expect(runCli(["backup"], { BACKUP_DIR: directory })).rejects.toThrow("DATABASE_URL");
+        await expect(
+            runCli(["backup"], { ...env(), DATABASE_URL: "file:relative.sqlite" }),
+        ).rejects.toThrow("DATABASE_URL");
     });
 });
 

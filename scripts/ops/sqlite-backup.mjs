@@ -1,6 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, linkSync, readdirSync, rmSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import {
+    chmodSync,
+    closeSync,
+    constants,
+    copyFileSync,
+    existsSync,
+    linkSync,
+    lstatSync,
+    openSync,
+    readdirSync,
+    rmSync,
+} from "node:fs";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import Database from "better-sqlite3";
@@ -22,17 +33,48 @@ function fileName(prefix, now) {
     return `${prefix}-${stamp}-${randomUUID().slice(0, 8)}.sqlite`;
 }
 
-function isSound(path) {
+// POSIX deployment: the copy contains customer data. The caller on Windows
+// is responsible for restricting the containing directory with an ACL.
+function assertPrivateDirectory(directory) {
+    if (!isAbsolute(directory)) throw new Error("Требуется абсолютный путь BACKUP_DIR");
+    const info = lstatSync(directory);
+    const uid = process.getuid?.();
+    if (
+        !info.isDirectory() ||
+        (uid !== undefined && (info.uid !== uid || (info.mode & 0o777) !== 0o700))
+    ) {
+        throw new Error(
+            "Каталог копий должен принадлежать текущему пользователю и иметь права 0700",
+        );
+    }
+}
+
+function isPrivateSnapshot(path) {
+    try {
+        const info = lstatSync(path);
+        const uid = process.getuid?.();
+        return (
+            info.isFile() &&
+            info.nlink === 1 &&
+            (uid === undefined || (info.uid === uid && (info.mode & 0o777) === 0o600))
+        );
+    } catch (error) {
+        if (error?.code === "ENOENT") return false;
+        throw error;
+    }
+}
+
+function isSound(path, readonly = false) {
     let db;
     try {
-        db = new Database(path, { fileMustExist: true });
+        db = new Database(path, { fileMustExist: true, readonly });
         return (
             db.pragma("integrity_check", { simple: true }) === "ok" &&
             db.pragma("foreign_key_check").length === 0
         );
     } catch (error) {
         // Занятая база исправна, но недоступна: это не повод считать её повреждённой.
-        if (/^SQLITE_(CORRUPT|NOTADB)/.test(error.code)) return false;
+        if (/^SQLITE_(CORRUPT|NOTADB)/.test(error?.code)) return false;
         throw error;
     } finally {
         db?.close();
@@ -47,7 +89,11 @@ async function snapshot(database, directory, name) {
     const target = join(directory, name);
     const partial = target + ".partial";
     const source = new Database(database, { fileMustExist: true });
+    let ownsPartial = false;
     try {
+        const fd = openSync(partial, "wx", 0o600);
+        ownsPartial = true;
+        closeSync(fd);
         await source.backup(partial);
         const saved = new Database(partial, { fileMustExist: true });
         try {
@@ -56,11 +102,19 @@ async function snapshot(database, directory, name) {
         } finally {
             saved.close();
         }
-        if (!isSound(partial)) throw new Error("Копия не прошла проверку целостности");
+        if (!isPrivateSnapshot(partial) || !isSound(partial, true)) {
+            throw new Error("Копия не прошла проверку доступа или целостности");
+        }
         linkSync(partial, target);
     } finally {
-        source.close();
-        for (const suffix of ["", "-wal", "-shm"]) rmSync(partial + suffix, { force: true });
+        try {
+            source.close();
+        } finally {
+            if (ownsPartial) {
+                for (const suffix of ["", "-wal", "-shm"])
+                    rmSync(partial + suffix, { force: true });
+            }
+        }
     }
 }
 
@@ -73,10 +127,12 @@ export async function createBackup({ database, directory, keep = DEFAULT_KEEP, n
     if (!Number.isInteger(keep) || keep < 1) {
         throw new Error("Число хранимых копий должно быть целым и не меньше 1");
     }
+    assertPrivateDirectory(directory);
     const name = fileName("velsa", now);
     await snapshot(database, directory, name);
-    const outdated = readdirSync(directory)
-        .filter((file) => ROTATED.test(file) && file !== name)
+    const outdated = readdirSync(directory, { withFileTypes: true })
+        .filter((file) => file.isFile() && ROTATED.test(file.name) && file.name !== name)
+        .map((file) => file.name)
         .sort()
         .reverse()
         .slice(keep - 1);
@@ -96,7 +152,9 @@ async function preserve(database, directory, now) {
     const name = fileName("damaged", now);
     for (const suffix of ["", "-wal", "-shm"]) {
         if (!existsSync(database + suffix)) continue;
-        copyFileSync(database + suffix, join(directory, name + suffix));
+        const target = join(directory, name + suffix);
+        copyFileSync(database + suffix, target, constants.COPYFILE_EXCL);
+        chmodSync(target, 0o600);
     }
     for (const suffix of ["", "-wal", "-shm"]) rmSync(database + suffix, { force: true });
     return name;
@@ -111,8 +169,9 @@ export async function restoreBackup({ database, directory, name, now = new Date(
     if (basename(name) !== name || !RESTORABLE.test(name)) {
         throw new Error("Имя копии должно быть файлом из каталога резервных копий");
     }
+    assertPrivateDirectory(directory);
     const path = join(directory, name);
-    if (!existsSync(path) || !isSound(path)) {
+    if (!isPrivateSnapshot(path) || !isSound(path, true)) {
         throw new Error("Копия не найдена или не прошла проверку целостности");
     }
     const previous = await preserve(database, directory, now);
@@ -137,7 +196,9 @@ export async function runCli(args, env) {
     if (!isBackup && !isRestore) throw new Error(USAGE);
 
     const database = /^file:(.+)$/.exec(env.DATABASE_URL ?? "")?.[1];
-    if (!database) throw new Error("DATABASE_URL должен быть вида file:/путь/к/базе");
+    if (!database || !isAbsolute(database)) {
+        throw new Error("DATABASE_URL должен быть вида file:/абсолютный/путь/к/базе");
+    }
     const directory = env.BACKUP_DIR;
     if (!directory) throw new Error("Не задан BACKUP_DIR");
 
