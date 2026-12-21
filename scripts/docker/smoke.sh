@@ -42,6 +42,9 @@ if [ "$uid" = "0" ]; then
     exit 1
 fi
 
+# Проверяем обновление публичной карты на том же работающем production-контейнере.
+compose exec --no-TTY --env VELSA_SITEMAP_SMOKE=1 app node --input-type=module - < scripts/docker/sitemap-probe.mjs
+
 compose exec --no-TTY app node -e 'const Database = require("better-sqlite3"); const db = new Database("/data/velsa.sqlite"); db.exec("CREATE TABLE IF NOT EXISTS docker_smoke (id INTEGER PRIMARY KEY, value TEXT NOT NULL)"); db.prepare("INSERT INTO docker_smoke (value) VALUES (?)").run("persisted"); db.close();'
 compose up --detach --force-recreate --wait app
 
