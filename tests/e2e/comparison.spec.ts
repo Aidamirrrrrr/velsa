@@ -91,9 +91,32 @@ test("Сравнение четырёх доступных моделей: пр�
         has: page.getByRole("rowheader", { name: "Наличие", exact: true }),
     });
     await expect(availabilityRow.getByRole("cell")).toHaveText(Array(4).fill("В наличии"));
-    await expect
-        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
-        .toBeLessThanOrEqual(1);
+
+    const loadLabel = table.getByRole("rowheader", { name: "Максимальная нагрузка" });
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+    });
+    for (const width of [360, 375]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(loadLabel).toBeVisible();
+        const wordLines = await loadLabel.evaluate((cell) => {
+            const text = cell.firstChild;
+            if (!(text instanceof Text)) return 0;
+            const word = "Максимальная";
+            const start = text.data.indexOf(word);
+            if (start < 0) return 0;
+            const range = document.createRange();
+            range.setStart(text, start);
+            range.setEnd(text, start + word.length);
+            return new Set(Array.from(range.getClientRects(), (rect) => rect.top)).size;
+        });
+        expect.soft(wordLines, `Целое слово «Максимальная» на ${width} px`).toBe(1);
+        await expect
+            .poll(() =>
+                page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+            )
+            .toBeLessThanOrEqual(1);
+    }
     await expect
         .poll(() => region.evaluate((el) => el.scrollWidth - el.clientWidth))
         .toBeGreaterThan(0);
