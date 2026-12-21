@@ -30,6 +30,41 @@ test.describe("Страница категории", () => {
         await expect(page.getByRole("heading", { name: "Есть вопросы?" })).toBeVisible();
     });
 
+    test("центрирует выдачу категории и подкатегории на семи ширинах", async ({ page }) => {
+        const frames = [
+            { width: 360, gutter: 16 },
+            { width: 375, gutter: 16 },
+            { width: 768, gutter: 36 },
+            { width: 1024, gutter: 44 },
+            { width: 1366, gutter: 125 },
+            { width: 1440, gutter: 72 },
+            { width: 1920, gutter: 75 },
+        ];
+
+        for (const path of ["/catalog/mattresses", "/catalog/spring-mattresses"]) {
+            await page.goto(path);
+            const products = page.getByRole("list", { name: "Товары каталога", exact: true });
+            const heading = page.getByRole("heading", { level: 1 });
+            const tabs = page.getByRole("navigation", { name: "Подкатегории" });
+            await expect(tabs.locator('[aria-current="page"]')).toHaveAttribute("href", path);
+            await expect(products.getByRole("article").first()).toBeVisible();
+
+            for (const { width, gutter } of frames) {
+                await test.step(`${path}, ширина ${width} px`, async () => {
+                    await page.setViewportSize({ width, height: 900 });
+                    const list = (await products.boundingBox())!;
+                    const title = (await heading.boundingBox())!;
+                    expect(list.x).toBeCloseTo(gutter, 0);
+                    expect(list.x + list.width).toBeCloseTo(width - gutter, 0);
+                    expect(title.x).toBeCloseTo(gutter, 0);
+                    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+                        width,
+                    );
+                });
+            }
+        }
+    });
+
     test("пагинация ведёт на вторую страницу и сохраняет сортировку", async ({ page }) => {
         await page.goto("/catalog/mattresses");
         const cards = page.getByRole("article");

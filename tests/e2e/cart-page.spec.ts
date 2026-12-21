@@ -74,6 +74,53 @@ test.describe("Корзина", () => {
         ).toBeVisible();
     });
 
+    test("итог под товарами на планшете без изменения порядка клавиатуры", async ({ page }) => {
+        await page.setViewportSize({ width: 1024, height: 900 });
+        await addFirstProductFromCatalog(page);
+        await page.getByRole("link", { name: /Корзина, товаров: 1/ }).click();
+        await expect(page).toHaveURL(/\/cart$/);
+
+        const row = page.getByRole("listitem").filter({ has: page.getByLabel(/Количество:/) });
+        const summary = page.getByRole("complementary", { name: "Итого", exact: true });
+        const checkout = summary.getByRole("link", { name: "Перейти к оформлению" });
+
+        await expect(row).toHaveCount(1);
+        await expect(checkout).toHaveAttribute("href", "/checkout");
+
+        for (const width of [1024, 1366]) {
+            await page.setViewportSize({ width, height: 900 });
+            const item = (await row.boundingBox())!;
+            const total = (await summary.boundingBox())!;
+            if (width === 1024) {
+                expect(total.y).toBeGreaterThanOrEqual(item.y + item.height);
+                expect(total.x).toBeCloseTo(item.x, 0);
+                expect(total.width).toBeCloseTo(item.width, 0);
+            } else {
+                expect(total.x).toBeGreaterThanOrEqual(item.x + item.width);
+            }
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        }
+
+        await page.setViewportSize({ width: 1024, height: 900 });
+        const selection = row.getByRole("checkbox");
+        const amount = summary.locator('[aria-live="polite"]');
+        const selectedAmount = await amount.innerText();
+        await selection.focus();
+        await page.keyboard.press("Space");
+        await expect(selection).not.toBeChecked();
+        await expect(summary).toContainText("Товаров, 0 шт.");
+        await expect(amount).not.toHaveText(selectedAmount);
+        await expect(summary.getByRole("button", { name: "Перейти к оформлению" })).toBeDisabled();
+
+        await page.keyboard.press("Space");
+        await expect(selection).toBeChecked();
+        await expect(summary).toContainText("Товаров, 1 шт.");
+        await expect(amount).toHaveText(selectedAmount);
+        await row.getByRole("button", { name: /^Увеличить количество/ }).focus();
+        await page.keyboard.press("Tab");
+        await expect(checkout).toBeFocused();
+    });
+
     test("страница закрыта от индексации", async ({ page }) => {
         await page.goto("/cart");
 
