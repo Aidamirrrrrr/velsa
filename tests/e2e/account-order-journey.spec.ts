@@ -241,3 +241,80 @@ test("Сохранённая копия на двух устройствах: о
         await second.close();
     }
 });
+
+test("Во время обновления копии Tab не уходит за открытое окно корзины", async ({
+    page,
+    baseURL,
+}, info) => {
+    await page.setViewportSize({ width: 375, height: 850 });
+    await localLogin(page, baseURL, randomUUID() + "@example.test");
+    await addSizes(page);
+    await page.getByRole("button", { name: "Сохранить корзину", exact: true }).click();
+    await expect(page.getByText("Корзина сохранена в кабинете.")).toBeVisible();
+
+    const opener = page.getByRole("button", { name: "Обновить копию", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Заменить сохранённую копию?" });
+    await opener.press("Enter");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.press("Enter");
+    const confirm = dialog.getByRole("button", { name: "Да, заменить копию" });
+    const close = dialog.getByRole("button", { name: "Закрыть" });
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    let held = false;
+    await page.route(
+        (url) => url.origin === baseURL && url.pathname === "/cart",
+        async (route) => {
+            if (!held && route.request().method() === "POST") {
+                held = true;
+                await pending;
+            }
+            await route.continue();
+        },
+    );
+    const capture = !process.env.CI && process.env.VELSA_LOCAL_CAPTURES === "1";
+
+    try {
+        await expect(close).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(confirm).toBeFocused();
+        if (capture) {
+            await dialog.screenshot({
+                path: info.outputPath("cart-modal-before-submit.png"),
+                animations: "disabled",
+            });
+        }
+        await page.keyboard.press("Enter");
+        await expect.poll(() => held).toBe(true);
+        await expect(confirm).toBeDisabled();
+        await expect(dialog).toHaveAttribute("aria-modal", "true");
+        const scrollBeforeTab = await page.evaluate(() => window.scrollY);
+        await page.keyboard.press("Tab");
+        await expect(close).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        await expect(close).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(dialog).toBeVisible();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollBeforeTab);
+        if (capture) {
+            await dialog.screenshot({
+                path: info.outputPath("cart-modal-pending-tab.png"),
+                animations: "disabled",
+            });
+        }
+    } finally {
+        release();
+    }
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Корзина сохранена в кабинете.")).toBeVisible();
+    await expect(opener).toBeFocused();
+    await expect(page.getByRole("checkbox", { name: /80×190/ })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /160×200/ })).toBeChecked();
+});

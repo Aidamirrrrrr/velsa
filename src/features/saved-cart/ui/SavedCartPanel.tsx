@@ -1,6 +1,6 @@
 "use client";
 import NextLink from "next/link";
-import { useState, useTransition, useRef } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useCartStore } from "@/entities/cart";
 import { formatPrice } from "@/shared/lib/format";
 import { Button, Icon, Modal } from "@/shared/ui";
@@ -15,11 +15,24 @@ export function SavedCartPanel({ initial }: { initial: CartHeader | null }) {
     const [header, setHeader] = useState(initial);
     const [pending, start] = useTransition();
     const [view, setView] = useState<View>(null);
-    const restoreTrigger = useRef<HTMLButtonElement | null>(null);
+    const dialogTrigger = useRef<HTMLButtonElement | null>(null);
+    const returnAfterPending = useRef(false);
     const [message, setMessage] = useState("");
     const [expired, setExpired] = useState(false);
+
+    useEffect(() => {
+        if (!returnAfterPending.current || pending || view !== null) return;
+        returnAfterPending.current = false;
+        const trigger = dialogTrigger.current;
+        const active = document.activeElement;
+        if (trigger?.isConnected && !trigger.disabled && (!active || active === document.body)) {
+            trigger.focus({ preventScroll: true });
+        }
+    }, [pending, view]);
+
     function run(command: CartCommand) {
         if (!header || pending) return;
+        returnAfterPending.current = view !== null;
         const before = useCartStore.getState().items;
         setMessage("");
         start(async () => {
@@ -103,7 +116,14 @@ export function SavedCartPanel({ initial }: { initial: CartHeader | null }) {
                         {items.length > 0 && (
                             <Button
                                 disabled={pending || expired}
-                                onClick={() => (header.revision ? setView("save") : save())}
+                                onClick={(event) => {
+                                    if (header.revision) {
+                                        dialogTrigger.current = event.currentTarget;
+                                        setView("save");
+                                    } else {
+                                        save();
+                                    }
+                                }}
                             >
                                 {header.revision ? "Обновить копию" : "Сохранить корзину"}
                             </Button>
@@ -114,7 +134,7 @@ export function SavedCartPanel({ initial }: { initial: CartHeader | null }) {
                                     variant="secondary"
                                     disabled={pending || expired}
                                     onClick={(event) => {
-                                        restoreTrigger.current = event.currentTarget;
+                                        dialogTrigger.current = event.currentTarget;
                                         run({ op: "preview" });
                                     }}
                                 >
@@ -123,7 +143,10 @@ export function SavedCartPanel({ initial }: { initial: CartHeader | null }) {
                                 <Button
                                     variant="tertiary"
                                     disabled={pending || expired}
-                                    onClick={() => setView("delete")}
+                                    onClick={(event) => {
+                                        dialogTrigger.current = event.currentTarget;
+                                        setView("delete");
+                                    }}
                                 >
                                     Удалить копию
                                 </Button>
@@ -137,7 +160,7 @@ export function SavedCartPanel({ initial }: { initial: CartHeader | null }) {
                         </Button>
                     )}
                     <Modal
-                        returnFocusRef={preview ? restoreTrigger : undefined}
+                        returnFocusRef={dialogTrigger}
                         open={view !== null}
                         title={
                             preview
