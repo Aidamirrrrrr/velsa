@@ -5,7 +5,7 @@
 }
 
 .gallery__media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--image-gallery-aspect-ratio, 16 / 9);
     background: var(--color-shades-main-white);
     border-radius: 16px;
     overflow: hidden;

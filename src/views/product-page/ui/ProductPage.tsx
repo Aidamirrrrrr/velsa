@@ -67,7 +67,14 @@ export function ProductPage({ data }: ProductPageProps) {
                 <Breadcrumbs className={styles["product__breadcrumbs"]} items={breadcrumbs} />
 
                 <div className={styles["product__top"]}>
-                    <ImageGallery images={product.galleryImages} />
+                    <ImageGallery
+                        images={product.galleryImages}
+                        className={
+                            product.galleryImages.length > 1
+                                ? styles["product__gallery"]
+                                : undefined
+                        }
+                    />
 
                     <div className={styles["product__panel"]}>
                         <div className={styles["product__heading"]}>
