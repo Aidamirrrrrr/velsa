@@ -3,19 +3,19 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import styles from "./ProductGallery.module.css";
+import styles from "./image-gallery.module.css";
 
-type ProductGalleryImage = {
+export type ImageGalleryImage = {
     src: string;
     alt: string;
 };
 
-type ProductGalleryProps = {
-    images: ProductGalleryImage[];
+export type ImageGalleryProps = {
+    images: readonly ImageGalleryImage[];
 };
 
-/** Галерея изображений товара с адаптивными доступными кнопками выбора. */
-export function ProductGallery({ images }: ProductGalleryProps) {
+/** Галерея изображений с адаптивными кнопками выбора и нативной клавиатурной навигацией. */
+export function ImageGallery({ images }: ImageGalleryProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const activeIndex = images[selectedIndex] ? selectedIndex : 0;
     const selectedImage = images[activeIndex];

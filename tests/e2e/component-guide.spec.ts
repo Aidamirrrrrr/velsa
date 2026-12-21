@@ -58,3 +58,38 @@ test("Примеры тегов переключаются и возвращаю
     await tags.getByRole("button", { name: "Вернуть метку" }).press("Enter");
     await expect(remove).toBeVisible();
 });
+
+for (const width of [375, 768, 1920]) {
+    test(`Общая галерея на ${width}px сохраняет размер и фокус при смене изображения`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/component-guide");
+        const gallery = page.getByRole("region", { name: "Галерея изображений" });
+        const media = gallery.getByRole("group", { name: /^Основное изображение:/ });
+        const before = await media.boundingBox();
+        expect(before).not.toBeNull();
+
+        const first = gallery.getByRole("button", {
+            name: "Показать изображение 1 из 2: Матрас в разрезе",
+        });
+        const second = gallery.getByRole("button", {
+            name: "Показать изображение 2 из 2: Матрас спереди",
+        });
+        await second.press("Enter");
+        await expect(second).toBeFocused();
+        await expect(second).toHaveAttribute("aria-pressed", "true");
+        await expect(media.getByRole("img")).toHaveAttribute("alt", "Матрас спереди");
+        const after = await media.boundingBox();
+        expect(after?.width).toBe(before?.width);
+        expect(after?.height).toBe(before?.height);
+
+        await first.press("Space");
+        await expect(first).toBeFocused();
+        await expect(first).toHaveAttribute("aria-pressed", "true");
+        await expect(media.getByRole("img")).toHaveAttribute("alt", "Матрас в разрезе");
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+        ).toBeLessThanOrEqual(1);
+    });
+}

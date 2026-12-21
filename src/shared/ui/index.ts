@@ -23,3 +23,5 @@ export { Accordion } from "./accordion";
 export type { AccordionItem, AccordionProps } from "./accordion";
 export { Tag } from "./tag";
 export type { TagProps } from "./tag";
+export { ImageGallery } from "./image-gallery";
+export type { ImageGalleryImage, ImageGalleryProps } from "./image-gallery";
