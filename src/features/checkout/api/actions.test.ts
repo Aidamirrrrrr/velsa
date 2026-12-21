@@ -149,9 +149,23 @@ describe("createOrder", () => {
         await expect(prisma.order.count()).resolves.toBe(0);
     });
 
-    it("не создаёт заказ при изменившихся ценах, политике или выборе чужого адреса", async () => {
+    it("при изменении цены предлагает заново добавить только оформляемые позиции", async () => {
+        const result = await createOrder(
+            initialCheckoutState,
+            orderForm({ expectedTotal: "107000" }),
+        );
+
+        expect(result).toMatchObject({
+            status: "error",
+            message:
+                "Цена изменилась. Вернитесь в корзину и удалите только позиции из этого заказа кнопками в их строках. Затем добавьте их заново из каталога. Перед оформлением оставьте отмеченными только нужные позиции.",
+            values: { name: "Анна" },
+        });
+        await expect(prisma.order.count()).resolves.toBe(0);
+    });
+
+    it("не создаёт заказ при изменившейся политике или выборе чужого адреса", async () => {
         const invalid: Array<Record<string, string>> = [
-            { expectedTotal: "1" },
             { policyVersion: "expired" },
             { offerVersion: "expired" },
             { offerVersion: "" },
