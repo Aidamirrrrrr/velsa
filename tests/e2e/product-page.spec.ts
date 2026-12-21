@@ -54,6 +54,41 @@ test.describe("Страница товара", () => {
         }
     });
 
+    test("размещает покупку и консультацию по макету на семи ширинах", async ({ page }) => {
+        await page.goto("/product/velsa-classic");
+        const product = page.getByRole("main");
+        const buy = product.getByRole("button", { name: "В корзину", exact: true }).first();
+        const consultation = product.getByRole("link", { name: "Консультация", exact: true });
+
+        await expect(buy).toHaveAttribute("data-variant", "primary");
+        await expect(buy).toBeEnabled();
+        await expect(consultation).toHaveAttribute("href", "#consultation");
+
+        for (const width of [360, 375, 768, 1024, 1366, 1440, 1920]) {
+            await test.step(`Ширина ${width} px`, async () => {
+                await page.setViewportSize({ width, height: 980 });
+                await expect(buy).toBeVisible();
+                await expect(consultation).toBeVisible();
+                const buyRect = (await buy.boundingBox())!;
+                const consultationRect = (await consultation.boundingBox())!;
+
+                expect(buyRect.height).toBeGreaterThanOrEqual(44);
+                expect(consultationRect.height).toBeGreaterThanOrEqual(44);
+
+                if (width < 1920) {
+                    expect(consultationRect.y).toBeGreaterThanOrEqual(buyRect.y + buyRect.height);
+                    expect(consultationRect.x).toBeCloseTo(buyRect.x, 0);
+                    expect(consultationRect.width).toBeCloseTo(buyRect.width, 0);
+                } else {
+                    expect(consultationRect.y).toBeCloseTo(buyRect.y, 0);
+                    expect(consultationRect.x).toBeGreaterThanOrEqual(buyRect.x + buyRect.width);
+                }
+
+                expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+            });
+        }
+    });
+
     test("показывает слои матраса и документы товара", async ({ page }) => {
         await page.goto("/product/velsa-classic");
 
