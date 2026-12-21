@@ -5,6 +5,7 @@ import {
     Accordion,
     Button,
     Checkbox,
+    ImageGallery,
     Modal,
     Notice,
     PhoneField,
@@ -16,6 +17,11 @@ import {
     Toggle,
 } from "@/shared/ui";
 import styles from "./Components.module.css";
+
+const galleryImages = [
+    { src: "/images/catalog/mattress.jpg", alt: "Матрас в разрезе" },
+    { src: "/images/home/category-mattresses.webp", alt: "Матрас спереди" },
+] as const;
 
 export function Components() {
     const [open, setOpen] = useState(false);
@@ -172,6 +178,10 @@ export function Components() {
                         </Button>
                     )}
                 </div>
+            </section>
+            <section aria-labelledby="component-guide-gallery">
+                <h2 id="component-guide-gallery">Галерея изображений</h2>
+                <ImageGallery images={galleryImages} />
             </section>
             <Modal open={open} title="Подтвердить действие?" onClose={() => setOpen(false)}>
                 <div className={styles.guide__controls}>

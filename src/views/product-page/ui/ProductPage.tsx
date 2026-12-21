@@ -1,10 +1,9 @@
 import { contacts, socialLinks } from "@/shared/config";
-import { Breadcrumbs, Icon } from "@/shared/ui";
+import { Breadcrumbs, Icon, ImageGallery } from "@/shared/ui";
 
 import type { ProductPageData } from "../api/product";
 import { buildProductJsonLd } from "../lib/jsonLd";
 import { JsonLd } from "./JsonLd";
-import { ProductGallery } from "./ProductGallery";
 import { ProductMaterials } from "./ProductMaterials";
 import { ProductConsultation } from "./ProductConsultation";
 import { ProductDetails } from "./ProductDetails";
@@ -68,7 +67,7 @@ export function ProductPage({ data }: ProductPageProps) {
                 <Breadcrumbs className={styles["product__breadcrumbs"]} items={breadcrumbs} />
 
                 <div className={styles["product__top"]}>
-                    <ProductGallery images={product.galleryImages} />
+                    <ImageGallery images={product.galleryImages} />
 
                     <div className={styles["product__panel"]}>
                         <div className={styles["product__heading"]}>
