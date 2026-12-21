@@ -107,14 +107,18 @@ describe("ProductCarousel", () => {
         });
         mockScroll(list);
 
-        expect(previous).toBeDisabled();
-        expect(next).toBeEnabled();
+        expect(previous).toHaveAttribute("aria-disabled", "true");
+        expect(previous).toHaveAttribute("tabindex", "-1");
+        fireEvent.click(previous);
+        expect(list.scrollBy).not.toHaveBeenCalled();
+        expect(next).not.toHaveAttribute("aria-disabled");
 
         fireEvent.click(next);
         expect(list.scrollBy).toHaveBeenCalledWith({ left: 320 });
         fireEvent.scroll(list);
 
-        expect(previous).toBeEnabled();
+        expect(previous).not.toHaveAttribute("aria-disabled");
+        expect(previous).not.toHaveAttribute("tabindex");
     });
 
     it("управляет прокруткой с клавиатуры и отключает кнопку у конца списка", async () => {
@@ -131,13 +135,19 @@ describe("ProductCarousel", () => {
         next.focus();
         await user.keyboard("{Enter}");
         fireEvent.scroll(list);
-        expect(next).toBeEnabled();
+        expect(next).not.toHaveAttribute("aria-disabled");
 
         await user.keyboard(" ");
         fireEvent.scroll(list);
 
         expect(list.scrollBy).toHaveBeenCalledTimes(2);
-        expect(next).toBeDisabled();
+        expect(next).toHaveAttribute("aria-disabled", "true");
+        expect(next).toHaveAttribute("tabindex", "-1");
+        expect(next).toHaveFocus();
+        await user.keyboard("{Enter}");
+        await user.keyboard(" ");
+        fireEvent.click(next);
+        expect(list.scrollBy).toHaveBeenCalledTimes(2);
     });
 
     it("отключает обе кнопки, если лента помещается целиком", () => {
@@ -156,11 +166,11 @@ describe("ProductCarousel", () => {
             within(section).getByRole("button", {
                 name: "Прокрутить «Рекомендуемые товары» назад",
             }),
-        ).toBeDisabled();
+        ).toHaveAttribute("aria-disabled", "true");
         expect(
             within(section).getByRole("button", {
                 name: "Прокрутить «Рекомендуемые товары» вперёд",
             }),
-        ).toBeDisabled();
+        ).toHaveAttribute("aria-disabled", "true");
     });
 });
