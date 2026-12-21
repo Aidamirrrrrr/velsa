@@ -111,9 +111,9 @@
         padding: 12px;
     }
     .compare th:first-child {
-        min-width: 112px;
-        max-width: 112px;
-        width: 112px;
+        min-width: 128px;
+        max-width: 128px;
+        width: 128px;
     }
     .compare img {
         height: 92px;
