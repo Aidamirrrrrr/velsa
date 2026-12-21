@@ -4,7 +4,7 @@ import { storefrontDb } from "../../../../tests/support/storefrontDb";
 import { digest } from "@/shared/api/customerSession";
 import { staffRole, sessionTag } from "@/shared/api/verifiedAccount";
 import { transition, staffQueue } from "./repository";
-import { filters, staffLink } from "../model/filters";
+import { activityEventsLink, filters, pageSize, staffLink } from "../model/filters";
 
 let fixture: Awaited<ReturnType<typeof storefrontDb>>;
 const manager = digest("manager"),
@@ -150,15 +150,7 @@ describe("Защищённая обработка", () => {
         expect(result.rows).toHaveLength(1);
         const [row] = result.rows;
         expect(row._count._all).toBe(2);
-        const url = new URL(
-            staffLink(result.filters, {
-                tab: "events",
-                actor: row.actorId,
-                action: row.action,
-                page: 1,
-            }),
-            "https://example.test",
-        );
+        const url = new URL(activityEventsLink(result.filters, row), "https://example.test");
         const data = await staffQueue(db, owner, Object.fromEntries(url.searchParams));
         if (data?.tab !== "events") throw Error("Нет журнала");
         expect(data.rows).toHaveLength(2);
@@ -172,6 +164,57 @@ describe("Защищённая обработка", () => {
             rows: [],
         });
     });
+    it("разделяет роли одного сотрудника и сохраняет выборку журнала на каждой странице", async () => {
+        const { db } = fixture;
+        const search = {
+            tab: "activity",
+            actor: "staff-a",
+            entity: "order",
+            from: "2026-03-01",
+            to: "2026-03-01",
+        };
+        const event = {
+            actorId: search.actor,
+            role: "manager",
+            entity: search.entity,
+            action: "order.status",
+            previous: "new",
+            next: "confirmed",
+            createdAt: new Date("2026-03-01T00:00:00.000Z"),
+        };
+        await db.staffEvent.createMany({
+            data: [
+                ...Array.from({ length: pageSize + 1 }, () => event),
+                { ...event, role: "owner", createdAt: new Date("2026-03-01T23:59:59.999Z") },
+                { ...event, actorId: "staff-b" },
+                { ...event, createdAt: new Date("2026-03-02T00:00:00.000Z") },
+            ].map((row, i) => ({ ...row, entityId: String(i + 1), requestId: "op-" + i })),
+        });
+        const summary = await staffQueue(db, owner, search);
+        if (summary?.tab !== "activity") throw Error("Нет сводки");
+        expect(summary.rows).toMatchObject([
+            { role: "manager", _count: { _all: pageSize + 1 } },
+            { role: "owner", _count: { _all: 1 } },
+        ]);
+        const selection = { ...search, actorRole: "manager" };
+        expect(await staffQueue(db, owner, selection)).toMatchObject({ rows: [summary.rows[0]] });
+        const url = new URL(
+            activityEventsLink(summary.filters, summary.rows[0]),
+            "https://example.test",
+        );
+        const journal = await staffQueue(db, owner, Object.fromEntries(url.searchParams));
+        if (journal?.tab !== "events") throw Error("Нет журнала");
+        expect(journal.more).toBe(true);
+        const page = new URL(staffLink(journal.filters, { page: 2 }), "https://example.test");
+        const second = await staffQueue(db, owner, Object.fromEntries(page.searchParams));
+        if (second?.tab !== "events") throw Error("Нет продолжения журнала");
+        expect(second.more).toBe(false);
+        const rows = [...journal.rows, ...second.rows];
+        expect(rows).toHaveLength(summary.rows[0]._count._all);
+        expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+        for (const row of rows) expect(row).toMatchObject(event);
+        expect(await staffQueue(db, manager, selection)).toBeNull();
+    });
     it("отвергает ошибочные даты, повторяющиеся поля, лишние статусы и некорректные страницы", () => {
         for (const input of [
             { page: "0" },
@@ -181,6 +224,9 @@ describe("Защищённая обработка", () => {
             { tab: ["events", "requests"] },
             { id: "-1" },
             { tab: "events", action: "wrong" },
+            { tab: "activity", actorRole: "buyer" },
+            { tab: "events", actorRole: ["manager", "owner"] },
+            { tab: "orders", actorRole: "owner" },
             { status: "__proto__" },
         ]) {
             expect(filters(input)).toBeNull();

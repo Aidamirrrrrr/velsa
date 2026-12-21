@@ -219,15 +219,16 @@ export async function staffQueue(
         const match = {
             createdAt: f.createdAt,
             ...(f.actor ? { actorId: f.actor } : {}),
+            ...(f.actorRole ? { role: f.actorRole } : {}),
             ...(f.entity ? { entity: f.entity } : {}),
             ...(f.action ? { action: f.action } : {}),
         };
         if (f.tab === "activity") {
             const rows = await tx.staffEvent.groupBy({
-                by: ["actorId", "action"],
+                by: ["actorId", "role", "action"],
                 where: match,
                 _count: { _all: true },
-                orderBy: [{ actorId: "asc" }, { action: "asc" }],
+                orderBy: [{ actorId: "asc" }, { role: "asc" }, { action: "asc" }],
                 ...limit,
             });
             return { ...base, tab: f.tab, ...paging(rows) };

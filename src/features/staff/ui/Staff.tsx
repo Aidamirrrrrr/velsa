@@ -7,13 +7,26 @@ import { sessionDigest } from "@/shared/api/customerSession";
 import { formatPrice } from "@/shared/lib/format";
 import { statusText, orderStatus, requestStatus } from "@/shared/lib/orderStatus";
 import { Button, Breadcrumbs, Link, TextField, Select } from "@/shared/ui";
-import { actions, staffLink, tabs, type Filters, type Search } from "../model/filters";
+import {
+    actions,
+    activityEventsLink,
+    eventRoles,
+    staffLink,
+    tabs,
+    type Filters,
+    type Search,
+} from "../model/filters";
 import { staffQueue } from "../api/repository";
 import { Transition } from "./Transition";
 import styles from "./Staff.module.css";
 
 function asOptions(values: Record<string, string>) {
     return Object.entries(values).map(([value, label]) => ({ label, value }));
+}
+function roleLabel(role: string) {
+    return Object.hasOwn(eventRoles, role)
+        ? eventRoles[role as keyof typeof eventRoles]
+        : "Роль не указана";
 }
 function timestamp(date: Date) {
     return (
@@ -40,6 +53,13 @@ function FilterForm({ f }: { f: Filters }) {
                         defaultValue={f.actor}
                         maxLength={64}
                         autoComplete="off"
+                    />
+                    <Select
+                        name="actorRole"
+                        label="Роль на момент действия"
+                        options={asOptions(eventRoles)}
+                        placeholder="Все"
+                        defaultValue={f.actorRole}
                     />
                     <Select
                         name="entity"
@@ -134,7 +154,7 @@ export async function Staff({ query }: { query: Search }) {
                     ))}
             </nav>
             <h2>{tabs[result.tab]}</h2>
-            <FilterForm f={f} />
+            <FilterForm key={f.personal ? staffLink(f, {}) : undefined} f={f} />
             {f.personal && (
                 <p>
                     События за выбранные даты включительно. Учитываются только успешно сохранённые
@@ -283,7 +303,7 @@ export async function Staff({ query }: { query: Search }) {
                                 <h3>{actions[row.action as keyof typeof actions] ?? row.action}</h3>
                                 {timestamp(row.createdAt)}
                                 <p>
-                                    {row.role === "owner" ? "Владелец" : "Менеджер"} · {row.actorId}
+                                    {roleLabel(row.role)} · {row.actorId}
                                 </p>
                                 {(row.entity === "order" || row.entity === "request") &&
                                     row.action.endsWith(".status") && (
@@ -309,21 +329,15 @@ export async function Staff({ query }: { query: Search }) {
                     })}
                 {result.tab === "activity" &&
                     result.rows.map((row) => (
-                        <article key={row.actorId + "-" + row.action}>
+                        <article key={row.actorId + "-" + row.role + "-" + row.action}>
                             <h3>
                                 {actions[row.action as keyof typeof actions] ?? row.action} ·{" "}
                                 {row._count._all}
                             </h3>
-                            <p>ID сотрудника: {row.actorId}</p>
-                            <NextLink
-                                prefetch={false}
-                                href={staffLink(f, {
-                                    tab: "events",
-                                    actor: row.actorId,
-                                    action: row.action,
-                                    page: 1,
-                                })}
-                            >
+                            <p>
+                                {roleLabel(row.role)} · ID сотрудника: {row.actorId}
+                            </p>
+                            <NextLink prefetch={false} href={activityEventsLink(f, row)}>
                                 Показать события
                             </NextLink>
                         </article>

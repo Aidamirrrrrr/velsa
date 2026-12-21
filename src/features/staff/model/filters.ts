@@ -7,6 +7,7 @@ export const tabs = {
     events: "Журнал",
     activity: "Активность",
 };
+export const eventRoles = { manager: "Менеджер", owner: "Владелец" };
 export const actions = {
     "order.status": "Смена статуса заказа",
     "request.status": "Обработка заявки",
@@ -26,7 +27,18 @@ function day(raw: string) {
 
 /** Параметры содержат только ID и перечисления, не имена и телефоны. */
 export function filters(search: Search, now = new Date()) {
-    const fields = ["tab", "page", "from", "to", "status", "actor", "action", "entity", "id"];
+    const fields = [
+        "tab",
+        "page",
+        "from",
+        "to",
+        "status",
+        "actor",
+        "actorRole",
+        "action",
+        "entity",
+        "id",
+    ];
     if (
         Object.entries(search).some(
             ([k, v]) => !fields.includes(k) || typeof v !== "string" || v.length > 80,
@@ -53,15 +65,16 @@ export function filters(search: Search, now = new Date()) {
         (from && to && (from > to || to.getTime() - from.getTime() >= 366 * 86400000))
     )
         return null;
-    const { actor = "", entity = "", action = "", status = "", id = "" } = params;
+    const { actor = "", actorRole = "", entity = "", action = "", status = "", id = "" } = params;
     if (
         (actor && !/^[a-zA-Z0-9_-]{1,64}$/.test(actor)) ||
+        (actorRole && !Object.hasOwn(eventRoles, actorRole)) ||
         (entity && entity !== "order" && entity !== "request" && entity !== "product") ||
         (action && !Object.hasOwn(actions, action)) ||
         (status && !Object.hasOwn(tab === "orders" ? orderStatus : requestStatus, status)) ||
         (tab === "products" && status) ||
         (personal && (status || id)) ||
-        (!personal && (actor || action || entity)) ||
+        (!personal && (actor || actorRole || action || entity)) ||
         (id &&
             (tab === "orders"
                 ? !/^[1-9]\d{0,9}$/.test(id) || Number(id) > 2147483647
@@ -72,6 +85,7 @@ export function filters(search: Search, now = new Date()) {
     return {
         tab,
         actor,
+        actorRole,
         entity,
         action,
         status,
@@ -93,6 +107,7 @@ export function staffLink(f: Filters, patch: Record<string, string | number>) {
     const values = {
         tab: f.tab,
         actor: f.actor,
+        actorRole: f.actorRole,
         entity: f.entity,
         action: f.action,
         status: f.status,
@@ -107,4 +122,17 @@ export function staffLink(f: Filters, patch: Record<string, string | number>) {
         if (value) params.set(name, String(value));
     });
     return "/staff?" + params.toString();
+}
+
+export function activityEventsLink(
+    f: Filters,
+    row: { actorId: string; role: string; action: string },
+) {
+    return staffLink(f, {
+        tab: "events",
+        actor: row.actorId,
+        actorRole: row.role,
+        action: row.action,
+        page: 1,
+    });
 }
