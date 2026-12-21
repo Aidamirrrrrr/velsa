@@ -14,6 +14,29 @@ test("Доступность библиотеки с клавиатуры на �
     ).toBeLessThanOrEqual(1);
 });
 
+test("Tab попадает в начало панели состояний и затем в её диалог", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    expect((await page.goto("/component-guide"))?.status()).toBe(200);
+
+    const forms = page.getByRole("tab", { name: "Формы" });
+    const states = page.getByRole("tab", { name: "Состояния" });
+    await expect(async () => {
+        if ((await states.getAttribute("aria-selected")) !== "true") {
+            await forms.press("ArrowRight");
+        }
+        await expect(states).toHaveAttribute("aria-selected", "true", { timeout: 350 });
+    }).toPass({ timeout: 5000 });
+    await expect(states).toBeFocused();
+
+    const panel = page.getByRole("tabpanel", { name: "Состояния" });
+    await page.keyboard.press("Tab");
+    await expect(panel).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("button", { name: "Открыть диалог" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(panel).toBeFocused();
+});
+
 test("Аккордеон витрины открывает локальные примеры без JavaScript", async ({
     browser,
     baseURL,
