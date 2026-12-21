@@ -664,7 +664,18 @@
 
 @media (max-width: 1919px) {
     .catalog {
-        --catalog-gutter: 40px;
+        /* Между 1440 и 1920: отступ 72 → 75 px. */
+        --catalog-gutter: calc(72px + (100vw - 1440px) * 0.00625);
+    }
+}
+
+@media (max-width: 1440px) {
+    .catalog {
+        /* Два отрезка с общей вершиной: 44 → 125 → 72 px на 1024/1366/1440. */
+        --catalog-gutter: min(
+            calc(44px + (100vw - 1024px) * 0.236842),
+            calc(72px + (1440px - 100vw) * 0.716216)
+        );
     }
 }
 

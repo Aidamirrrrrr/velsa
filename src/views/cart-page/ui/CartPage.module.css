@@ -414,12 +414,14 @@
     }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
     .cart__layout {
         gap: 24px;
         grid-template-columns: minmax(0, 1fr);
     }
+}
 
+@media (max-width: 1023px) {
     .cart__recommended {
         margin-block-start: 72px;
     }
