@@ -19,29 +19,36 @@ export function CatalogMenu() {
     useEffect(() => {
         if (!open) return;
 
-        function handleKeyDown(event: KeyboardEvent) {
-            if (event.key !== "Escape") return;
-            setOpen(false);
-            buttonRef.current?.focus();
-        }
-
         function handlePointerDown(event: MouseEvent) {
             if (!rootRef.current?.contains(event.target as Node)) {
                 setOpen(false);
             }
         }
 
-        document.addEventListener("keydown", handleKeyDown);
         document.addEventListener("mousedown", handlePointerDown);
-
-        return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-            document.removeEventListener("mousedown", handlePointerDown);
-        };
+        return () => document.removeEventListener("mousedown", handlePointerDown);
     }, [open]);
 
     return (
-        <div className={styles.header__catalog} ref={rootRef}>
+        <div
+            className={styles.header__catalog}
+            ref={rootRef}
+            onBlur={(event) => {
+                // Не скрываем ссылку до клика, если браузер не дал ей фокус.
+                if (
+                    open &&
+                    event.relatedTarget &&
+                    !event.currentTarget.contains(event.relatedTarget)
+                ) {
+                    setOpen(false);
+                }
+            }}
+            onKeyDown={(event) => {
+                if (!open || event.key !== "Escape") return;
+                setOpen(false);
+                buttonRef.current?.focus();
+            }}
+        >
             <button
                 ref={buttonRef}
                 type="button"

@@ -75,10 +75,41 @@ test.describe("Оболочка сайта", () => {
 
         const button = page.getByRole("button", { name: "Каталог" });
         await button.click();
+        await page.keyboard.press("Tab");
+        await expect(
+            page.getByRole("banner").getByRole("link", { name: "Матрасы", exact: true }),
+        ).toBeFocused();
         await page.keyboard.press("Escape");
 
         await expect(button).toHaveAttribute("aria-expanded", "false");
         await expect(button).toBeFocused();
+    });
+
+    test("Tab из каталога закрывает меню, а Escape не отнимает фокус у поиска", async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1920, height: 900 });
+        await page.goto("/");
+
+        const banner = page.getByRole("banner");
+        const button = banner.getByRole("button", { name: "Каталог" });
+        await button.focus();
+        await page.keyboard.press("Enter");
+        for (const name of ["Матрасы", "Топперы и матрасы", "Подушки", "Смотреть весь каталог"]) {
+            await page.keyboard.press("Tab");
+            await expect(banner.getByRole("link", { name, exact: true })).toBeFocused();
+            await expect(button).toHaveAttribute("aria-expanded", "true");
+        }
+        await page.keyboard.press("Tab");
+        const search = banner.getByRole("combobox", { name: "Поиск по сайту" });
+        await expect(search).toBeFocused();
+        await expect(button).toHaveAttribute("aria-expanded", "false");
+
+        const suggestions = banner.getByRole("listbox");
+        await expect(suggestions).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(search).toBeFocused();
+        await expect(suggestions).toHaveCount(0);
     });
 
     test("поиск отправляет запрос на /search", async ({ page }) => {
