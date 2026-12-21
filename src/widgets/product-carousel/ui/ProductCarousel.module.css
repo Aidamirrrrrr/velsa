@@ -38,6 +38,14 @@
     width: 40px;
 }
 
+.product-carousel__control[data-variant="secondary"][aria-disabled="true"],
+.product-carousel__control[data-variant="secondary"][aria-disabled="true"]:is(:hover, :active) {
+    background: var(--color-button-disabled-bg);
+    border-color: var(--color-button-disabled-bg);
+    color: var(--color-button-disabled-text-icon);
+    cursor: not-allowed;
+}
+
 .product-carousel__control:focus-visible {
     outline: 2px solid var(--color-primary-main-500);
     outline-offset: 3px;

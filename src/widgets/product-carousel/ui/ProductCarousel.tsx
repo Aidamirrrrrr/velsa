@@ -70,6 +70,10 @@ export function ProductCarousel({
     }
 
     function scroll(direction: -1 | 1) {
+        if (direction === -1 ? !canScrollBack : !canScrollForward) {
+            return;
+        }
+
         const list = listRef.current;
         if (list) {
             list.scrollBy({ left: direction * list.clientWidth });
@@ -99,7 +103,8 @@ export function ProductCarousel({
                         className={styles["product-carousel__control"]}
                         aria-label={`Прокрутить «${title}» назад`}
                         aria-controls={`${listId}-list`}
-                        disabled={!canScrollBack}
+                        aria-disabled={!canScrollBack || undefined}
+                        tabIndex={canScrollBack ? undefined : -1}
                         onClick={() => scroll(-1)}
                     >
                         <Icon name="arrow-chevron-left" size={24} />
@@ -111,7 +116,8 @@ export function ProductCarousel({
                         className={styles["product-carousel__control"]}
                         aria-label={`Прокрутить «${title}» вперёд`}
                         aria-controls={`${listId}-list`}
-                        disabled={!canScrollForward}
+                        aria-disabled={!canScrollForward || undefined}
+                        tabIndex={canScrollForward ? undefined : -1}
                         onClick={() => scroll(1)}
                     >
                         <Icon name="arrow-chevron-right-2" size={24} />
