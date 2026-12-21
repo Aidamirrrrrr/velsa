@@ -167,6 +167,61 @@ test.describe("Страница товара", () => {
     test.describe("Адаптивная галерея", () => {
         test.use({ hasTouch: true });
 
+        test("сохраняет геометрию планшетного кадра на границах", async ({ page }) => {
+            await page.goto("/product/velsa-classic");
+            const media = page.getByRole("group", { name: /^Основное изображение:/ });
+            const variants = [
+                { width: 375, ratio: "343 / 232" },
+                { width: 767, ratio: "343 / 232" },
+                { width: 768, ratio: "696 / 470" },
+                { width: 769, ratio: "696 / 470" },
+                { width: 1023, ratio: "696 / 470" },
+                { width: 1024, ratio: "16 / 9" },
+                { width: 1366, ratio: "16 / 9" },
+                { width: 1440, ratio: "703 / 474" },
+                { width: 1920, ratio: "703 / 474" },
+            ];
+
+            for (const { width, ratio } of variants) {
+                await page.setViewportSize({ width, height: 1000 });
+                await expect(media, `Пропорция кадра при ${width} px`).toHaveCSS(
+                    "aspect-ratio",
+                    ratio,
+                );
+                const box = await media.boundingBox();
+                expect(box, `Видимый кадр при ${width} px`).not.toBeNull();
+                if (!box) throw new Error("Нет измеримой области фото");
+                expect(box.x).toBeGreaterThanOrEqual(0);
+                expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+                if (width >= 768 && width < 1024) {
+                    expect(box.x).toBeCloseTo(36, 1);
+                    expect(box.width).toBeCloseTo(width - 72, 1);
+                    expect(box.height).toBeCloseTo(((width - 72) * 470) / 696, 1);
+                }
+                if (width === 768) {
+                    const next = page
+                        .getByRole("group", { name: "Выбор изображения" })
+                        .getByRole("button")
+                        .nth(1);
+                    await next.focus();
+                    await page.keyboard.press("Enter");
+                    await expect(next).toBeFocused();
+                    await expect(next).toHaveAttribute("aria-pressed", "true");
+                    const updated = await media.boundingBox();
+                    expect(updated?.width).toBeCloseTo(box.width, 1);
+                    expect(updated?.height).toBeCloseTo(box.height, 1);
+                }
+                await expect
+                    .poll(() =>
+                        page.evaluate(() => {
+                            const root = document.documentElement;
+                            return root.scrollWidth - root.clientWidth;
+                        }),
+                    )
+                    .toBeLessThanOrEqual(1);
+            }
+        });
+
         test("сохраняет выбор фотографии и меняет размещение навигации на семи ширинах", async ({
             page,
         }) => {

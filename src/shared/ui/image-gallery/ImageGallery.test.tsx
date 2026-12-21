@@ -8,6 +8,12 @@ const main = { src: "/images/catalog/mattress.jpg", alt: "Матрас" };
 const side = { src: "/images/catalog/mattress-side.jpg", alt: "Матрас" };
 
 describe("ImageGallery", () => {
+    it("применяет переданный класс компоновки к корню галереи", () => {
+        render(<ImageGallery images={[main, side]} className="example-gallery-layout" />);
+        const media = screen.getByRole("group", { name: "Основное изображение: Матрас" });
+        expect(media.parentElement).toHaveClass("example-gallery-layout");
+    });
+
     it("не показывает пустую навигацию без дополнительных изображений", () => {
         const { rerender } = render(<ImageGallery images={[]} />);
         expect(screen.queryByRole("img")).not.toBeInTheDocument();

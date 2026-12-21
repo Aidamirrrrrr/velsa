@@ -514,6 +514,14 @@
     }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+    .product__gallery {
+        --image-gallery-aspect-ratio: 696 / 470;
+
+        margin-inline: calc(36px - var(--product-gutter));
+    }
+}
+
 @media (max-width: 1023px) {
     .product__top {
         gap: 24px;

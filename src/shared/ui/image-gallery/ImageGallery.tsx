@@ -12,10 +12,11 @@ export type ImageGalleryImage = {
 
 export type ImageGalleryProps = {
     images: readonly ImageGalleryImage[];
+    className?: string;
 };
 
 /** Галерея изображений с адаптивными кнопками выбора и нативной клавиатурной навигацией. */
-export function ImageGallery({ images }: ImageGalleryProps) {
+export function ImageGallery({ images, className }: ImageGalleryProps) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const activeIndex = images[selectedIndex] ? selectedIndex : 0;
     const selectedImage = images[activeIndex];
@@ -25,7 +26,10 @@ export function ImageGallery({ images }: ImageGalleryProps) {
     }
 
     return (
-        <div className={styles["gallery"]} data-has-controls={images.length > 1}>
+        <div
+            className={[styles["gallery"], className].filter(Boolean).join(" ")}
+            data-has-controls={images.length > 1}
+        >
             <div
                 className={styles["gallery__media"]}
                 role="group"
