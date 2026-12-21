@@ -56,7 +56,12 @@ export function Tabs({
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const enabled = items.filter((item) => !item.disabled);
         if (enabled.length === 0) return;
-        const index = enabled.findIndex((item) => item.value === current);
+        // При controlled value родитель может применить выбор позже движения фокуса.
+        const focusedIndex = enabled.findIndex(
+            (item) => refs.current.get(item.value) === event.target,
+        );
+        const index =
+            focusedIndex >= 0 ? focusedIndex : enabled.findIndex((item) => item.value === current);
         let target: TabItem | undefined;
         if (event.key === "ArrowRight") target = enabled[(index + 1) % enabled.length];
         else if (event.key === "ArrowLeft")
@@ -109,6 +114,7 @@ export function Tabs({
                     id={`${baseId}-panel-${item.value}`}
                     aria-labelledby={`${baseId}-tab-${item.value}`}
                     hidden={item.value !== current}
+                    tabIndex={item.value === current ? 0 : undefined}
                     className={styles.tabs__panel}
                 >
                     {item.content}

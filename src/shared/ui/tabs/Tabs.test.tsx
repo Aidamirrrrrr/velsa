@@ -48,6 +48,39 @@ describe("Tabs", () => {
         );
     });
 
+    it("после активной вкладки переводит Tab на её текстовую панель", async () => {
+        const user = userEvent.setup();
+        render(
+            <>
+                <Tabs items={items} />
+                <button type="button">После вкладок</button>
+            </>,
+        );
+        await user.tab();
+        expect(screen.getByRole("tab", { name: "Описание" })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole("tabpanel", { name: "Описание" })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole("button", { name: "После вкладок" })).toHaveFocus();
+    });
+
+    it("считает две стрелки от фактического фокуса, пока значение задаёт родитель", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const enabledItems = items.map((item) => ({ ...item, disabled: false }));
+        render(<Tabs items={enabledItems} value="a" onValueChange={onValueChange} />);
+        const initial = screen.getByRole("tab", { name: "Описание" });
+        initial.focus();
+
+        await user.keyboard("{ArrowRight}");
+        expect(screen.getByRole("tab", { name: "Уход" })).toHaveFocus();
+        await user.keyboard("{ArrowRight}");
+        expect(screen.getByRole("tab", { name: "Доставка" })).toHaveFocus();
+        expect(initial).toHaveAttribute("aria-selected", "true");
+        expect(onValueChange).toHaveBeenNthCalledWith(1, "b");
+        expect(onValueChange).toHaveBeenNthCalledWith(2, "c");
+    });
+
     it("не выбирает недоступную вкладку мышью", async () => {
         const user = userEvent.setup();
         render(<Tabs items={items} />);
